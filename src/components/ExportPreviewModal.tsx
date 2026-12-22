@@ -3,19 +3,19 @@
 import { Download, Link2, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import {
-  BlueskyIcon,
+  BlueskyLegacyIcon,
   BlueskyShareButton,
-  EmailIcon,
+  EmailLegacyIcon,
   EmailShareButton,
-  FacebookIcon,
+  FacebookLegacyIcon,
   FacebookShareButton,
-  RedditIcon,
+  RedditLegacyIcon,
   RedditShareButton,
-  TelegramIcon,
+  TelegramLegacyIcon,
   TelegramShareButton,
-  WhatsappIcon,
+  WhatsappLegacyIcon,
   WhatsappShareButton,
-  XIcon,
+  XLegacyIcon,
   XShareButton,
 } from "react-share";
 
@@ -202,47 +202,47 @@ export function ExportPreviewModal({
 
                 <XShareButton
                   url={shareUrl}
-                  title={socialTitle}
+                  text={socialTitle}
                   className="group flex flex-col items-center gap-2 rounded-2xl p-1 text-[11px] text-white/72 transition hover:bg-white/4 hover:text-white [&>svg]:transition-transform [&>svg]:duration-300 hover:[&>svg]:-translate-y-0.5 [&>div]:transition-transform [&>div]:duration-300 hover:[&>div]:-translate-y-0.5"
                 >
-                  <XIcon size={44} round />
+                  <XLegacyIcon size={44} round />
                   <span>X</span>
                 </XShareButton>
 
                 <RedditShareButton
                   url={shareUrl}
-                  title={socialTitle}
+                  shareTitle={socialTitle}
                   className="group flex flex-col items-center gap-2 rounded-2xl p-1 text-[11px] text-white/72 transition hover:bg-white/4 hover:text-white [&>svg]:transition-transform [&>svg]:duration-300 hover:[&>svg]:-translate-y-0.5 [&>div]:transition-transform [&>div]:duration-300 hover:[&>div]:-translate-y-0.5"
                 >
-                  <RedditIcon size={44} round />
+                  <RedditLegacyIcon size={44} round />
                   <span>Reddit</span>
                 </RedditShareButton>
 
                 <BlueskyShareButton
                   url={shareUrl}
-                  title={socialTitle}
+                  text={socialTitle}
                   className="group flex flex-col items-center gap-2 rounded-2xl p-1 text-[11px] text-white/72 transition hover:bg-white/4 hover:text-white [&>svg]:transition-transform [&>svg]:duration-300 hover:[&>svg]:-translate-y-0.5 [&>div]:transition-transform [&>div]:duration-300 hover:[&>div]:-translate-y-0.5"
                 >
-                  <BlueskyIcon size={44} round />
+                  <BlueskyLegacyIcon size={44} round />
                   <span>Bluesky</span>
                 </BlueskyShareButton>
 
                 <WhatsappShareButton
                   url={shareUrl}
-                  title={socialTitle}
+                  message={socialTitle}
                   separator=" "
                   className="group flex flex-col items-center gap-2 rounded-2xl p-1 text-[11px] text-white/72 transition hover:bg-white/4 hover:text-white [&>svg]:transition-transform [&>svg]:duration-300 hover:[&>svg]:-translate-y-0.5 [&>div]:transition-transform [&>div]:duration-300 hover:[&>div]:-translate-y-0.5"
                 >
-                  <WhatsappIcon size={44} round />
+                  <WhatsappLegacyIcon size={44} round />
                   <span>WhatsApp</span>
                 </WhatsappShareButton>
 
                 <TelegramShareButton
                   url={shareUrl}
-                  title={socialTitle}
+                  text={socialTitle}
                   className="group flex flex-col items-center gap-2 rounded-2xl p-1 text-[11px] text-white/72 transition hover:bg-white/4 hover:text-white [&>svg]:transition-transform [&>svg]:duration-300 hover:[&>svg]:-translate-y-0.5 [&>div]:transition-transform [&>div]:duration-300 hover:[&>div]:-translate-y-0.5"
                 >
-                  <TelegramIcon size={44} round />
+                  <TelegramLegacyIcon size={44} round />
                   <span>Telegram</span>
                 </TelegramShareButton>
 
@@ -251,7 +251,7 @@ export function ExportPreviewModal({
                   hashtag={facebookHashtag}
                   className="group flex flex-col items-center gap-2 rounded-2xl p-1 text-[11px] text-white/72 transition hover:bg-white/4 hover:text-white [&>svg]:transition-transform [&>svg]:duration-300 hover:[&>svg]:-translate-y-0.5 [&>div]:transition-transform [&>div]:duration-300 hover:[&>div]:-translate-y-0.5"
                 >
-                  <FacebookIcon size={44} round />
+                  <FacebookLegacyIcon size={44} round />
                   <span>Facebook</span>
                 </FacebookShareButton>
 
@@ -259,9 +259,10 @@ export function ExportPreviewModal({
                   url={shareUrl}
                   subject={emailSubject}
                   body={emailBody}
+                  separator=" "
                   className="group flex flex-col items-center gap-2 rounded-2xl p-1 text-[11px] text-white/72 transition hover:bg-white/4 hover:text-white [&>svg]:transition-transform [&>svg]:duration-300 hover:[&>svg]:-translate-y-0.5 [&>div]:transition-transform [&>div]:duration-300 hover:[&>div]:-translate-y-0.5"
                 >
-                  <EmailIcon size={44} round />
+                  <EmailLegacyIcon size={44} round />
                   <span>Email</span>
                 </EmailShareButton>
               </div>

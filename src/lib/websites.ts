@@ -113,7 +113,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/boids-simulator",
-    lastModified: "2026-10-09",
+    lastModified: "2026-12-22",
     title: "Boids Simulator",
     category: "simulations",
     blurb: "Emergent boid movement.",
@@ -126,7 +126,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/click-speed-test",
-    lastModified: "2026-10-09",
+    lastModified: "2026-12-22",
     title: "Click Speed Test",
     category: "games",
     blurb: "A clicks per second test.",
@@ -167,7 +167,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/emoji-rain",
-    lastModified: "2026-10-09",
+    lastModified: "2026-12-22",
     title: "Emoji Rain",
     category: "visual",
     blurb: "Falling icons.",
@@ -273,7 +273,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/lava-lamp",
-    lastModified: "2026-10-09",
+    lastModified: "2026-12-22",
     title: "Lava Lamp",
     category: "visual",
     blurb: "A simulated lava lamp.",
@@ -450,7 +450,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/polyrhythm-visualizer",
-    lastModified: "2026-10-09",
+    lastModified: "2026-12-22",
     title: "Polyrhythm Visualizer",
     category: "audio",
     blurb: "Overlapping time signatures.",
@@ -491,7 +491,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/shatter",
-    lastModified: "2026-10-07",
+    lastModified: "2026-12-22",
     title: "Shatter",
     category: "simulations",
     blurb: "Break it. Watch it rebuild.",
@@ -559,7 +559,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/typing-racer",
-    lastModified: "2026-10-07",
+    lastModified: "2026-12-22",
     title: "Typing Racer",
     category: "games",
     blurb: "A typing speed test.",

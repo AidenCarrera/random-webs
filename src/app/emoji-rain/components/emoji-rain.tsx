@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useState } from "react";
 
 import {
   DEFAULT_CATEGORY,
@@ -35,31 +35,28 @@ export function EmojiRain() {
     isRainbow,
   );
 
-  const handleCategoryPress = useCallback(
-    (category: Category, mix: boolean) => {
-      if (!mix) {
-        setSelected([category]);
+  const handleCategoryPress = (category: Category, mix: boolean) => {
+    if (!mix) {
+      setSelected([category]);
+      setMode(category);
+      return;
+    }
+
+    setSelected((current) => {
+      if (!current.includes(category)) {
         setMode(category);
-        return;
+        return [...current, category];
       }
 
-      setSelected((current) => {
-        if (!current.includes(category)) {
-          setMode(category);
-          return [...current, category];
-        }
+      if (current.length === 1) return current;
 
-        if (current.length === 1) return current;
-
-        const next = current.filter((item) => item !== category);
-        setMode((active) =>
-          active === category ? next[next.length - 1] : active,
-        );
-        return next;
-      });
-    },
-    [],
-  );
+      const next = current.filter((item) => item !== category);
+      setMode((active) =>
+        active === category ? next[next.length - 1] : active,
+      );
+      return next;
+    });
+  };
 
   return (
     <main

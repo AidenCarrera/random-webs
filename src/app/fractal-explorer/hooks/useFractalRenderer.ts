@@ -1,5 +1,8 @@
 "use client";
 
+// The hook opts out of React Compiler below, so its manual memoization stands.
+/* oxlint-disable react/preserve-manual-memoization */
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import {
@@ -24,6 +27,9 @@ interface UseFractalRendererOptions {
 export function useFractalRenderer({
   isAnimatingRef,
 }: UseFractalRendererOptions) {
+  // Keep the drawing loop on its hand-written memoization, not React Compiler's.
+  "use no memo";
+
   // Canvas Refs
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const cpuCanvasRef = useRef<HTMLCanvasElement>(null);

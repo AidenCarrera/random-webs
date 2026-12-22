@@ -12,7 +12,7 @@ export function useTarotReading() {
   const [selectedCard, setSelectedCard] = useState<TarotCard | null>(null);
   const shuffleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const startReading = useCallback(() => {
+  const startReading = () => {
     setIsShuffling(true);
     setSpread([]);
 
@@ -25,19 +25,19 @@ export function useTarotReading() {
       setIsShuffling(false);
       shuffleTimer.current = null;
     }, SHUFFLE_DURATION_MS);
-  }, []);
+  };
 
-  const revealCard = useCallback((index: number) => {
+  const revealCard = (index: number) => {
     setSpread((currentSpread) =>
       currentSpread.map((drawnCard, cardIndex) =>
         cardIndex === index ? { ...drawnCard, revealed: true } : drawnCard,
       ),
     );
-  }, []);
+  };
 
-  const showCardDetails = useCallback((card: TarotCard) => {
+  const showCardDetails = (card: TarotCard) => {
     setSelectedCard(card);
-  }, []);
+  };
 
   const closeCardDetails = useCallback(() => {
     setSelectedCard(null);

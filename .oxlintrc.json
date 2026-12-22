@@ -34,9 +34,6 @@
     // Some labels wrap their text in a couple of spans for layout.
     "jsx-a11y/label-has-associated-control": ["error", { "depth": 4 }],
 
-    // Only matters to React Compiler, which this project does not use.
-    "react/preserve-manual-memoization": "off",
-
     // Focus moves on purpose: a terminal, a typing game, fields that open for
     // editing, and a confirmation prompt.
     "jsx-a11y/no-autofocus": "off",

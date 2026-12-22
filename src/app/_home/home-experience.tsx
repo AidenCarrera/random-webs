@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowDown } from "lucide-react";
 import { useRouter } from "next/navigation";
 
@@ -70,10 +70,7 @@ export function HomeExperience({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const revealedSet = useMemo(
-    () => new Set(isMounted ? revealedWebsites : []),
-    [isMounted, revealedWebsites],
-  );
+  const revealedSet = new Set(isMounted ? revealedWebsites : []);
   const discoveredCount = WEBSITES.filter((website) =>
     revealedSet.has(website.path),
   ).length;

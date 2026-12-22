@@ -162,59 +162,50 @@ export function useClickSpeedTest() {
     [],
   );
 
-  const clearRun = useCallback(
-    (nextDuration: Duration = duration) => {
-      setIsActive(false);
-      setClicks(0);
-      setTimeLeft(nextDuration);
-      setResultCps(0);
-      setPace([]);
-      setCanRestart(true);
-      clickTimesRef.current = [];
-      startTimeRef.current = null;
+  const clearRun = (nextDuration: Duration = duration) => {
+    setIsActive(false);
+    setClicks(0);
+    setTimeLeft(nextDuration);
+    setResultCps(0);
+    setPace([]);
+    setCanRestart(true);
+    clickTimesRef.current = [];
+    startTimeRef.current = null;
 
-      if (restartTimeoutRef.current) {
-        clearTimeout(restartTimeoutRef.current);
-        restartTimeoutRef.current = null;
-      }
-    },
-    [duration],
-  );
+    if (restartTimeoutRef.current) {
+      clearTimeout(restartTimeoutRef.current);
+      restartTimeoutRef.current = null;
+    }
+  };
 
-  const registerClick = useCallback(
-    (clickTime: number) => {
-      if (!isActive) {
-        if (!canRestart) return;
-        clearRun();
-        startTimeRef.current = clickTime;
-        setIsActive(true);
-      }
+  const registerClick = (clickTime: number) => {
+    if (!isActive) {
+      if (!canRestart) return;
+      clearRun();
+      startTimeRef.current = clickTime;
+      setIsActive(true);
+    }
 
-      clickTimesRef.current.push(clickTime);
-      setClicks(clickTimesRef.current.length);
-      setPace((current) => {
-        const next =
-          current.length === duration
-            ? [...current]
-            : Array<number>(duration).fill(0);
-        const startTime = startTimeRef.current ?? clickTime;
-        next[secondIndex(clickTime, startTime, duration)] += 1;
-        return next;
-      });
-    },
-    [canRestart, clearRun, duration, isActive],
-  );
+    clickTimesRef.current.push(clickTime);
+    setClicks(clickTimesRef.current.length);
+    setPace((current) => {
+      const next =
+        current.length === duration
+          ? [...current]
+          : Array<number>(duration).fill(0);
+      const startTime = startTimeRef.current ?? clickTime;
+      next[secondIndex(clickTime, startTime, duration)] += 1;
+      return next;
+    });
+  };
 
-  const changeDuration = useCallback(
-    (nextDuration: Duration) => {
-      setDuration(nextDuration);
-      clearRun(nextDuration);
-    },
-    [clearRun],
-  );
+  const changeDuration = (nextDuration: Duration) => {
+    setDuration(nextDuration);
+    clearRun(nextDuration);
+  };
 
   // Exposed without arguments so an event handler cannot pass one by accident.
-  const resetRun = useCallback(() => clearRun(), [clearRun]);
+  const resetRun = () => clearRun();
 
   return {
     duration,

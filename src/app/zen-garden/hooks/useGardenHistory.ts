@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { HistoryEntry, Plant, Ripple, Stroke } from "../types";
 
 const EMPTY_GARDEN: HistoryEntry = {
@@ -23,43 +23,44 @@ export function useGardenHistory() {
     ripplesRef.current = ripples;
   }, [plants, ripples, strokes]);
 
-  const saveToHistory = useCallback(
-    (nextPlants: Plant[], nextStrokes: Stroke[], nextRipples: Ripple[]) => {
-      const nextHistory = [
-        ...history.slice(0, historyIndex + 1),
-        {
-          plants: nextPlants,
-          strokes: nextStrokes,
-          ripples: nextRipples,
-        },
-      ];
-      setHistory(nextHistory);
-      setHistoryIndex(nextHistory.length - 1);
-    },
-    [history, historyIndex],
-  );
+  const saveToHistory = (
+    nextPlants: Plant[],
+    nextStrokes: Stroke[],
+    nextRipples: Ripple[],
+  ) => {
+    const nextHistory = [
+      ...history.slice(0, historyIndex + 1),
+      {
+        plants: nextPlants,
+        strokes: nextStrokes,
+        ripples: nextRipples,
+      },
+    ];
+    setHistory(nextHistory);
+    setHistoryIndex(nextHistory.length - 1);
+  };
 
-  const restoreHistoryEntry = useCallback((entry: HistoryEntry) => {
+  const restoreHistoryEntry = (entry: HistoryEntry) => {
     setPlants(entry.plants);
     setStrokes(entry.strokes);
     setRipples(entry.ripples);
-  }, []);
+  };
 
-  const undo = useCallback(() => {
+  const undo = () => {
     if (historyIndex <= 0) return false;
     const previousIndex = historyIndex - 1;
     restoreHistoryEntry(history[previousIndex]);
     setHistoryIndex(previousIndex);
     return true;
-  }, [history, historyIndex, restoreHistoryEntry]);
+  };
 
-  const redo = useCallback(() => {
+  const redo = () => {
     if (historyIndex >= history.length - 1) return false;
     const nextIndex = historyIndex + 1;
     restoreHistoryEntry(history[nextIndex]);
     setHistoryIndex(nextIndex);
     return true;
-  }, [history, historyIndex, restoreHistoryEntry]);
+  };
 
   return {
     plants,

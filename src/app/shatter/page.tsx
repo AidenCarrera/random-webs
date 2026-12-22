@@ -171,7 +171,7 @@ export default function ShatterPage() {
     scene.fog = new THREE.Fog("#06070b", 13, 28);
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
 
-    scene.add(new THREE.HemisphereLight("#9fb4ff", "#120d14", 0.9));
+    scene.add(new THREE.HemisphereLight("#9fb4ff", "#120d14", 0.8));
     const sun = new THREE.DirectionalLight("#ffffff", 2.4);
     sun.position.set(4, 9, 6);
     sun.castShadow = true;
@@ -192,7 +192,8 @@ export default function ShatterPage() {
 
     const floor = new THREE.Mesh(
       new THREE.CircleGeometry(14, 64),
-      new THREE.MeshStandardMaterial({ color: "#0d0f16", roughness: 0.9 }),
+      // Lambert, so the sky light does not reflect off a floor meant to be dark.
+      new THREE.MeshLambertMaterial({ color: "#252526" }),
     );
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = FLOOR;
