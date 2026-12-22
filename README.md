@@ -15,8 +15,8 @@ The home page sends you to a random site and keeps track of the ones you've alre
 
 ## Requirements
 
-- Node.js 24.x (`.node-version` contains `24`)
-- pnpm 12.x (the project pins pnpm 12.10.1)
+- Node.js 26.x (`.node-version` pins 26.15.1)
+- pnpm 12.x (the project pins pnpm 12.30.1)
 - FFmpeg on `PATH` if you plan to normalize audio
 
 ## Setup
