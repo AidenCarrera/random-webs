@@ -11,7 +11,7 @@ The home page sends you to a random site and keeps track of the ones you've alre
 - Tailwind CSS 4 and CSS Modules
 - Tone.js and Motion
 - Three.js and Matter.js
-- Playwright
+- Vitest and Playwright
 
 ## Requirements
 
@@ -58,7 +58,8 @@ For local metadata and origin settings, copy `.env.example` to `.env.local`.
 | `pnpm lint`                  | Runs Oxlint.                                                      |
 | `pnpm typecheck`             | Generates Next.js route types, then runs TypeScript.              |
 | `pnpm validate:websites`     | Checks registry entries, pages, layouts, and metadata wiring.     |
-| `pnpm check`                 | Runs formatting, linting, type checking, and website validation.  |
+| `pnpm test`                  | Runs the Vitest unit tests.                                       |
+| `pnpm check`                 | Runs formatting, lint, type, unit test, and website checks.       |
 | `pnpm test:smoke`            | Runs Playwright against the development server.                   |
 | `pnpm test:smoke:production` | Builds the app and runs Playwright against the production server. |
 | `pnpm open:websites`         | Opens registered websites alphabetically in the default browser.  |
@@ -66,7 +67,9 @@ For local metadata and origin settings, copy `.env.example` to `.env.local`.
 
 ## Testing
 
-Install Playwright's Chromium browser after installing dependencies:
+`pnpm test` runs the unit tests in `tests/unit/`. They cover the logic behind 2048, Maze Generator, Conway Multiverse, Falling Sand, Algo Race, Text Converter, and Morse Code, and need no browser or server. Use `pnpm exec vitest` to rerun them as files change. They live outside `src/app/` so that editing a test doesn't update a site's `lastModified` date.
+
+For the smoke tests, install Playwright's Chromium browser after installing dependencies:
 
 ```bash
 pnpm exec playwright install chromium
@@ -88,7 +91,7 @@ pnpm test:smoke --headed
 pnpm test:smoke:production
 ```
 
-The GitHub Actions workflow runs a frozen install, formatting, linting, type checking, website validation, a production build, and the Chromium smoke tests on pushes to `main` and on pull requests. The smoke tests run against the production build made earlier in the job, and the Playwright HTML report is uploaded as an artifact when they fail.
+The GitHub Actions workflow runs a frozen install, formatting, linting, type checking, unit tests, website validation, a production build, and the Chromium smoke tests on pushes to `main` and on pull requests. The smoke tests run against the production build made earlier in the job, and the Playwright HTML report is uploaded as an artifact when they fail.
 
 ## Opening sites manually
 
@@ -151,4 +154,5 @@ src/components/             Shared React components
 src/lib/websites.ts         Website registry, metadata, and shared site configuration
 src/lib/websiteMetadata.ts  Shared metadata helper
 tests/                      Playwright smoke and interaction tests
+tests/unit/                 Vitest unit tests
 ```
