@@ -123,6 +123,7 @@ export function RepoLoader({
           <label className="relative block">
             <Link2 className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
             <input
+              aria-label="Repository"
               value={repositoryInput}
               onChange={(event) => setRepositoryInput(event.target.value)}
               placeholder="owner/repository or GitHub URL"
@@ -157,6 +158,7 @@ export function RepoLoader({
             <div className="space-y-3 rounded-xl border border-white/5 bg-white/3 p-3">
               <input
                 type="password"
+                aria-label="GitHub token (optional)"
                 value={githubToken}
                 onChange={(event) => setGithubToken(event.target.value)}
                 placeholder="GitHub token (optional)"

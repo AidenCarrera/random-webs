@@ -203,6 +203,7 @@ export function ControlPanel({
                   Background
                 </span>
                 <select
+                  aria-label="Background"
                   value={bgTheme}
                   onChange={(e) => {
                     const theme = e.target.value;
@@ -276,6 +277,7 @@ export function ControlPanel({
                     return (
                       <div
                         key={planet.id}
+                        role="presentation"
                         onClick={() => setSelectedPlanet(planet)}
                         className={`flex items-center justify-between p-2 rounded-xl border transition-all duration-200 cursor-pointer ${
                           isSelected
@@ -283,7 +285,12 @@ export function ControlPanel({
                             : "bg-black/25 border-white/5 hover:border-white/15 text-white/70 hover:text-white"
                         }`}
                       >
-                        <div className="flex items-center gap-2.5">
+                        {/* Its click bubbles to the row, which does the selecting. */}
+                        <button
+                          type="button"
+                          aria-pressed={isSelected}
+                          className="flex cursor-pointer items-center gap-2.5 text-left"
+                        >
                           {/* Planet Icon */}
                           <div
                             className="w-6 h-6 rounded-full relative overflow-hidden bg-cover bg-center shrink-0 border border-white/10"
@@ -301,7 +308,7 @@ export function ControlPanel({
                               {planet.type}
                             </span>
                           </div>
-                        </div>
+                        </button>
 
                         <button
                           onClick={(e) => {
@@ -332,10 +339,14 @@ export function ControlPanel({
                 className="flex flex-col gap-3 font-mono text-[11px] bg-white/5 p-3.5 rounded-xl border border-white/5 animate-in slide-in-from-top-4 duration-300"
               >
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] text-white/40">
+                  <label
+                    htmlFor="new-planet-name"
+                    className="text-[10px] text-white/40"
+                  >
                     Planet Name
                   </label>
                   <input
+                    id="new-planet-name"
                     type="text"
                     required
                     value={newPlanetName}
@@ -346,8 +357,14 @@ export function ControlPanel({
 
                 <div className="grid grid-cols-2 gap-2">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] text-white/40">Texture</label>
+                    <label
+                      htmlFor="new-planet-texture"
+                      className="text-[10px] text-white/40"
+                    >
+                      Texture
+                    </label>
                     <select
+                      id="new-planet-texture"
                       value={newPlanetTexture}
                       onChange={(e) => {
                         const textureKey = e.target.value as SolarTextureKey;
@@ -364,10 +381,14 @@ export function ControlPanel({
                     </select>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] text-white/40">
+                    <label
+                      htmlFor="new-planet-type"
+                      className="text-[10px] text-white/40"
+                    >
                       Planet Type
                     </label>
                     <select
+                      id="new-planet-type"
                       value={newPlanetType}
                       onChange={(e) => setNewPlanetType(e.target.value)}
                       className="bg-black/80 border border-white/10 rounded px-1.5 py-1 text-xs focus:outline-none cursor-pointer"
@@ -383,7 +404,10 @@ export function ControlPanel({
 
                 <div className="flex flex-col gap-0.5">
                   <div className="flex justify-between">
-                    <label className="text-[10px] text-white/40">
+                    <label
+                      htmlFor="new-planet-size"
+                      className="text-[10px] text-white/40"
+                    >
                       Planet Size ({newPlanetSize}px)
                     </label>
                     <span className="text-[9px] text-white/30">
@@ -391,6 +415,7 @@ export function ControlPanel({
                     </span>
                   </div>
                   <input
+                    id="new-planet-size"
                     type="range"
                     min="6"
                     max="65"
@@ -402,12 +427,16 @@ export function ControlPanel({
 
                 <div className="flex flex-col gap-0.5">
                   <div className="flex justify-between">
-                    <label className="text-[10px] text-white/40">
+                    <label
+                      htmlFor="new-planet-orbit"
+                      className="text-[10px] text-white/40"
+                    >
                       Orbit Radius ({Math.round(newPlanetOrbit / 2)}px)
                     </label>
                     <span className="text-[9px] text-white/30">Distance</span>
                   </div>
                   <input
+                    id="new-planet-orbit"
                     type="range"
                     min="120"
                     max="850"
@@ -422,7 +451,10 @@ export function ControlPanel({
 
                 <div className="flex flex-col gap-0.5">
                   <div className="flex justify-between">
-                    <label className="text-[10px] text-white/45">
+                    <label
+                      htmlFor="new-planet-speed"
+                      className="text-[10px] text-white/45"
+                    >
                       Orbital Speed ({newPlanetDuration}s)
                     </label>
                     <span className="text-[9px] text-white/30">
@@ -430,6 +462,7 @@ export function ControlPanel({
                     </span>
                   </div>
                   <input
+                    id="new-planet-speed"
                     type="range"
                     min="3"
                     max="120"
@@ -477,6 +510,7 @@ export function ControlPanel({
                       Temp:
                     </span>
                     <input
+                      aria-label="Temperature"
                       type="text"
                       value={newPlanetTemp}
                       onChange={(e) => setNewPlanetTemp(e.target.value)}
@@ -486,10 +520,14 @@ export function ControlPanel({
                 </div>
 
                 <div className="flex flex-col gap-1 mt-1">
-                  <label className="text-[9px] text-white/40">
+                  <label
+                    htmlFor="new-planet-description"
+                    className="text-[9px] text-white/40"
+                  >
                     Description
                   </label>
                   <textarea
+                    id="new-planet-description"
                     value={newPlanetDesc}
                     onChange={(e) => setNewPlanetDesc(e.target.value)}
                     rows={2}

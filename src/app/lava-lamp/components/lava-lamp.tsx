@@ -32,10 +32,7 @@ export function LavaLamp() {
     }),
     [bubbleColor, liquidColor, presetId],
   );
-  const pageStyle = useMemo(
-    () => createPageStyle(renderPreset),
-    [renderPreset],
-  );
+  const pageStyle = createPageStyle(renderPreset);
   const { canvasRef, stageRef, geometryRef, blobsRef, pointerRef } =
     useLavaSimulation({
       presetId,

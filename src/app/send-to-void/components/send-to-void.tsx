@@ -36,11 +36,11 @@ export function SendToVoid() {
   );
 
   // The void swells while a message is being typed at it.
-  const handleDraftChange = useCallback((draft: string) => {
+  const handleDraftChange = (draft: string) => {
     setVoidMass(1 + draft.length * VOID_MASS_PER_CHAR);
-  }, []);
+  };
 
-  const handleShred = useCallback((text: string) => {
+  const handleShred = (text: string) => {
     setShowGifPrompt(false);
     setPhase("SUCKING");
     logVoid("commencing shred protocol...");
@@ -49,7 +49,7 @@ export function SendToVoid() {
     setParticles(
       createShredParticles(text, textareaRef.current, voidCenterRef.current),
     );
-  }, []);
+  };
 
   const handleShredComplete = useCallback(() => {
     setParticles([]);
@@ -60,10 +60,10 @@ export function SendToVoid() {
     logVoid("the void remains satisfied.");
   }, []);
 
-  const handleSaveGif = useCallback(() => {
+  const handleSaveGif = () => {
     setShowGifPrompt(false);
     void exportGif();
-  }, [exportGif]);
+  };
 
   useEffect(() => {
     if (phase !== "DIGESTING") return;

@@ -63,7 +63,7 @@ const readResults = async (page: Page, expected: number) => {
     rows.push({
       name: lines[1],
       exec: parseMs(lines[2]),
-      screen: Number(lines[3].replace("s on screen", "")),
+      screen: Number(lines[3].replace(/s$/, "")),
     });
   }
   return rows;

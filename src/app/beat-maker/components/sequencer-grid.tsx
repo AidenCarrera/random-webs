@@ -14,6 +14,7 @@ interface SequencerGridProps {
   isPlaying: boolean;
   onMouseDown: (track: number, step: number, active?: boolean) => void;
   onMouseEnter: (track: number, step: number) => void;
+  onToggleStep: (track: number, step: number) => void;
   onAddTrack: () => void;
   showAddButton: boolean;
 }
@@ -29,6 +30,7 @@ export const SequencerGrid = memo(function SequencerGrid({
   isPlaying,
   onMouseDown,
   onMouseEnter,
+  onToggleStep,
   onAddTrack,
   showAddButton,
 }: SequencerGridProps) {
@@ -142,6 +144,10 @@ export const SequencerGrid = memo(function SequencerGrid({
                   return (
                     <div
                       key={stepIndex}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`${track.name} step ${stepIndex + 1}`}
+                      aria-pressed={active}
                       className={`${styles.cell} relative aspect-square touch-none ${eraseMode ? "cursor-not-allowed" : "cursor-pointer"}`}
                       data-track={trackIndex}
                       data-step={stepIndex}
@@ -155,6 +161,12 @@ export const SequencerGrid = memo(function SequencerGrid({
                         }
                       }}
                       onMouseEnter={() => onMouseEnter(trackIndex, stepIndex)}
+                      onKeyDown={(event) => {
+                        // Space is the page-wide play/pause key.
+                        if (event.key === "Enter" && !event.repeat) {
+                          onToggleStep(trackIndex, stepIndex);
+                        }
+                      }}
                     >
                       <div
                         className={styles.pad}

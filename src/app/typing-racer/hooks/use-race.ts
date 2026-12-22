@@ -3,7 +3,6 @@
 import {
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
   type ChangeEvent,
@@ -60,7 +59,7 @@ export function useRace() {
     }
   }, []);
 
-  const setupGame = useCallback(() => {
+  const setupGame = () => {
     setPassage(pickRandomPassage(PASSAGES));
     setTypedText("");
     setWpm(0);
@@ -73,7 +72,7 @@ export function useRace() {
     setGameState("countdown");
     clearCountdown();
     clearGameLoop();
-  }, [clearCountdown, clearGameLoop, difficulty]);
+  };
 
   useEffect(() => {
     if (gameState !== "countdown") return;
@@ -120,53 +119,44 @@ export function useRace() {
     return clearGameLoop;
   }, [clearGameLoop, gameState, passage.length, startTime]);
 
-  const finishRace = useCallback(
-    (textValue: string) => {
-      if (textValue !== passage) return;
+  const finishRace = (textValue: string) => {
+    if (textValue !== passage) return;
 
-      setGameState("finished");
-      clearGameLoop();
+    setGameState("finished");
+    clearGameLoop();
 
-      const elapsed = startTime ? (Date.now() - startTime) / 1000 : 1;
-      const finalWpm = calculateWpm(passage.length, elapsed);
-      setWpm(finalWpm);
-      saveHighScore(finalWpm);
-    },
-    [clearGameLoop, passage, saveHighScore, startTime],
-  );
+    const elapsed = startTime ? (Date.now() - startTime) / 1000 : 1;
+    const finalWpm = calculateWpm(passage.length, elapsed);
+    setWpm(finalWpm);
+    saveHighScore(finalWpm);
+  };
 
-  const handleInputChange = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) => {
-      if (gameState !== "playing") return;
+  const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
+    if (gameState !== "playing") return;
 
-      const value = event.target.value;
+    const value = event.target.value;
 
-      if (value.length > typedText.length) {
-        setTotalKeysTyped(
-          (currentTotal) => currentTotal + (value.length - typedText.length),
-        );
-      }
+    if (value.length > typedText.length) {
+      setTotalKeysTyped(
+        (currentTotal) => currentTotal + (value.length - typedText.length),
+      );
+    }
 
-      setTypedText(value);
-      setErrors(countErrors(value, passage));
+    setTypedText(value);
+    setErrors(countErrors(value, passage));
 
-      const elapsed = startTime ? (Date.now() - startTime) / 1000 : 1;
-      setWpm(calculateWpm(countCorrectPrefix(value, passage), elapsed));
-      finishRace(value);
-    },
-    [finishRace, gameState, passage, startTime, typedText.length],
-  );
+    const elapsed = startTime ? (Date.now() - startTime) / 1000 : 1;
+    setWpm(calculateWpm(countCorrectPrefix(value, passage), elapsed));
+    finishRace(value);
+  };
 
   const playerProgress = calculateProgress(typedText.length, passage.length);
   const accuracy = calculateAccuracy(totalKeysTyped, errors);
-  const leaderboard = useMemo(
-    () => buildLeaderboard(wpm, playerProgress, competitors),
-    [competitors, playerProgress, wpm],
-  );
+  const leaderboard = buildLeaderboard(wpm, playerProgress, competitors);
   const currentRank = (leaderboard.findIndex((runner) => runner.isPlayer) +
     1) as RaceRank;
 
-  const returnToMenu = useCallback(() => setGameState("menu"), []);
+  const returnToMenu = () => setGameState("menu");
 
   return {
     gameState,

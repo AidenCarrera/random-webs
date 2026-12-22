@@ -7,7 +7,7 @@ The home page sends you to a random site and keeps track of the ones you've alre
 ## Stack
 
 - Next.js 16 and React 19
-- TypeScript 6
+- TypeScript 7
 - Tailwind CSS 4 and CSS Modules
 - Tone.js and Motion
 - Three.js and Matter.js
@@ -15,8 +15,8 @@ The home page sends you to a random site and keeps track of the ones you've alre
 
 ## Requirements
 
-- Node.js 24.x (`.node-version` contains `24`)
-- pnpm 12.x (the project pins pnpm 12.10.1)
+- Node.js 26.x (`.node-version` pins 26.15.1)
+- pnpm 12.x (the project pins pnpm 12.30.1)
 - FFmpeg on `PATH` if you plan to normalize audio
 
 ## Setup
@@ -53,9 +53,10 @@ For local metadata and origin settings, copy `.env.example` to `.env.local`.
 | `pnpm dev:mobile`            | Starts the development server for mobile testing.                 |
 | `pnpm build`                 | Creates a production build.                                       |
 | `pnpm start`                 | Starts an existing production build.                              |
+| `pnpm format`                | Formats every file with Prettier.                                 |
 | `pnpm format:check`          | Checks formatting with Prettier.                                  |
-| `pnpm lint`                  | Runs ESLint.                                                      |
-| `pnpm typecheck`             | Runs TypeScript without emitting files.                           |
+| `pnpm lint`                  | Runs Oxlint.                                                      |
+| `pnpm typecheck`             | Generates Next.js route types, then runs TypeScript.              |
 | `pnpm validate:websites`     | Checks registry entries, pages, layouts, and metadata wiring.     |
 | `pnpm check`                 | Runs formatting, linting, type checking, and website validation.  |
 | `pnpm test:smoke`            | Runs Playwright against the development server.                   |

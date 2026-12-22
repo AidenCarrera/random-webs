@@ -120,7 +120,6 @@ export function SolarSystemViewport({
                   : "none",
                 animationPlayState: paused ? "paused" : "running",
               }}
-              onClick={onSunSelect}
             >
               {/* Subtle star atmospheric glow overlay */}
               <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_35%_35%,rgba(255,255,255,0.25)_0%,rgba(0,0,0,0.5)_95%)] mix-blend-overlay" />
@@ -196,12 +195,6 @@ export function SolarSystemViewport({
                               ? "16s"
                               : "22s",
                       zIndex: 10,
-                    }}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (planet.id !== "preview-planet") {
-                        onPlanetSelect(planet.id);
-                      }
                     }}
                   >
                     {/* Real-time 3D Spherical Shadow Mask Overlay */}

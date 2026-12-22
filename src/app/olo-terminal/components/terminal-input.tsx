@@ -31,6 +31,7 @@ export function TerminalInput({
       </span>
       <input
         ref={inputRef}
+        aria-label={isPasswordPrompt ? "Password" : "Terminal command"}
         type="text"
         value={input}
         onChange={(event) => onChange(event.target.value)}

@@ -1,13 +1,12 @@
 "use client";
 
-import { useMemo } from "react";
 import { Zap } from "lucide-react";
 
 import { scaleValues } from "../utils";
 
 /** Bar per second of the run; long runs drop the per-bar labels to stay legible. */
 export function PaceChart({ pace }: { pace: number[] }) {
-  const heights = useMemo(() => scaleValues(pace, 15, 100), [pace]);
+  const heights = scaleValues(pace, 15, 100);
 
   if (!pace.length) return null;
 

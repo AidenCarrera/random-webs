@@ -70,6 +70,7 @@ export function SettingsPanel({
       {sidebarOpen && (
         <>
           <div
+            role="presentation"
             onClick={() => setSidebarOpen(false)}
             className="absolute inset-0 bg-black/30 backdrop-blur-sm z-40"
           />
@@ -95,10 +96,17 @@ export function SettingsPanel({
             </div>
 
             <div className="zen-sidebar-actions hidden flex-col gap-2.5">
-              <label className="text-xs text-emerald-800/80 dark:text-emerald-300/80 uppercase tracking-widest font-bold">
+              <span
+                id="zen-quick-actions"
+                className="cursor-default text-xs text-emerald-800/80 dark:text-emerald-300/80 uppercase tracking-widest font-bold"
+              >
                 Quick Actions
-              </label>
-              <div className="grid grid-cols-3 gap-2">
+              </span>
+              <div
+                role="group"
+                aria-labelledby="zen-quick-actions"
+                className="grid grid-cols-3 gap-2"
+              >
                 <button
                   onClick={() => setSoundEnabled(!soundEnabled)}
                   className={`py-2 rounded-xl flex flex-col items-center justify-center gap-1 border transition-all text-xs font-semibold ${
@@ -136,10 +144,17 @@ export function SettingsPanel({
             </div>
 
             <div className="flex flex-col gap-2.5">
-              <label className="text-xs text-emerald-800/80 dark:text-emerald-300/80 uppercase tracking-widest font-bold">
+              <span
+                id="zen-theme"
+                className="cursor-default text-xs text-emerald-800/80 dark:text-emerald-300/80 uppercase tracking-widest font-bold"
+              >
                 Sand Color Theme
-              </label>
-              <div className="flex flex-col gap-2">
+              </span>
+              <div
+                role="group"
+                aria-labelledby="zen-theme"
+                className="flex flex-col gap-2"
+              >
                 {THEMES.map((theme) => (
                   <button
                     key={theme.id}
@@ -171,9 +186,9 @@ export function SettingsPanel({
             </div>
 
             <div className="flex flex-col gap-3">
-              <label className="text-xs text-emerald-800/80 dark:text-emerald-300/80 uppercase tracking-widest font-bold">
+              <span className="cursor-default text-xs text-emerald-800/80 dark:text-emerald-300/80 uppercase tracking-widest font-bold">
                 Sizing
-              </label>
+              </span>
               <div className="flex flex-col gap-2.5 bg-emerald-100/40 dark:bg-emerald-800/30 p-3 rounded-xl border border-emerald-200/60 dark:border-emerald-700/60">
                 <div>
                   <div className="flex justify-between text-xs text-emerald-850 dark:text-emerald-300 mb-1">
@@ -183,6 +198,7 @@ export function SettingsPanel({
                     </span>
                   </div>
                   <input
+                    aria-label="Planted Emoji Size"
                     type="range"
                     min="0.6"
                     max="2.2"
@@ -202,6 +218,7 @@ export function SettingsPanel({
                     <span className="font-mono font-bold">{rakeSize}px</span>
                   </div>
                   <input
+                    aria-label="Rake Brush Width"
                     type="range"
                     min="4"
                     max="12"
@@ -223,6 +240,7 @@ export function SettingsPanel({
                     </span>
                   </div>
                   <input
+                    aria-label="Water Brush Width"
                     type="range"
                     min="8"
                     max="32"

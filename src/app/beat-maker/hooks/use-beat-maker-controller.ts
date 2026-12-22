@@ -318,6 +318,15 @@ export function useBeatMakerController() {
     },
     [updateGrid],
   );
+  const toggleStep = useCallback(
+    (trackIndex: number, stepIndex: number) =>
+      updateStep(
+        trackIndex,
+        stepIndex,
+        !gridRef.current[trackIndex]?.[stepIndex],
+      ),
+    [updateStep],
+  );
   const beginPaint = useCallback(
     (trackIndex: number, stepIndex: number, active?: boolean) => {
       isPainting.current = true;
@@ -476,6 +485,7 @@ export function useBeatMakerController() {
     loadPreset,
     loadDrumKit,
     addTrack,
+    toggleStep,
     beginPaint,
     continuePaint,
     addBassNote,

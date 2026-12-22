@@ -124,6 +124,7 @@ export function Screen({ pet }: ScreenProps) {
           {pet.isEditingName ? (
             <input
               type="text"
+              aria-label="Pet name"
               value={pet.tempName}
               onChange={(event) => pet.updateTempName(event.target.value)}
               onBlur={pet.commitPetName}
@@ -135,7 +136,14 @@ export function Screen({ pet }: ScreenProps) {
             />
           ) : (
             <span
+              role="button"
+              tabIndex={0}
               onClick={pet.beginEditingName}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter" && event.key !== " ") return;
+                event.preventDefault();
+                pet.beginEditingName();
+              }}
               className="cursor-pointer border-b border-dotted border-zinc-800/40 tracking-wider hover:border-zinc-800"
             >
               {pet.petName}

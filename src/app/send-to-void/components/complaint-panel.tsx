@@ -63,6 +63,7 @@ export function ComplaintPanel({
 
             <div className="relative mb-6">
               <textarea
+                aria-label="Your frustration"
                 ref={textareaRef}
                 value={complaint}
                 onChange={(e) => handleChange(e.target.value)}

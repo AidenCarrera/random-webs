@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
 
 export function useFullscreen(stageRef: RefObject<HTMLElement | null>) {
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -13,7 +13,7 @@ export function useFullscreen(stageRef: RefObject<HTMLElement | null>) {
       document.removeEventListener("fullscreenchange", handleFullscreenChange);
   }, []);
 
-  const toggleFullscreen = useCallback(async () => {
+  const toggleFullscreen = async () => {
     const stage = stageRef.current;
     if (!stage) return;
 
@@ -29,7 +29,7 @@ export function useFullscreen(stageRef: RefObject<HTMLElement | null>) {
     if (stage.requestFullscreen) {
       await stage.requestFullscreen().catch(() => undefined);
     }
-  }, [isFullscreen, stageRef]);
+  };
 
   return { isFullscreen, toggleFullscreen };
 }

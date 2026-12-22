@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { HIGH_SCORE_STORAGE_KEYS } from "../data/race-config";
 
@@ -21,15 +21,12 @@ export function useHighScore() {
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  const saveHighScore = useCallback(
-    (finalWpm: number) => {
-      if (finalWpm <= highScore) return;
+  const saveHighScore = (finalWpm: number) => {
+    if (finalWpm <= highScore) return;
 
-      setHighScore(finalWpm);
-      localStorage.setItem(HIGH_SCORE_STORAGE_KEYS[0], finalWpm.toString());
-    },
-    [highScore],
-  );
+    setHighScore(finalWpm);
+    localStorage.setItem(HIGH_SCORE_STORAGE_KEYS[0], finalWpm.toString());
+  };
 
   return { highScore, saveHighScore };
 }

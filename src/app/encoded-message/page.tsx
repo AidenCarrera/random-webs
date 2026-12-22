@@ -144,6 +144,7 @@ const ScrambleText = ({
 
   return (
     <div
+      role="presentation"
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse") startScramble();
       }}

@@ -54,26 +54,18 @@ export default function BoidsSimulatorPage() {
     useSnapshotExport(canvasRef);
 
   const togglePaused = useCallback(() => setPaused((current) => !current), []);
-  const toggleTrails = useCallback(
-    () => setDisplay((current) => ({ ...current, trails: !current.trails })),
-    [setDisplay],
-  );
-  const toggleStats = useCallback(
-    () =>
-      setDisplay((current) => ({ ...current, showStats: !current.showStats })),
-    [setDisplay],
-  );
+  const toggleTrails = () =>
+    setDisplay((current) => ({ ...current, trails: !current.trails }));
+  const toggleStats = () =>
+    setDisplay((current) => ({ ...current, showStats: !current.showStats }));
   const reseed = useCallback(() => canvasRef.current?.reseed(), []);
   useKeyboardControls(togglePaused, reseed);
 
   // A new preset is a new flock, so it reseeds rather than morphing the old one.
-  const choosePreset = useCallback(
-    (preset: BoidsPresetName) => {
-      selectPreset(preset);
-      reseed();
-    },
-    [reseed, selectPreset],
-  );
+  const choosePreset = (preset: BoidsPresetName) => {
+    selectPreset(preset);
+    reseed();
+  };
 
   return (
     <>

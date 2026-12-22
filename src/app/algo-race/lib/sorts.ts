@@ -83,7 +83,10 @@ export const mergeSort: SortRunner = (input, record) => {
   const merge = (left: number, mid: number, right: number) => {
     const n1 = mid - left + 1;
     const n2 = right - mid;
+    // Preallocated on purpose: this code is what the race measures.
+    // oxlint-disable-next-line unicorn/no-new-array
     const leftChunk = new Array(n1);
+    // oxlint-disable-next-line unicorn/no-new-array
     const rightChunk = new Array(n2);
 
     for (let i = 0; i < n1; i++) leftChunk[i] = a[left + i];

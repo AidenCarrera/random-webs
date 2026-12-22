@@ -56,7 +56,7 @@ export const Orbit3DVisualizer = memo(function Orbit3DVisualizer({
     mount.appendChild(renderer.domElement);
 
     const group = new THREE.Group();
-    scene.add(group, new THREE.AmbientLight(0xfaf9f6, 1.05));
+    scene.add(group, new THREE.AmbientLight(0xfaf9f6, 0.65));
     const accentLight = new THREE.PointLight(0x55c991, 24, 24);
     accentLight.position.set(1, 5, 6);
     const coolLight = new THREE.PointLight(0x40c4bb, 16, 20);

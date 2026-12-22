@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useState } from "react";
+import { memo, useState } from "react";
 import { ChevronDown, Music, Pause, Play, Trash2 } from "lucide-react";
 import { PRESETS } from "../presets";
 import styles from "../studio.module.css";
@@ -41,8 +41,9 @@ export const StudioToolbar = memo(function StudioToolbar({
   onPresetChange,
   onKitChange,
 }: StudioToolbarProps) {
-  const [tempoDraft, setTempoDraft] = useState(String(tempo));
-  useEffect(() => setTempoDraft(String(tempo)), [tempo]);
+  // Holds what is being typed; null shows the current tempo.
+  const [draft, setDraft] = useState<string | null>(null);
+  const tempoDraft = draft ?? String(tempo);
 
   const commitTempo = () => {
     const parsed = Number.parseInt(tempoDraft);
@@ -50,7 +51,7 @@ export const StudioToolbar = memo(function StudioToolbar({
       ? 120
       : Math.min(300, Math.max(40, parsed));
     onTempoChange(next);
-    setTempoDraft(String(next));
+    setDraft(null);
   };
 
   const swingPercent = ((swing - 50) / 25) * 100;
@@ -130,7 +131,7 @@ export const StudioToolbar = memo(function StudioToolbar({
                 id="studio-tempo"
                 type="number"
                 value={tempoDraft}
-                onChange={(event) => setTempoDraft(event.target.value)}
+                onChange={(event) => setDraft(event.target.value)}
                 onBlur={commitTempo}
                 onKeyDown={(event) => {
                   if (event.key === "Enter") {

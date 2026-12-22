@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowDown } from "lucide-react";
 import { useRouter } from "next/navigation";
 
@@ -14,6 +14,8 @@ import { pickRandomWebsitePath, WEBSITES } from "@/lib/websites";
 import { ExploreButton } from "./explore-button";
 import styles from "./home.module.css";
 import { WebsiteCard } from "./website-card";
+
+const CURRENT_YEAR = new Date().getFullYear();
 
 export function HomeExperience({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -68,10 +70,7 @@ export function HomeExperience({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const revealedSet = useMemo(
-    () => new Set(isMounted ? revealedWebsites : []),
-    [isMounted, revealedWebsites],
-  );
+  const revealedSet = new Set(isMounted ? revealedWebsites : []);
   const discoveredCount = WEBSITES.filter((website) =>
     revealedSet.has(website.path),
   ).length;
@@ -172,7 +171,7 @@ export function HomeExperience({ children }: { children: React.ReactNode }) {
 
       <footer className="relative mx-auto flex max-w-7xl flex-col items-center gap-2 px-6 pb-10 text-center sm:flex-row sm:justify-between sm:px-8 lg:px-12">
         <p className="text-[0.65rem] uppercase tracking-[0.22em] text-white/35">
-          © {new Date().getFullYear()} Random Webs
+          © {CURRENT_YEAR} Random Webs
         </p>
         <Link
           href="/privacy"
