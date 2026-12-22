@@ -62,6 +62,7 @@ export function ImportDialog({
               — OR PASTE CODE —
             </div>
             <textarea
+              aria-label="Layout code"
               value={importString}
               onChange={(event) => setImportString(event.target.value)}
               placeholder="Paste code here..."

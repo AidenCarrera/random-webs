@@ -67,6 +67,7 @@ export function BeatMakerStudio() {
           isPlaying={studio.isPlaying}
           onMouseDown={studio.beginPaint}
           onMouseEnter={studio.continuePaint}
+          onToggleStep={studio.toggleStep}
           onAddTrack={studio.addTrack}
           showAddButton={
             studio.tracks.length < INITIAL_TRACKS.length + EXTRA_TRACKS.length

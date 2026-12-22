@@ -50,6 +50,8 @@ export function TarotCard({
           className={`pointer-events-none absolute -inset-6 rounded-[2rem] bg-[radial-gradient(circle,rgba(255,215,0,0.45),transparent_65%)] ${styles.revealFlash}`}
         />
       ) : null}
+      {/* A button until it is revealed, then plain content. */}
+      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions */}
       <div
         onClick={revealIfHidden}
         onKeyDown={handleKeyDown}

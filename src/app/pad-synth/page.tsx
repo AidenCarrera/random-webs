@@ -268,10 +268,17 @@ export default function PadSynth() {
 
           <div className={styles.controls}>
             <div className="bg-[#e0e5ec] p-3 sm:p-4 rounded-xl sm:rounded-2xl shadow-[inset_5px_5px_10px_#bebebe,inset_-5px_-5px_10px_#ffffff] flex flex-col justify-center">
-              <label className="text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-2 sm:mb-3 block text-center text-slate-500">
+              <span
+                id="pad-synth-scale"
+                className="cursor-default text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-2 sm:mb-3 block text-center text-slate-500"
+              >
                 Scale Mode
-              </label>
-              <div className="grid grid-cols-2 gap-2 sm:gap-3">
+              </span>
+              <div
+                role="group"
+                aria-labelledby="pad-synth-scale"
+                className="grid grid-cols-2 gap-2 sm:gap-3"
+              >
                 {Object.keys(SCALES).map((s) => (
                   <button
                     key={s}
@@ -290,10 +297,17 @@ export default function PadSynth() {
             </div>
 
             <div className="bg-[#e0e5ec] p-3 sm:p-4 rounded-xl sm:rounded-2xl shadow-[inset_5px_5px_10px_#bebebe,inset_-5px_-5px_10px_#ffffff] flex flex-col justify-center">
-              <label className="text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-2 sm:mb-3 block text-center text-slate-500">
+              <span
+                id="pad-synth-waveform"
+                className="cursor-default text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-2 sm:mb-3 block text-center text-slate-500"
+              >
                 Waveform
-              </label>
-              <div className="grid grid-cols-2 gap-2 sm:gap-3">
+              </span>
+              <div
+                role="group"
+                aria-labelledby="pad-synth-waveform"
+                className="grid grid-cols-2 gap-2 sm:gap-3"
+              >
                 {OSCILLATOR_TYPES.map((type) => (
                   <button
                     key={type}

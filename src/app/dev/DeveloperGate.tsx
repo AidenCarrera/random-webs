@@ -3,11 +3,21 @@
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, KeyRound } from "lucide-react";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useState, useSyncExternalStore } from "react";
 import type { WebsiteEntry } from "@/lib/websites";
 
 const PASSWORD = "olo";
 const UNLOCK_STORAGE_KEY = "developer-gate-unlocked";
+
+const subscribeToNothing = () => () => {};
+const getServerSavedUnlock = () => null;
+function readSavedUnlock() {
+  try {
+    return window.localStorage.getItem(UNLOCK_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
 
 type DeveloperGateProps = {
   websites: WebsiteEntry[];
@@ -17,17 +27,14 @@ export function DeveloperGate({ websites }: DeveloperGateProps) {
   const reduceMotion = useReducedMotion();
   const [value, setValue] = useState("");
   const [unlocked, setUnlocked] = useState(false);
-  const [hasCheckedSavedUnlock, setHasCheckedSavedUnlock] = useState(false);
+  // null until the browser has been asked, so the server renders nothing.
+  const savedUnlock = useSyncExternalStore(
+    subscribeToNothing,
+    readSavedUnlock,
+    getServerSavedUnlock,
+  );
   const [error, setError] = useState("");
   const [attempts, setAttempts] = useState(0);
-
-  useEffect(() => {
-    try {
-      setUnlocked(window.localStorage.getItem(UNLOCK_STORAGE_KEY) === "true");
-    } finally {
-      setHasCheckedSavedUnlock(true);
-    }
-  }, []);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -47,11 +54,11 @@ export function DeveloperGate({ websites }: DeveloperGateProps) {
     setError("Incorrect password.");
   };
 
-  if (!hasCheckedSavedUnlock) {
+  if (savedUnlock === null) {
     return null;
   }
 
-  if (!unlocked) {
+  if (!unlocked && !savedUnlock) {
     return (
       <main className="relative flex min-h-screen items-center overflow-hidden bg-[#050506] px-6 py-12 text-slate-100 sm:px-8">
         <div
@@ -84,6 +91,7 @@ export function DeveloperGate({ websites }: DeveloperGateProps) {
             >
               <input
                 type="password"
+                aria-label="Password"
                 value={value}
                 onChange={(event) => setValue(event.target.value)}
                 aria-invalid={error ? true : undefined}

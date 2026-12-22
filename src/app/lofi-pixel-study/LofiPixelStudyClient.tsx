@@ -740,6 +740,7 @@ export default function LofiPixelStudyClient({
               </span>
               <div className="flex w-full gap-1.5">
                 <select
+                  aria-label="Alarm Sound"
                   value={selectedAlarm?.id ?? ""}
                   onChange={(e) =>
                     selectAlarm(
@@ -865,6 +866,7 @@ export default function LofiPixelStudyClient({
                 </button>
                 <input
                   type="range"
+                  aria-label="Volume"
                   min="0"
                   max="1"
                   step="0.01"
@@ -915,6 +917,7 @@ export default function LofiPixelStudyClient({
           <span>{formatTime(progress)}</span>
           <input
             type="range"
+            aria-label="Track position"
             min="0"
             max={duration || 100}
             value={progress}

@@ -78,8 +78,11 @@ export function PlanetEditorPanel({
           </h3>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-[10px] text-white/45">Name</label>
+            <label htmlFor="planet-name" className="text-[10px] text-white/45">
+              Name
+            </label>
             <input
+              id="planet-name"
               type="text"
               value={selectedPlanet.name}
               onChange={(e) =>
@@ -93,8 +96,14 @@ export function PlanetEditorPanel({
 
           <div className="grid grid-cols-2 gap-2">
             <div className="flex flex-col gap-1">
-              <label className="text-[10px] text-white/45">Type</label>
+              <label
+                htmlFor="planet-texture"
+                className="text-[10px] text-white/45"
+              >
+                Type
+              </label>
               <select
+                id="planet-texture"
                 value={selectedPlanet.textureKey}
                 onChange={(e) =>
                   onUpdate(selectedPlanet.id, {
@@ -111,8 +120,14 @@ export function PlanetEditorPanel({
               </select>
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-[10px] text-white/45">Category</label>
+              <label
+                htmlFor="planet-category"
+                className="text-[10px] text-white/45"
+              >
+                Category
+              </label>
               <select
+                id="planet-category"
                 value={selectedPlanet.type}
                 onChange={(e) =>
                   onUpdate(selectedPlanet.id, {
@@ -132,12 +147,18 @@ export function PlanetEditorPanel({
 
           <div className="flex flex-col gap-1">
             <div className="flex justify-between">
-              <label className="text-[10px] text-white/45">Planet Radius</label>
+              <label
+                htmlFor="planet-radius"
+                className="text-[10px] text-white/45"
+              >
+                Planet Radius
+              </label>
               <span className="text-[10px] text-white/60">
                 {selectedPlanet.size}px
               </span>
             </div>
             <input
+              id="planet-radius"
               type="range"
               min="6"
               max="65"
@@ -153,7 +174,10 @@ export function PlanetEditorPanel({
 
           <div className="flex flex-col gap-1">
             <div className="flex justify-between">
-              <label className="text-[10px] text-white/45">
+              <label
+                htmlFor="planet-orbit"
+                className="text-[10px] text-white/45"
+              >
                 Orbital Diameter
               </label>
               <span className="text-[10px] text-white/60">
@@ -161,6 +185,7 @@ export function PlanetEditorPanel({
               </span>
             </div>
             <input
+              id="planet-orbit"
               type="range"
               min="110"
               max="850"
@@ -177,7 +202,10 @@ export function PlanetEditorPanel({
 
           <div className="flex flex-col gap-1">
             <div className="flex justify-between">
-              <label className="text-[10px] text-white/45">
+              <label
+                htmlFor="planet-year"
+                className="text-[10px] text-white/45"
+              >
                 Year Duration (Period)
               </label>
               <span className="text-[10px] text-white/60">
@@ -185,6 +213,7 @@ export function PlanetEditorPanel({
               </span>
             </div>
             <input
+              id="planet-year"
               type="range"
               min="3"
               max="120"
@@ -244,6 +273,7 @@ export function PlanetEditorPanel({
                 Temp:
               </span>
               <input
+                aria-label="Temperature"
                 type="text"
                 value={selectedPlanet.temp}
                 onChange={(e) =>

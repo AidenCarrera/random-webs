@@ -12,7 +12,7 @@ export const LANDMARKS: Landmark[] = [
     name: "Seahorse Valley",
     description: "A region of spiraling structures resembling seahorses.",
     cx: -0.7436438870371587,
-    cy: 0.13182590420531197,
+    cy: 0.13182590420531198,
     zoom: 80000,
   },
   {

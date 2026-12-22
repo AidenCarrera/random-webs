@@ -128,6 +128,8 @@ export function ExportPreviewModal({
           <div
             className={`${styles.imageShell} rounded-[1.6rem] border border-white/10 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.08),rgba(255,255,255,0.02)_45%,rgba(0,0,0,0.24)_100%)] p-2 shadow-inner shadow-black/30 sm:p-3`}
           >
+            {/* A generated image: next/image has nothing to optimize. */}
+            {/* oxlint-disable-next-line nextjs/no-img-element */}
             <img
               src={imageSrc}
               alt={imageAlt}

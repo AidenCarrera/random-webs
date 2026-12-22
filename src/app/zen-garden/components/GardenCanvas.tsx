@@ -36,6 +36,7 @@ export function GardenCanvas({
   return (
     <div
       ref={containerRef}
+      role="presentation"
       onMouseMove={handleContainerMouseMove}
       onMouseUp={finishInteraction}
       onTouchMove={handleTouchMove}

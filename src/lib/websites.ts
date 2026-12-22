@@ -44,7 +44,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/algo-race",
-    lastModified: "2026-10-09",
+    lastModified: "2026-12-22",
     title: "Algo Race",
     category: "simulations",
     blurb: "Algorithms race to the finish.",
@@ -59,7 +59,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/arcana-tarot",
-    lastModified: "2026-10-09",
+    lastModified: "2026-12-22",
     title: "Arcana Tarot",
     category: "games",
     blurb: "Draw the cards.",
@@ -72,7 +72,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/ascii-vision",
-    lastModified: "2026-10-07",
+    lastModified: "2026-12-22",
     title: "ASCII Vision",
     category: "visual",
     blurb: "Video in text.",
@@ -85,7 +85,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/beat-maker",
-    lastModified: "2026-10-07",
+    lastModified: "2026-12-22",
     title: "Beat Maker",
     category: "audio",
     blurb: "A rhythm sequencer.",
@@ -98,7 +98,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/blackout",
-    lastModified: "2026-10-07",
+    lastModified: "2026-12-22",
     title: "Blackout",
     category: "games",
     blurb: "Scan the dark.",
@@ -180,7 +180,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/encoded-message",
-    lastModified: "2026-10-09",
+    lastModified: "2026-12-22",
     title: "Encoded Message",
     category: "visual",
     blurb: "Decode the message.",
@@ -207,7 +207,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/focus-timer",
-    lastModified: "2026-10-07",
+    lastModified: "2026-12-22",
     title: "Focus Timer",
     category: "utilities",
     blurb: "A countdown for deep work.",
@@ -233,7 +233,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/fractal-explorer",
-    lastModified: "2026-10-09",
+    lastModified: "2026-12-22",
     title: "Fractal Explorer",
     category: "visual",
     blurb: "Infinite geometric patterns.",
@@ -286,7 +286,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/lofi-pixel-study",
-    lastModified: "2026-10-09",
+    lastModified: "2026-12-22",
     title: "Lofi Pixel Study",
     category: "audio",
     blurb: "Music and pixels.",
@@ -369,7 +369,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/morse-code",
-    lastModified: "2026-10-09",
+    lastModified: "2026-12-22",
     title: "Morse Code",
     category: "utilities",
     blurb: "Translate taps.",
@@ -382,7 +382,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/olo-terminal",
-    lastModified: "2026-10-07",
+    lastModified: "2026-12-22",
     title: "Olo Terminal",
     category: "utilities",
     blurb: "A command line interface.",
@@ -395,7 +395,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/pad-synth",
-    lastModified: "2026-10-07",
+    lastModified: "2026-12-22",
     title: "Pad Synth",
     category: "audio",
     blurb: "An atmospheric synthesizer.",
@@ -464,7 +464,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/repo-visualizer",
-    lastModified: "2026-10-09",
+    lastModified: "2026-12-22",
     title: "Repo Visualizer",
     category: "utilities",
     blurb: "Visualize repository structure.",
@@ -478,7 +478,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/send-to-void",
-    lastModified: "2026-10-09",
+    lastModified: "2026-12-22",
     title: "Send to the Void",
     category: "visual",
     blurb: "Throw text away.",
@@ -505,7 +505,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/solar-system",
-    lastModified: "2026-10-07",
+    lastModified: "2026-12-22",
     title: "Solar System",
     category: "simulations",
     blurb: "Orbital mechanics.",
@@ -520,7 +520,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/sticky-notes",
-    lastModified: "2026-10-09",
+    lastModified: "2026-12-22",
     title: "Sticky Notes",
     category: "utilities",
     blurb: "Pin your thoughts.",
@@ -533,7 +533,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/style-pet",
-    lastModified: "2026-10-09",
+    lastModified: "2026-12-22",
     title: "Style Pet",
     category: "games",
     blurb: "Dress a digital pet.",
@@ -572,7 +572,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/zen-garden",
-    lastModified: "2026-10-09",
+    lastModified: "2026-12-22",
     title: "Zen Garden",
     category: "visual",
     blurb: "Grow your garden.",

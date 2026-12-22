@@ -116,10 +116,17 @@ export function SettingsPanel({ explorer }: SettingsPanelProps) {
 
             {/* SECTION: FRACTAL SELECTION */}
             <div className="mb-3.5 rounded-xl border border-white/8 bg-white/2.5 p-3">
-              <label className="mb-2.5 flex items-center justify-between text-[9px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
+              <span
+                id="fractal-type"
+                className="cursor-default mb-2.5 flex items-center justify-between text-[9px] font-semibold uppercase tracking-[0.16em] text-zinc-500"
+              >
                 <span>Fractal Type</span>
-              </label>
-              <div className="grid grid-cols-2 gap-1.5 rounded-lg bg-black/20 p-1">
+              </span>
+              <div
+                role="group"
+                aria-labelledby="fractal-type"
+                className="grid grid-cols-2 gap-1.5 rounded-lg bg-black/20 p-1"
+              >
                 <button
                   onClick={enterMandelbrotMode}
                   aria-pressed={currentMode === "mandelbrot"}
@@ -170,7 +177,10 @@ export function SettingsPanel({ explorer }: SettingsPanelProps) {
             {/* SECTION: RENDER QUALITY (ITERATIONS) */}
             <div className="mb-3.5 rounded-xl border border-white/8 bg-white/2.5 p-3">
               <div className="flex justify-between items-center mb-2">
-                <label className="text-[9px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
+                <label
+                  htmlFor="fractal-depth"
+                  className="text-[9px] font-semibold uppercase tracking-[0.16em] text-zinc-500"
+                >
                   Depth Complexity
                 </label>
                 <span className="rounded-md border border-white/8 bg-black/20 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-zinc-200">
@@ -178,6 +188,7 @@ export function SettingsPanel({ explorer }: SettingsPanelProps) {
                 </span>
               </div>
               <input
+                id="fractal-depth"
                 type="range"
                 min="20"
                 max={MAX_RENDER_ITERATIONS}
@@ -209,7 +220,10 @@ export function SettingsPanel({ explorer }: SettingsPanelProps) {
             {/* SECTION: COLOR SCHEME */}
             <div className="mb-3.5 rounded-xl border border-white/8 bg-white/2.5 p-3">
               <div className="mb-2 flex items-center justify-between">
-                <label className="text-[9px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
+                <label
+                  htmlFor="fractal-palette"
+                  className="text-[9px] font-semibold uppercase tracking-[0.16em] text-zinc-500"
+                >
                   Color Preview
                 </label>
               </div>
@@ -218,6 +232,7 @@ export function SettingsPanel({ explorer }: SettingsPanelProps) {
                 style={{ backgroundImage: PALETTE_GRADIENTS[currentPalette] }}
               />
               <select
+                id="fractal-palette"
                 value={currentPalette}
                 onChange={(e) =>
                   handlePaletteChange(e.target.value as PaletteName)
@@ -235,9 +250,9 @@ export function SettingsPanel({ explorer }: SettingsPanelProps) {
 
             {/* SECTION: PREFERENCES */}
             <div className="mb-3.5 rounded-xl border border-white/8 bg-white/2.5 p-3">
-              <label className="mb-2.5 block text-[9px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
+              <span className="cursor-default mb-2.5 block text-[9px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
                 Preferences
-              </label>
+              </span>
               <div className="flex flex-col gap-1.5 pointer-events-auto">
                 {/* Audio Sonification */}
                 <div className="flex flex-col gap-1.5 rounded-lg bg-black/20 px-2.5 py-2">
@@ -251,6 +266,8 @@ export function SettingsPanel({ explorer }: SettingsPanelProps) {
                       Audio
                     </span>
                     <button
+                      aria-label="Audio"
+                      aria-pressed={isAudioEnabled}
                       onClick={toggleAudio}
                       disabled={isAudioLoading}
                       className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer ${
@@ -287,6 +304,8 @@ export function SettingsPanel({ explorer }: SettingsPanelProps) {
                     Show Coordinates
                   </span>
                   <button
+                    aria-label="Show Coordinates"
+                    aria-pressed={showCoordinates}
                     onClick={() => setShowCoordinates(!showCoordinates)}
                     className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer ${
                       showCoordinates ? "bg-violet-500" : "bg-zinc-800/90"
@@ -307,9 +326,9 @@ export function SettingsPanel({ explorer }: SettingsPanelProps) {
               // Mandelbrot: Show interactive Julia seed generator
               <div className="mb-3.5 rounded-xl border border-violet-300/13 bg-[linear-gradient(135deg,rgba(124,58,237,0.10),rgba(255,255,255,0.025)_50%)] p-3">
                 <div className="mb-1 flex items-center justify-between">
-                  <label className="text-[9px] font-semibold uppercase tracking-[0.16em] text-violet-200/75">
+                  <span className="cursor-default text-[9px] font-semibold uppercase tracking-[0.16em] text-violet-200/75">
                     Julia Seed Finder
-                  </label>
+                  </span>
                 </div>
                 <p className="mb-2.5 text-[9px] leading-relaxed text-zinc-500">
                   Click or tap the canvas to lock the seed. Drag to pan without
@@ -358,9 +377,9 @@ export function SettingsPanel({ explorer }: SettingsPanelProps) {
               // Julia Mode controls: Sliders to adjust seed values manually
               <div className="mb-3.5 rounded-xl border border-violet-300/13 bg-[linear-gradient(135deg,rgba(124,58,237,0.10),rgba(255,255,255,0.025)_50%)] p-3">
                 <div className="flex items-center justify-between mb-2">
-                  <label className="text-[9px] font-semibold uppercase tracking-[0.16em] text-violet-200/75">
+                  <span className="cursor-default text-[9px] font-semibold uppercase tracking-[0.16em] text-violet-200/75">
                     Seed Constants
-                  </label>
+                  </span>
                   <button
                     onClick={resetJuliaSeedToLocked}
                     className="flex items-center gap-1 rounded-md border border-white/9 bg-black/20 px-2 py-1 text-[9px] font-semibold uppercase tracking-wider text-zinc-400 transition-all hover:bg-white/[0.07] hover:text-zinc-200 cursor-pointer"
@@ -377,7 +396,10 @@ export function SettingsPanel({ explorer }: SettingsPanelProps) {
                 </p>
 
                 <div className="flex justify-between items-center mb-1">
-                  <label className="text-[10px] font-black uppercase tracking-wider text-zinc-500">
+                  <label
+                    htmlFor="julia-seed-r"
+                    className="text-[10px] font-black uppercase tracking-wider text-zinc-500"
+                  >
                     Seed Constant R (c_r)
                   </label>
                   <span className="text-[11px] font-mono text-zinc-400">
@@ -385,6 +407,7 @@ export function SettingsPanel({ explorer }: SettingsPanelProps) {
                   </span>
                 </div>
                 <input
+                  id="julia-seed-r"
                   type="range"
                   min={Math.max(
                     -2.0,
@@ -400,7 +423,10 @@ export function SettingsPanel({ explorer }: SettingsPanelProps) {
                 />
 
                 <div className="flex justify-between items-center mt-3 mb-1">
-                  <label className="text-[10px] font-black uppercase tracking-wider text-zinc-500">
+                  <label
+                    htmlFor="julia-seed-i"
+                    className="text-[10px] font-black uppercase tracking-wider text-zinc-500"
+                  >
                     Seed Constant I (c_i)
                   </label>
                   <span className="text-[11px] font-mono text-zinc-400">
@@ -408,6 +434,7 @@ export function SettingsPanel({ explorer }: SettingsPanelProps) {
                   </span>
                 </div>
                 <input
+                  id="julia-seed-i"
                   type="range"
                   min={Math.max(
                     -2.0,
@@ -434,11 +461,18 @@ export function SettingsPanel({ explorer }: SettingsPanelProps) {
             {/* LANDMARKS GALLERY */}
             <div className="mt-auto rounded-xl border border-white/8 bg-white/2.5 p-3">
               <div className="mb-2.5 flex items-center justify-between">
-                <label className="text-[9px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
+                <span
+                  id="fractal-landmarks"
+                  className="cursor-default text-[9px] font-semibold uppercase tracking-[0.16em] text-zinc-500"
+                >
                   Coordinate Landmarks
-                </label>
+                </span>
               </div>
-              <div className="fractal-scrollbar flex max-h-[22vh] flex-col gap-1.5 overflow-y-auto pr-1">
+              <div
+                role="group"
+                aria-labelledby="fractal-landmarks"
+                className="fractal-scrollbar flex max-h-[22vh] flex-col gap-1.5 overflow-y-auto pr-1"
+              >
                 {LANDMARKS.filter(
                   (lm) =>
                     currentMode === "mandelbrot" || lm.name === "Default View",

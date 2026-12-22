@@ -9,6 +9,7 @@ interface BootScreenProps {
 export function BootScreen({ bootLogs, onSkip }: BootScreenProps) {
   return (
     <div
+      role="presentation"
       className="min-h-screen bg-[#1a1b26] text-[#a9b1d6] flex items-center justify-center p-4 font-mono select-none"
       onClick={onSkip}
     >

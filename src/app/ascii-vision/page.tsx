@@ -342,6 +342,7 @@ export default function AsciiCamera() {
                             : undefined,
                       }}
                       title={swatch.title}
+                      aria-label={swatch.title}
                     />
                   ))}
                   <div

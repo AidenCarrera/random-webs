@@ -219,6 +219,7 @@ export default function MinimalMono() {
             <div className="flex items-center justify-center gap-2 w-full text-[20vw] leading-none font-bold tracking-tighter tabular-nums selection:bg-transparent">
               <input
                 type="number"
+                aria-label="Minutes"
                 min="1"
                 max="99"
                 value={editValue}
@@ -241,7 +242,9 @@ export default function MinimalMono() {
               <span>:00</span>
             </div>
           ) : (
+            // Pressing E does the same from the keyboard.
             <div
+              role="presentation"
               onClick={() => {
                 if (!isActive) {
                   setEditValue(Math.floor(duration / 60).toString());

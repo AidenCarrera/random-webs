@@ -110,9 +110,9 @@ export default function MorseTelegraph() {
           </div>
 
           <div className="flex flex-col gap-3">
-            <label className="text-sm font-bold uppercase tracking-wider text-[#c08a4b]">
+            <span className="cursor-default text-sm font-bold uppercase tracking-wider text-[#c08a4b]">
               Encoded Signal
-            </label>
+            </span>
             <div
               className={`${styles.phosphor} min-h-37.5 w-full flex-1 overflow-y-auto break-all border-4 border-[#3e3228] p-4 font-bold leading-loose tracking-widest ${encoded ? "text-2xl text-[#ff9d1a]" : "text-xl text-[#ff8c00]/30"}`}
               data-empty={!encoded || undefined}

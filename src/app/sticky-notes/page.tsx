@@ -398,6 +398,7 @@ function NoteItem({
       </div>
 
       <textarea
+        aria-label="Note text"
         value={note.text}
         onChange={(e) => updateNoteText(note.id, e.target.value)}
         className={`relative mt-5 h-full w-full resize-none bg-transparent text-lg leading-relaxed text-slate-800 placeholder:text-slate-800/35 focus:outline-none md:mt-4 md:text-xl ${kalam.className}`}

@@ -648,7 +648,7 @@ export default function BlackoutPage() {
         <section className={`${styles.card} ${styles.result}`}>
           <p className={styles.kicker}>Survey complete</p>
           <h1>You found the way out.</h1>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {/* oxlint-disable-next-line nextjs/no-img-element */}
           <img
             src={result.map}
             alt="Top-down map of everything you scanned"

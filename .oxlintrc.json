@@ -1,0 +1,55 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "react",
+    "nextjs",
+    "import",
+    "jsx-a11y"
+  ],
+  "categories": { "correctness": "error" },
+  "rules": {
+    // Worth having on top of the correctness category.
+    "no-array-constructor": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "prefer-rest-params": "error",
+    "prefer-spread": "error",
+    "import/no-anonymous-default-export": "error",
+    "react/display-name": "error",
+    "react/jsx-no-comment-textnodes": "error",
+    "react/no-unescaped-entities": "error",
+    "react/rules-of-hooks": "error",
+    "react/unsupported-syntax": "error",
+    "typescript/ban-ts-comment": "error",
+    "typescript/no-empty-object-type": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-namespace": "error",
+    "typescript/no-require-imports": "error",
+    "typescript/no-unnecessary-type-constraint": "error",
+    "typescript/no-unsafe-function-type": "error",
+
+    // Some labels wrap their text in a couple of spans for layout.
+    "jsx-a11y/label-has-associated-control": ["error", { "depth": 4 }],
+
+    // Only matters to React Compiler, which this project does not use.
+    "react/preserve-manual-memoization": "off",
+
+    // Focus moves on purpose: a terminal, a typing game, fields that open for
+    // editing, and a confirmation prompt.
+    "jsx-a11y/no-autofocus": "off",
+
+    // Status regions, groups, and progress bars are styled divs with roles.
+    "jsx-a11y/prefer-tag-over-role": "off",
+
+    // Clicks on a backdrop, canvas, or terminal are mouse shortcuts for
+    // something the keyboard can already do.
+    "jsx-a11y/click-events-have-key-events": "off",
+    "jsx-a11y/no-noninteractive-element-interactions": "off",
+
+    // Music and sound effects have nothing to caption.
+    "jsx-a11y/media-has-caption": "off"
+  }
+}
