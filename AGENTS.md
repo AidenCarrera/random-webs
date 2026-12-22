@@ -1,3 +1,9 @@
+# Project Instructions
+
+- Windows project using fnm, Node.js, and pnpm. Don't use npm, npx, yarn, or direct `node_modules` binaries.
+- Validate with `pnpm check`, or use individual pnpm scripts or `pnpm exec`.
+- If pnpm fails, diagnose the actual error instead of switching environments or using workarounds.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 # This is NOT the Next.js you know

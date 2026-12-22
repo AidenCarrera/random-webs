@@ -1,18 +1,14 @@
 // src/hooks/useTelegraph.ts
 import { useState, useRef } from "react";
 import * as Tone from "tone";
-import { MORSE_CODE, REVERSE_MORSE_CODE } from "../lib/morse";
+import { encodeMorse, REVERSE_MORSE_CODE } from "../lib/morse";
 
 export function useTelegraph() {
   const [input, setInput] = useState("");
   const [isTransmitting, setIsTransmitting] = useState(false);
   const [lightOn, setLightOn] = useState(false);
 
-  const encoded = input
-    .toUpperCase()
-    .split("")
-    .map((char) => MORSE_CODE[char] || "?")
-    .join(" ");
+  const encoded = encodeMorse(input);
 
   const oscRef = useRef<Tone.Synth | null>(null);
   const stopSignalRef = useRef<(() => void) | null>(null);

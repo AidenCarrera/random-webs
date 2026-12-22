@@ -13,10 +13,11 @@
     "prebuild": "node scripts/update-last-modified.ts",
     "build": "next build",
     "start": "next start",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm validate:websites",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm validate:websites",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "oxlint",
+    "test": "vitest run",
     "test:smoke": "node scripts/test-smoke.ts",
     "test:smoke:production": "node scripts/test-smoke.ts --production",
     "generate:demo-log": "node scripts/generate-demo-git-log.ts",
@@ -53,7 +54,8 @@
     "oxlint": "^1.99.0",
     "prettier": "^3.10.3",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@12.30.1+sha512.d097715d3b7b03933428fe0674dbcebd8feba73d08a05d9e0280138846b4aefecf56d8bf809fca0cd7e7362f28e16cb5fdd5fcd9effd5b44269da9895d4ac7a9"
 }

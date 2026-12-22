@@ -42,3 +42,10 @@ export const MORSE_CODE: Record<string, string> = {
 export const REVERSE_MORSE_CODE: Record<string, string> = Object.entries(
   MORSE_CODE,
 ).reduce((acc, [char, code]) => ({ ...acc, [code]: char }), {});
+
+export const encodeMorse = (text: string) =>
+  text
+    .toUpperCase()
+    .split("")
+    .map((char) => MORSE_CODE[char] || "?")
+    .join(" ");
