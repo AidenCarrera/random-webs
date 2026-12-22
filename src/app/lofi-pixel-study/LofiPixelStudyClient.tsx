@@ -419,6 +419,18 @@ export default function LofiPixelStudyClient({
     }
   }, [isMuted, volume]);
 
+  // `isPlaying` is what the listener asked for, so it is set before the audio has
+  // loaded: skipping mid-load must still start the next track.
+  const startPlayback = useCallback((audio: HTMLAudioElement) => {
+    setIsPlaying(true);
+    audio.play().catch((error: DOMException) => {
+      // A skip or a pause cancelled this play(); neither is a failure.
+      if (error.name === "AbortError") return;
+      console.log("Audio play blocked: ", error);
+      setIsPlaying(false);
+    });
+  }, []);
+
   // Audio `src` is managed imperatively to avoid JSX re-renders prematurely stopping playback.
   useEffect(() => {
     const audio = audioRef.current;
@@ -429,10 +441,10 @@ export default function LofiPixelStudyClient({
       audio.src = nextSource;
       audio.load();
       if (isPlaying) {
-        audio.play().catch(() => setIsPlaying(false));
+        startPlayback(audio);
       }
     }
-  }, [currentTrack.path, isPlaying]);
+  }, [currentTrack.path, isPlaying, startPlayback]);
 
   useEffect(() => {
     const alarmAudio = alarmAudioRef.current;
@@ -475,12 +487,9 @@ export default function LofiPixelStudyClient({
       audioRef.current.pause();
       setIsPlaying(false);
     } else {
-      audioRef.current
-        .play()
-        .then(() => setIsPlaying(true))
-        .catch((err) => console.log("Audio play blocked: ", err));
+      startPlayback(audioRef.current);
     }
-  }, [currentTrack.path, isPlaying]);
+  }, [currentTrack.path, isPlaying, startPlayback]);
 
   // Global Spacebar Play/Pause
   useEffect(() => {
