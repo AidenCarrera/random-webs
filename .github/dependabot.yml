@@ -1,0 +1,31 @@
+version: 2
+
+# Major updates match no group (except three's), so each gets its own PR.
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # Types must match the Node major in .node-version; bump both by hand.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    groups:
+      # Three.js ships breaking changes as minor versions. Keep this group
+      # first: a dependency joins the first group it matches.
+      three:
+        patterns: ["three", "@types/three"]
+      npm-minor-patch:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions-minor-patch:
+        update-types: ["minor", "patch"]
