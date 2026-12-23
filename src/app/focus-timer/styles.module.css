@@ -1,47 +1,116 @@
-.complete {
-  animation: complete-pulse 1.4s ease-in-out infinite;
+/* The whole screen is the dial: light sweeps clockwise as time passes. */
+.dial {
+  --sweep: calc(var(--elapsed) * 360deg);
+
+  height: 100dvh;
+  /* The tiny blend smooths the edge, and vanishes along with the sweep. */
+  background: conic-gradient(
+    #fff var(--sweep),
+    #000 calc(var(--sweep) + min(0.1deg, var(--sweep)))
+  );
 }
 
-@keyframes complete-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
+/* Everything on top inverts wherever the sweep has passed. */
+.face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.5rem, 6vh, 3.5rem);
+  height: 100%;
+  color: #fff;
+  mix-blend-mode: difference;
+}
+
+/* The numerals get lighter as the time drains away. */
+.time {
+  display: flex;
+  font-size: min(36vw, 15rem, 48vh);
+  font-weight: calc(500 - 300 * var(--elapsed));
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+
+.time:enabled {
+  cursor: pointer;
+}
+
+.time[data-complete="true"] {
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.time input {
+  width: 2ch;
+  height: 0.9em;
+  line-height: inherit;
+  text-align: center;
+  outline: none;
+}
+
+@keyframes pulse {
   50% {
     opacity: 0.2;
   }
 }
 
-.control {
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1.75rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.controls button {
+  min-height: 2.75rem;
+  opacity: 0.5;
+  transition: opacity 0.2s;
+}
+
+.controls button:enabled {
+  cursor: pointer;
+}
+
+.controls button:hover:enabled,
+.controls button[aria-pressed="true"],
+.controls .start {
+  opacity: 1;
+}
+
+.controls button:disabled {
+  opacity: 0.25;
+}
+
+.presets {
+  display: flex;
+  gap: 1.75rem;
+}
+
+.controls .start {
+  min-width: 6.5rem;
+  border: 1px solid currentColor;
+  border-radius: 9999px;
   transition:
-    background-color 200ms ease,
-    color 200ms ease,
-    transform 250ms var(--ease-out-back);
+    background-color 0.2s,
+    color 0.2s;
 }
 
-.control:hover {
-  transform: scale(1.05);
+.controls .start:hover {
+  background: #fff;
+  color: #000;
 }
 
-.control:active {
-  transform: scale(0.94);
-}
-
-.control svg {
-  transition: transform 450ms var(--ease-out-back);
-}
-
-.control[data-kind="reset"]:hover svg {
-  transform: rotate(-200deg);
+@media (max-width: 30rem) {
+  .presets {
+    flex-basis: 100%;
+    justify-content: center;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .complete {
+  .time[data-complete="true"] {
     animation: none;
-  }
-
-  .control,
-  .control svg {
-    transition: none;
   }
 }

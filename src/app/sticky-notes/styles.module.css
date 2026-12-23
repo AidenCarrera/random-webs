@@ -1,56 +1,350 @@
-/* Paper: a lifted bottom-right corner. */
+/* Tan until the browser loads the saved background. */
+.root {
+  --ink: #2a2622;
+
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #dccbb4;
+  color: var(--ink);
+  user-select: none;
+}
+
+.board {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  touch-action: manipulation;
+}
+
+.board::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.2;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%239C92AC' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Fabric066 from ambientCG (CC0), in grey so it takes on any color. */
+.board[data-texture="linen"]::before {
+  opacity: 1;
+  background: url("/sticky-notes/linen.webp") 0 0 / 480px;
+  mix-blend-mode: multiply;
+}
+
 .note {
-  box-shadow:
-    0 1px 1px rgba(60, 34, 12, 0.1),
-    3px 6px 8px -6px rgba(60, 34, 12, 0.3),
-    0 4px 10px -6px rgba(60, 34, 12, 0.18);
-  transition: box-shadow 0.25s ease;
-}
+  --size: 12rem;
+  --paper: #fae378;
 
-.note:hover {
+  position: absolute;
+  left: clamp(0px, var(--x), 100% - var(--size));
+  top: clamp(0px, var(--y), 100% - var(--size));
+  width: var(--size);
+  height: var(--size);
+  /* A slightly darker strip where the glue is, then a soft curl of light. */
+  background:
+    linear-gradient(rgb(0 0 0 / 0.045) 17%, transparent 17%),
+    linear-gradient(168deg, transparent 55%, rgb(255 255 255 / 0.28)),
+    var(--paper);
+  border-radius: 1px 1px 24px 2px / 1px 1px 5px 2px;
   box-shadow:
-    0 1px 1px rgba(60, 34, 12, 0.1),
-    4px 9px 12px -8px rgba(60, 34, 12, 0.35),
-    0 7px 14px -8px rgba(60, 34, 12, 0.24);
-}
-
-.fab {
+    0 1px 2px rgb(30 25 20 / 0.3),
+    2px 10px 14px -6px rgb(30 25 20 / 0.45);
+  rotate: var(--rotation);
   transition:
-    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
-    background-color 0.2s ease,
-    box-shadow 0.2s ease;
+    rotate 0.25s var(--ease-out-back),
+    scale 0.25s var(--ease-out-back),
+    box-shadow 0.25s;
+  animation: stick 0.3s var(--ease-out-back) backwards;
 }
 
-.fab svg {
-  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+.note[data-color="green"] {
+  --paper: #bfe08d;
 }
 
-.fab:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 30px -8px rgba(30, 41, 59, 0.7);
+.note[data-color="pink"] {
+  --paper: #ffabc0;
 }
 
-.fab:hover svg {
-  transform: rotate(90deg);
+.note[data-color="blue"] {
+  --paper: #a5daee;
 }
 
-.fab:active {
-  transform: scale(0.94);
+.note[data-color="purple"] {
+  --paper: #d0bbf0;
 }
 
-.settingsCard {
-  animation: settings-in 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-  transform-origin: top right;
+.note[data-dragging="true"] {
+  rotate: 0deg;
+  scale: 1.05;
+  box-shadow:
+    0 2px 4px rgb(30 25 20 / 0.2),
+    10px 26px 28px -10px rgb(30 25 20 / 0.45);
 }
 
-@keyframes settings-in {
+@keyframes stick {
   from {
     opacity: 0;
-    transform: translateY(-6px) scale(0.96) rotate(-1deg);
+    scale: 1.25;
+  }
+}
+
+.handle {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 2.75rem;
+  cursor: grab;
+  touch-action: none;
+}
+
+.handle:active {
+  cursor: grabbing;
+}
+
+.text {
+  width: 100%;
+  height: 100%;
+  padding: 2.75rem 1.1rem 1rem;
+  resize: none;
+  outline: none;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  user-select: text;
+}
+
+.text::placeholder {
+  color: rgb(42 38 34 / 0.45);
+}
+
+.delete {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.delete:hover,
+.delete:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .note:not(:hover, :focus-within) .delete {
+    opacity: 0;
+  }
+}
+
+.confirm {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  font-size: 1.375rem;
+}
+
+.confirm button {
+  min-width: 4rem;
+  border: 2px solid var(--ink);
+  border-radius: 14px 5px 12px 6px / 6px 12px 5px 14px;
+  padding: 0.25rem 0.75rem;
+  font-size: 1.0625rem;
+  cursor: pointer;
+}
+
+.confirm button:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* A pad of blank notes: pull one off to add it. */
+.pad {
+  position: fixed;
+  right: calc(1.5rem + env(safe-area-inset-right, 0px));
+  bottom: calc(1.75rem + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  width: 4.25rem;
+  height: 4.25rem;
+  place-items: center;
+  rotate: -4deg;
+  background: linear-gradient(rgb(0 0 0 / 0.045) 20%, transparent 20%), #fae378;
+  box-shadow:
+    0 2px 0 #dcc04d,
+    0 4px 0 #f3da68,
+    0 6px 0 #dcc04d,
+    0 8px 0 #f3da68,
+    0 9px 0 #c9ad3d,
+    3px 16px 14px -2px rgb(30 25 20 / 0.5);
+  cursor: pointer;
+  transition:
+    translate 0.2s var(--ease-out-back),
+    rotate 0.2s var(--ease-out-back);
+}
+
+.pad:hover {
+  translate: 0 -3px;
+  rotate: -1deg;
+}
+
+.pad:active {
+  translate: 0 3px;
+}
+
+.settingsButton {
+  position: fixed;
+  top: calc(1.25rem + env(safe-area-inset-top, 0px));
+  right: calc(1.5rem + env(safe-area-inset-right, 0px));
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #fffdf6;
+  box-shadow: 0 5px 10px -3px rgb(30 25 20 / 0.5);
+  cursor: pointer;
+}
+
+.settingsButton svg {
+  transition: rotate 0.4s var(--ease-out-expo);
+}
+
+.settingsButton:hover svg {
+  rotate: 60deg;
+}
+
+/* A ruled index card: every row sits on a line. */
+.settingsCard {
+  --rule: 1px solid #b9d3e6;
+
+  position: fixed;
+  top: calc(5rem + env(safe-area-inset-top, 0px));
+  right: calc(1.5rem + env(safe-area-inset-right, 0px));
+  width: min(18rem, calc(100vw - 3rem));
+  rotate: 1deg;
+  border-radius: 3px;
+  background: #fffdf6;
+  box-shadow: 0 14px 26px -8px rgb(30 25 20 / 0.55);
+  font-size: 1.0625rem;
+  animation: stick 0.25s var(--ease-out-expo);
+}
+
+.settingsCard > * {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 3rem;
+  border-bottom: var(--rule);
+  padding-inline: 1.25rem;
+  text-align: left;
+}
+
+.settingsCard > :last-child {
+  border-bottom: 0;
+}
+
+.settingsCard header {
+  border-bottom: 2px solid #e58a8a;
+  font-size: 1.25rem;
+}
+
+.settingsCard :is(button, label) {
+  cursor: pointer;
+}
+
+.settingsCard > button:hover,
+.settingsCard > label:hover {
+  background: #f4efdf;
+}
+
+.settingsCard input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--ink);
+}
+
+.swatch {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  outline: 1px solid rgb(0 0 0 / 0.2);
+  outline-offset: -1px;
+  cursor: pointer;
+}
+
+.swatch[aria-pressed="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* The browser's own color picker, behind a rainbow. */
+input.swatch {
+  appearance: none;
+  background: conic-gradient(#e66, #ec5, #7c6, #5bd, #97e, #e66);
+}
+
+input.swatch::-webkit-color-swatch-wrapper {
+  opacity: 0;
+}
+
+input.swatch::-moz-color-swatch {
+  opacity: 0;
+}
+
+.texture {
+  text-transform: capitalize;
+  text-underline-offset: 4px;
+  opacity: 0.55;
+}
+
+.texture:hover {
+  opacity: 1;
+}
+
+.texture[aria-pressed="true"] {
+  opacity: 1;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.saveWarning {
+  position: fixed;
+  bottom: 1.75rem;
+  left: 1.5rem;
+  max-width: calc(100vw - 9rem);
+  background: #fffdf6;
+  box-shadow: 0 5px 10px -3px rgb(30 25 20 / 0.5);
+  padding: 0.5rem 0.875rem;
+  font-size: 1rem;
+}
+
+@media (min-width: 768px) {
+  .note {
+    --size: 16rem;
+  }
+
+  .text {
+    padding: 3rem 1.5rem 1.25rem;
+    font-size: 1.3125rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .note,
   .settingsCard {
     animation: none;
   }
