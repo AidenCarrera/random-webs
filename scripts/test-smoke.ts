@@ -1,126 +1,54 @@
 import { spawnSync } from "node:child_process";
-import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 
-type Options = {
-  baseUrl?: string;
-  changedOnly: boolean;
-  playwrightArgs: string[];
-  production: boolean;
-};
+import { parseBaseUrl, runScript } from "./lib/cli.ts";
 
-function requireValue(args: string[], index: number, option: string) {
-  const value = args[index + 1];
+runScript(() => {
+  let baseUrl = process.env.SMOKE_BASE_URL;
+  let serverCommand = process.env.SMOKE_SERVER_COMMAND;
+  let changedOnly = false;
+  let production = false;
+  const playwrightArgs: string[] = [];
 
-  if (!value) {
-    throw new Error(`${option} requires a URL.`);
+  const args = process.argv.slice(2);
+  while (args.length > 0) {
+    const argument = args.shift()!;
+
+    if (argument === "--changed") changedOnly = true;
+    else if (argument === "--production") production = true;
+    else if (argument === "--base-url") baseUrl = parseBaseUrl(args.shift());
+    else playwrightArgs.push(argument);
   }
 
-  return value;
-}
-
-function parseOptions(args: string[]): Options {
-  const options: Options = {
-    changedOnly: false,
-    playwrightArgs: [],
-    production: false,
-  };
-
-  for (let index = 0; index < args.length; index += 1) {
-    const argument = args[index];
-
-    if (argument === "--changed") {
-      options.changedOnly = true;
-      continue;
+  if (production) {
+    if (baseUrl) {
+      throw new Error(
+        "--production starts a local server, so it cannot be combined with a base URL.",
+      );
     }
 
-    if (argument === "--production") {
-      options.production = true;
-      continue;
-    }
-
-    if (argument === "--base-url") {
-      options.baseUrl = requireValue(args, index, argument);
-      index += 1;
-      continue;
-    }
-
-    options.playwrightArgs.push(argument);
+    const port = process.env.SMOKE_PORT ?? "3100";
+    serverCommand = `pnpm start --hostname 127.0.0.1 --port ${port}`;
   }
 
-  if (options.baseUrl) {
-    const parsedBaseUrl = new URL(options.baseUrl);
-
-    if (!new Set(["http:", "https:"]).has(parsedBaseUrl.protocol)) {
-      throw new Error("--base-url must use http or https.");
-    }
-
-    options.baseUrl = parsedBaseUrl.toString();
-  }
-
-  if (options.baseUrl && options.production) {
-    throw new Error(
-      "--production cannot be combined with --base-url because external servers are not built locally.",
-    );
-  }
-
-  return options;
-}
-
-function runProductionBuild() {
-  const require = createRequire(import.meta.url);
-  const nextCli = require.resolve("next/dist/bin/next");
-  const result = spawnSync(process.execPath, [nextCli, "build"], {
-    stdio: "inherit",
-    windowsHide: true,
-  });
-
-  if (result.error) {
-    throw result.error;
-  }
-
-  if (result.status !== 0) {
-    throw new Error(`Production build exited with status ${result.status}.`);
-  }
-}
-
-function main() {
-  const options = parseOptions(process.argv.slice(2));
-
-  if (options.production) {
-    runProductionBuild();
-  }
-
-  const require = createRequire(import.meta.url);
-  const playwrightCli = require.resolve("@playwright/test/cli");
-  const smokePort = process.env.SMOKE_PORT ?? "3100";
-  const result = spawnSync(
+  const playwrightCli = fileURLToPath(
+    import.meta.resolve("@playwright/test/cli"),
+  );
+  const { error, status } = spawnSync(
     process.execPath,
-    [playwrightCli, "test", ...options.playwrightArgs],
+    [playwrightCli, "test", ...playwrightArgs],
     {
       env: {
         ...process.env,
-        SMOKE_BASE_URL: options.baseUrl ?? process.env.SMOKE_BASE_URL,
-        SMOKE_CHANGED_ONLY: options.changedOnly ? "true" : "false",
-        SMOKE_SERVER_COMMAND: options.production
-          ? `pnpm start --hostname 127.0.0.1 --port ${smokePort}`
-          : process.env.SMOKE_SERVER_COMMAND,
+        SMOKE_BASE_URL: baseUrl,
+        SMOKE_CHANGED_ONLY: String(changedOnly),
+        SMOKE_SERVER_COMMAND: serverCommand,
       },
       stdio: "inherit",
       windowsHide: true,
     },
   );
 
-  if (result.error) {
-    throw result.error;
-  }
-
-  process.exitCode = result.status ?? 1;
-}
-
-try {
-  main();
-} catch (error) {
-  const message = error instanceof Error ? error.message : String(error);
-  console.error(`Error: ${message}`);
-  process.exitCode = 1;
-}
+  if (error) throw error;
+  process.exitCode = status ?? 1;
+});

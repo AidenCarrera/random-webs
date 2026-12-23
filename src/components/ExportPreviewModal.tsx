@@ -1,7 +1,7 @@
 "use client";
 
 import { Download, Link2, X } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import {
   BlueskyLegacyIcon,
   BlueskyShareButton,
@@ -19,69 +19,118 @@ import {
   XShareButton,
 } from "react-share";
 
+import { downloadBlob } from "@/lib/canvasExport";
+import { useIsTouchDevice } from "@/lib/touch";
+
 import styles from "./ExportPreviewModal.module.css";
+import { useWebsiteTitle } from "./WebsiteTitle";
+
+const DOWNLOAD_BUTTON =
+  "group flex w-full items-center justify-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm font-medium text-black shadow-[0_10px_30px_-12px_rgba(255,255,255,0.45)] transition hover:bg-white/90 active:scale-[0.98]";
+
+const SHARE_BUTTON =
+  "flex flex-col items-center gap-2 rounded-2xl p-1 text-[11px] text-white/72 transition hover:bg-white/4 hover:text-white [&>:first-child]:transition-transform [&>:first-child]:duration-300 hover:[&>:first-child]:-translate-y-0.5";
 
 type ExportPreviewModalProps = {
-  description?: string;
+  title: string;
+  description: string;
   fileName: string;
   imageAlt?: string;
   imageSrc: string;
-  isTouchDevice: boolean;
   onClose: () => void;
-  onSaveImage?: () => void | Promise<void>;
   pixelatedPreview?: boolean;
+  shareHeading?: string;
+  // Share text defaults to one built from the website's registered title.
   emailBody?: string;
   emailSubject?: string;
   facebookHashtag?: string;
-  shareUrl: string;
-  shareHeading?: string;
   socialTitle?: string;
-  title?: string;
 };
 
 export function ExportPreviewModal({
-  description = "Preview your PNG, then download it or share it here.",
-  emailBody = "Check out this Hypno Spiral export:",
-  emailSubject = "Hypno Spiral export",
-  facebookHashtag = "#HypnoSpiral",
+  title,
+  description,
   fileName,
   imageAlt = "Export preview",
   imageSrc,
-  isTouchDevice,
   onClose,
-  onSaveImage,
   pixelatedPreview = false,
-  shareUrl,
   shareHeading = "Share Anywhere",
-  socialTitle = "Check out this Hypno Spiral export.",
-  title = "Export preview",
+  emailBody,
+  emailSubject,
+  facebookHashtag,
+  socialTitle,
 }: ExportPreviewModalProps) {
+  const isTouchDevice = useIsTouchDevice();
+  const siteName = useWebsiteTitle();
+  // Safe to read here: this only renders after a click, never on the server.
+  const shareUrl = window.location.href;
+  const socialText = socialTitle ?? `Check out this ${siteName} export.`;
+
   const [copyLinkLabel, setCopyLinkLabel] = useState("Copy Link");
   const titleId = useId();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const onCloseRef = useRef(onClose);
+
+  const closeOnEscape = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key === "Escape") onClose();
+  });
 
   useEffect(() => {
-    onCloseRef.current = onClose;
-  }, [onClose]);
-
-  useEffect(() => {
-    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const previouslyFocused = document.activeElement;
     closeButtonRef.current?.focus({ preventScroll: true });
+    window.addEventListener("keydown", closeOnEscape);
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        onCloseRef.current();
+    return () => {
+      window.removeEventListener("keydown", closeOnEscape);
+      if (previouslyFocused instanceof HTMLElement) {
+        previouslyFocused.focus({ preventScroll: true });
       }
     };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      previouslyFocused?.focus?.({ preventScroll: true });
-    };
   }, []);
+
+  // Touch devices save through the share sheet, which can reach the photo library.
+  const saveImage = async () => {
+    const blob = await (await fetch(imageSrc)).blob();
+    const file = new File([blob], fileName, { type: "image/png" });
+
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: siteName,
+          text: socialText,
+        });
+        return;
+      } catch (error) {
+        // Closing the share sheet is a choice, not a failure.
+        if (error instanceof DOMException && error.name === "AbortError")
+          return;
+      }
+    }
+
+    downloadBlob(blob, fileName);
+  };
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopyLinkLabel("Copied");
+    } catch {
+      setCopyLinkLabel("Copy failed");
+    }
+    window.setTimeout(() => setCopyLinkLabel("Copy Link"), 1600);
+  };
+
+  const downloadLabel = (
+    <>
+      <Download
+        aria-hidden="true"
+        size={16}
+        className="transition-transform duration-300 group-hover:translate-y-0.5"
+      />
+      Download PNG
+    </>
+  );
 
   return (
     <div
@@ -94,7 +143,7 @@ export function ExportPreviewModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`${styles.card} flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-4xl border border-white/12 bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.02))] text-white shadow-[0_32px_120px_rgba(0,0,0,0.6)] ring-1 ring-black/30 sm:max-h-208 sm:rounded-3xl`}
+        className={`${styles.card} flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-4xl border border-white/12 bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.02))] text-white shadow-[0_32px_120px_rgba(0,0,0,0.6)] ring-1 ring-black/30 sm:max-h-[min(100%,52rem)] sm:rounded-3xl`}
       >
         <div className="flex items-start justify-between gap-3 border-b border-white/10 bg-white/3 px-4 pb-3 pt-4 sm:px-5">
           <div>
@@ -115,7 +164,7 @@ export function ExportPreviewModal({
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            className="group flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-full border border-white/12 bg-white/6 text-white/85 transition hover:bg-white/12 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white [&_svg]:transition-transform [&_svg]:duration-300 hover:[&_svg]:rotate-90"
+            className="flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-full border border-white/12 bg-white/6 text-white/85 transition hover:bg-white/12 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white [&_svg]:transition-transform [&_svg]:duration-300 hover:[&_svg]:rotate-90"
             aria-label="Close export preview"
           >
             <X size={18} />
@@ -131,7 +180,10 @@ export function ExportPreviewModal({
             {/* A generated image: next/image has nothing to optimize. */}
             {/* oxlint-disable-next-line nextjs/no-img-element */}
             <img
-              src={imageSrc}
+              // A low density makes small pixel art scale up to fill the preview.
+              {...(pixelatedPreview
+                ? { srcSet: `${imageSrc} 0.1x` }
+                : { src: imageSrc })}
               alt={imageAlt}
               className={`${styles.image} mx-auto block rounded-[1.15rem] border border-white/8 bg-black object-contain ${
                 pixelatedPreview
@@ -149,28 +201,18 @@ export function ExportPreviewModal({
               {isTouchDevice ? (
                 <button
                   type="button"
-                  onClick={onSaveImage}
-                  className="group flex w-full items-center justify-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm font-medium text-black shadow-[0_10px_30px_-12px_rgba(255,255,255,0.45)] transition hover:bg-white/90 active:scale-[0.98]"
+                  onClick={saveImage}
+                  className={DOWNLOAD_BUTTON}
                 >
-                  <Download
-                    aria-hidden="true"
-                    size={16}
-                    className="transition-transform duration-300 group-hover:translate-y-0.5"
-                  />
-                  Download PNG
+                  {downloadLabel}
                 </button>
               ) : (
                 <a
                   href={imageSrc}
                   download={fileName}
-                  className="group flex items-center justify-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm font-medium text-black shadow-[0_10px_30px_-12px_rgba(255,255,255,0.45)] transition hover:bg-white/90 active:scale-[0.98]"
+                  className={DOWNLOAD_BUTTON}
                 >
-                  <Download
-                    aria-hidden="true"
-                    size={16}
-                    className="transition-transform duration-300 group-hover:translate-y-0.5"
-                  />
-                  Download PNG
+                  {downloadLabel}
                 </a>
               )}
             </div>
@@ -182,17 +224,8 @@ export function ExportPreviewModal({
               <div className="grid grid-cols-3 gap-3 rounded-[1.6rem] border border-white/8 bg-white/3 p-3">
                 <button
                   type="button"
-                  onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(shareUrl);
-                      setCopyLinkLabel("Copied");
-                      window.setTimeout(
-                        () => setCopyLinkLabel("Copy Link"),
-                        1600,
-                      );
-                    } catch {}
-                  }}
-                  className="group flex flex-col items-center gap-2 rounded-2xl p-1 text-[11px] text-white/72 transition hover:bg-white/4 hover:text-white [&>svg]:transition-transform [&>svg]:duration-300 hover:[&>svg]:-translate-y-0.5 [&>div]:transition-transform [&>div]:duration-300 hover:[&>div]:-translate-y-0.5"
+                  onClick={copyLink}
+                  className={SHARE_BUTTON}
                 >
                   <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-black">
                     <Link2 size={18} />
@@ -202,8 +235,8 @@ export function ExportPreviewModal({
 
                 <XShareButton
                   url={shareUrl}
-                  text={socialTitle}
-                  className="group flex flex-col items-center gap-2 rounded-2xl p-1 text-[11px] text-white/72 transition hover:bg-white/4 hover:text-white [&>svg]:transition-transform [&>svg]:duration-300 hover:[&>svg]:-translate-y-0.5 [&>div]:transition-transform [&>div]:duration-300 hover:[&>div]:-translate-y-0.5"
+                  text={socialText}
+                  className={SHARE_BUTTON}
                 >
                   <XLegacyIcon size={44} round />
                   <span>X</span>
@@ -211,8 +244,8 @@ export function ExportPreviewModal({
 
                 <RedditShareButton
                   url={shareUrl}
-                  shareTitle={socialTitle}
-                  className="group flex flex-col items-center gap-2 rounded-2xl p-1 text-[11px] text-white/72 transition hover:bg-white/4 hover:text-white [&>svg]:transition-transform [&>svg]:duration-300 hover:[&>svg]:-translate-y-0.5 [&>div]:transition-transform [&>div]:duration-300 hover:[&>div]:-translate-y-0.5"
+                  shareTitle={socialText}
+                  className={SHARE_BUTTON}
                 >
                   <RedditLegacyIcon size={44} round />
                   <span>Reddit</span>
@@ -220,8 +253,8 @@ export function ExportPreviewModal({
 
                 <BlueskyShareButton
                   url={shareUrl}
-                  text={socialTitle}
-                  className="group flex flex-col items-center gap-2 rounded-2xl p-1 text-[11px] text-white/72 transition hover:bg-white/4 hover:text-white [&>svg]:transition-transform [&>svg]:duration-300 hover:[&>svg]:-translate-y-0.5 [&>div]:transition-transform [&>div]:duration-300 hover:[&>div]:-translate-y-0.5"
+                  text={socialText}
+                  className={SHARE_BUTTON}
                 >
                   <BlueskyLegacyIcon size={44} round />
                   <span>Bluesky</span>
@@ -229,9 +262,9 @@ export function ExportPreviewModal({
 
                 <WhatsappShareButton
                   url={shareUrl}
-                  message={socialTitle}
+                  message={socialText}
                   separator=" "
-                  className="group flex flex-col items-center gap-2 rounded-2xl p-1 text-[11px] text-white/72 transition hover:bg-white/4 hover:text-white [&>svg]:transition-transform [&>svg]:duration-300 hover:[&>svg]:-translate-y-0.5 [&>div]:transition-transform [&>div]:duration-300 hover:[&>div]:-translate-y-0.5"
+                  className={SHARE_BUTTON}
                 >
                   <WhatsappLegacyIcon size={44} round />
                   <span>WhatsApp</span>
@@ -239,8 +272,8 @@ export function ExportPreviewModal({
 
                 <TelegramShareButton
                   url={shareUrl}
-                  text={socialTitle}
-                  className="group flex flex-col items-center gap-2 rounded-2xl p-1 text-[11px] text-white/72 transition hover:bg-white/4 hover:text-white [&>svg]:transition-transform [&>svg]:duration-300 hover:[&>svg]:-translate-y-0.5 [&>div]:transition-transform [&>div]:duration-300 hover:[&>div]:-translate-y-0.5"
+                  text={socialText}
+                  className={SHARE_BUTTON}
                 >
                   <TelegramLegacyIcon size={44} round />
                   <span>Telegram</span>
@@ -248,8 +281,8 @@ export function ExportPreviewModal({
 
                 <FacebookShareButton
                   url={shareUrl}
-                  hashtag={facebookHashtag}
-                  className="group flex flex-col items-center gap-2 rounded-2xl p-1 text-[11px] text-white/72 transition hover:bg-white/4 hover:text-white [&>svg]:transition-transform [&>svg]:duration-300 hover:[&>svg]:-translate-y-0.5 [&>div]:transition-transform [&>div]:duration-300 hover:[&>div]:-translate-y-0.5"
+                  hashtag={facebookHashtag ?? `#${siteName.replace(/\W/g, "")}`}
+                  className={SHARE_BUTTON}
                 >
                   <FacebookLegacyIcon size={44} round />
                   <span>Facebook</span>
@@ -257,10 +290,10 @@ export function ExportPreviewModal({
 
                 <EmailShareButton
                   url={shareUrl}
-                  subject={emailSubject}
-                  body={emailBody}
+                  subject={emailSubject ?? `${siteName} export`}
+                  body={emailBody ?? `Check out this ${siteName} export:`}
                   separator=" "
-                  className="group flex flex-col items-center gap-2 rounded-2xl p-1 text-[11px] text-white/72 transition hover:bg-white/4 hover:text-white [&>svg]:transition-transform [&>svg]:duration-300 hover:[&>svg]:-translate-y-0.5 [&>div]:transition-transform [&>div]:duration-300 hover:[&>div]:-translate-y-0.5"
+                  className={SHARE_BUTTON}
                 >
                   <EmailLegacyIcon size={44} round />
                   <span>Email</span>

@@ -39,7 +39,6 @@ export async function createSnapshot(
   const blob = await canvasToBlob(exportCanvas);
   const date = new Date().toISOString().slice(0, 10);
   return {
-    blob,
     fileName: `falling-sand-${date}.png`,
     imageSrc: URL.createObjectURL(blob),
   };

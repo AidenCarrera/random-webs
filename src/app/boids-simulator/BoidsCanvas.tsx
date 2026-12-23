@@ -71,7 +71,6 @@ export const BoidsCanvas = memo(
           if (!canvas) return null;
           const blob = await canvasToBlob(canvas);
           return {
-            blob,
             fileName: `boids-simulator-${Date.now()}.png`,
             imageSrc: URL.createObjectURL(blob),
           };

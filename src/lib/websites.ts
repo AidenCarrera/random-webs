@@ -193,7 +193,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/falling-sand",
-    lastModified: "2026-10-09",
+    lastModified: "2026-12-22",
     title: "Falling Sand",
     category: "simulations",
     blurb: "A reactive particle sandbox.",
@@ -220,7 +220,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/fluid-simulation",
-    lastModified: "2026-10-07",
+    lastModified: "2026-12-22",
     title: "Fluid Simulation",
     category: "simulations",
     blurb: "Stir a field of glowing particles.",
@@ -260,7 +260,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/hypno-spiral",
-    lastModified: "2026-10-07",
+    lastModified: "2026-12-22",
     title: "Hypno Spiral",
     category: "visual",
     blurb: "An optical illusion.",
@@ -314,7 +314,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/mandala-maker",
-    lastModified: "2026-10-07",
+    lastModified: "2026-12-22",
     title: "Mandala Maker",
     category: "visual",
     blurb: "Symmetrical drawing.",
@@ -431,12 +431,12 @@ export const WEBSITES: WebsiteEntry[] = [
     metadata: {
       title: "Party Mode - Celebration Button",
       description:
-        "Trigger a colorful confetti celebration with, floating party emojis, a dancing headline, and a colorful animated backdrop.",
+        "Trigger a colorful confetti celebration with floating party emojis, a dancing headline, and a colorful animated backdrop.",
     },
   },
   {
     path: "/pixel-art",
-    lastModified: "2026-10-07",
+    lastModified: "2026-12-22",
     title: "Pixel Art",
     category: "visual",
     blurb: "A small canvas.",
@@ -546,7 +546,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/text-converter",
-    lastModified: "2026-10-07",
+    lastModified: "2026-12-22",
     title: "Text Converter",
     category: "utilities",
     blurb: "Convert text formats.",
@@ -586,15 +586,4 @@ export const WEBSITES: WebsiteEntry[] = [
   },
 ];
 
-export const RANDOM_WEBSITE_PATHS = WEBSITES.map((website) => website.path);
-
-// Prefers unseen websites so discovery never repeats until everything is found.
-export function pickRandomWebsitePath(visitedPaths: Iterable<string> = []) {
-  const visited = new Set(visitedPaths);
-  const unvisited = RANDOM_WEBSITE_PATHS.filter((path) => !visited.has(path));
-  const candidates = unvisited.length > 0 ? unvisited : RANDOM_WEBSITE_PATHS;
-
-  return candidates[Math.floor(Math.random() * candidates.length)];
-}
-
-export const SITE_LAST_MODIFIED = "2026-10-07";
+export const SITE_LAST_MODIFIED = "2026-12-22";

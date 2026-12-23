@@ -45,27 +45,5 @@ export function useSnapshotExport(
     }
   }, [canvasRef, showToast]);
 
-  const saveSnapshot = useCallback(async () => {
-    if (!snapshot) return;
-    try {
-      const file = new File([snapshot.blob], snapshot.fileName, {
-        type: "image/png",
-      });
-      if (
-        "share" in navigator &&
-        "canShare" in navigator &&
-        navigator.canShare({ files: [file] })
-      ) {
-        await navigator.share({
-          files: [file],
-          title: "Falling Sand",
-          text: "A world I made in Falling Sand.",
-        });
-        return;
-      }
-      window.open(snapshot.imageSrc, "_blank", "noopener,noreferrer");
-    } catch {}
-  }, [snapshot]);
-
-  return { closeSnapshot, exportWorld, saveSnapshot, snapshot };
+  return { closeSnapshot, exportWorld, snapshot };
 }

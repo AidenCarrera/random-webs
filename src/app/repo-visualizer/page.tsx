@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -24,7 +18,7 @@ import {
 } from "lucide-react";
 
 import { ExportPreviewModal } from "@/components/ExportPreviewModal";
-import { canvasToBlob, downloadBlob } from "@/lib/canvasExport";
+import { canvasToBlob } from "@/lib/canvasExport";
 import { useGithubLoader } from "./hooks/useGithubLoader";
 import { useGraphEngine } from "./hooks/useGraphEngine";
 import { GraphCanvas } from "./components/GraphCanvas";
@@ -45,36 +39,9 @@ function StatValueSkeleton({ width = "w-12" }: { width?: string }) {
 }
 
 type ExportSnapshot = {
-  blob: Blob;
   fileName: string;
   imageSrc: string;
 };
-
-function subscribeToTouchCapability(onStoreChange: () => void) {
-  const mediaQuery = window.matchMedia("(pointer: coarse)");
-  mediaQuery.addEventListener("change", onStoreChange);
-  return () => mediaQuery.removeEventListener("change", onStoreChange);
-}
-
-function getTouchCapabilitySnapshot() {
-  return (
-    window.matchMedia("(pointer: coarse)").matches ||
-    navigator.maxTouchPoints > 0
-  );
-}
-
-function subscribeToLocation(onStoreChange: () => void) {
-  window.addEventListener("hashchange", onStoreChange);
-  window.addEventListener("popstate", onStoreChange);
-  return () => {
-    window.removeEventListener("hashchange", onStoreChange);
-    window.removeEventListener("popstate", onStoreChange);
-  };
-}
-
-const getShareUrlSnapshot = () => window.location.href;
-const getServerShareUrlSnapshot = () => "";
-const getServerTouchCapabilitySnapshot = () => false;
 
 function createExportFileName(datasetName: string) {
   const repositoryName = datasetName.split(" / ").at(-1) ?? datasetName;
@@ -140,16 +107,6 @@ export default function GithubHistoryVisualizerPage() {
   const isDatasetLoading = isInitializingDataset || isLoadingRepository;
   const isDatasetReady = !isDatasetLoading && dataset.events.length > 0;
   const isVisualizationReady = isDatasetReady && readyDatasetId === dataset.id;
-  const isTouchDevice = useSyncExternalStore(
-    subscribeToTouchCapability,
-    getTouchCapabilitySnapshot,
-    getServerTouchCapabilitySnapshot,
-  );
-  const shareUrl = useSyncExternalStore(
-    subscribeToLocation,
-    getShareUrlSnapshot,
-    getServerShareUrlSnapshot,
-  );
 
   useEffect(
     () => () => {
@@ -200,7 +157,6 @@ export default function GithubHistoryVisualizerPage() {
       const imageSrc = URL.createObjectURL(blob);
       exportUrlRef.current = imageSrc;
       setExportSnapshot({
-        blob,
         fileName: createExportFileName(dataset.name),
         imageSrc,
       });
@@ -208,31 +164,6 @@ export default function GithubHistoryVisualizerPage() {
     } finally {
       setIsExporting(false);
     }
-  };
-
-  const saveExport = async () => {
-    if (!exportSnapshot) return;
-
-    try {
-      const pngFile = new File([exportSnapshot.blob], exportSnapshot.fileName, {
-        type: "image/png",
-      });
-      const canShareFile =
-        "share" in navigator &&
-        "canShare" in navigator &&
-        navigator.canShare({ files: [pngFile] });
-
-      if (canShareFile) {
-        await navigator.share({
-          files: [pngFile],
-          title: "Repository History Visualizer",
-          text: `Repository history visualization for ${dataset.name}.`,
-        });
-        return;
-      }
-
-      downloadBlob(exportSnapshot.blob, exportSnapshot.fileName);
-    } catch {}
   };
 
   useEffect(() => {
@@ -588,11 +519,8 @@ export default function GithubHistoryVisualizerPage() {
           fileName={exportSnapshot.fileName}
           imageAlt={`Repository history visualization for ${dataset.name}`}
           imageSrc={exportSnapshot.imageSrc}
-          isTouchDevice={isTouchDevice}
           onClose={closeExport}
-          onSaveImage={saveExport}
           shareHeading="Share this visualization"
-          shareUrl={shareUrl}
           socialTitle={`Explore the repository history for ${dataset.name}.`}
           title="Repository Snapshot"
         />

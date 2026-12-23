@@ -20,7 +20,7 @@ import {
   Maximize,
 } from "lucide-react";
 import { ExportPreviewModal } from "@/components/ExportPreviewModal";
-import { canvasToBlob } from "@/lib/canvasExport";
+import { useIsTouchDevice } from "@/lib/touch";
 
 import styles from "./styles.module.css";
 
@@ -32,29 +32,6 @@ function subscribeToViewport(onStoreChange: () => void) {
 const getViewportSnapshot = () => `${window.innerWidth}:${window.innerHeight}`;
 const getServerViewportSnapshot = () => "1200:800";
 
-function subscribeToTouchCapability(onStoreChange: () => void) {
-  const mediaQuery = window.matchMedia("(pointer: coarse)");
-  mediaQuery.addEventListener("change", onStoreChange);
-  return () => mediaQuery.removeEventListener("change", onStoreChange);
-}
-
-const getTouchCapabilitySnapshot = () =>
-  window.matchMedia("(pointer: coarse)").matches ||
-  navigator.maxTouchPoints > 0;
-const getServerTouchCapabilitySnapshot = () => false;
-
-function subscribeToLocation(onStoreChange: () => void) {
-  window.addEventListener("hashchange", onStoreChange);
-  window.addEventListener("popstate", onStoreChange);
-  return () => {
-    window.removeEventListener("hashchange", onStoreChange);
-    window.removeEventListener("popstate", onStoreChange);
-  };
-}
-
-const getShareUrlSnapshot = () => window.location.href;
-const getServerShareUrlSnapshot = () => "";
-
 export default function MandalaMaker() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [color, setColor] = useState("#00ffea");
@@ -65,17 +42,8 @@ export default function MandalaMaker() {
   const [showUI, setShowUI] = useState(true);
   const [isSquareCanvas, setIsSquareCanvas] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const isTouchDevice = useSyncExternalStore(
-    subscribeToTouchCapability,
-    getTouchCapabilitySnapshot,
-    getServerTouchCapabilitySnapshot,
-  );
+  const isTouchDevice = useIsTouchDevice();
   const [previewImage, setPreviewImage] = useState<string | null>(null);
-  const shareUrl = useSyncExternalStore(
-    subscribeToLocation,
-    getShareUrlSnapshot,
-    getServerShareUrlSnapshot,
-  );
 
   // Undo/Redo History Stacks
   const historyRef = useRef<string[]>([]);
@@ -602,37 +570,8 @@ export default function MandalaMaker() {
           fileName="mandala.png"
           imageAlt="Mandala export preview"
           imageSrc={previewImage}
-          isTouchDevice={isTouchDevice}
           onClose={() => setPreviewImage(null)}
-          onSaveImage={async () => {
-            const canvas = canvasRef.current;
-            if (!canvas) return;
-
-            try {
-              const blob = await canvasToBlob(canvas);
-              const pngFile = new File([blob], "mandala.png", {
-                type: "image/png",
-              });
-              const canShareFile =
-                typeof navigator !== "undefined" &&
-                "share" in navigator &&
-                "canShare" in navigator &&
-                navigator.canShare({ files: [pngFile] });
-
-              if (canShareFile) {
-                await navigator.share({
-                  files: [pngFile],
-                  title: "Mandala Maker",
-                  text: "Sharing this mandala.",
-                });
-                return;
-              }
-
-              window.open(previewImage, "_blank", "noopener,noreferrer");
-            } catch {}
-          }}
           shareHeading="Share your mandala"
-          shareUrl={shareUrl}
           title="Mandala Snapshot"
         />
       ) : null}

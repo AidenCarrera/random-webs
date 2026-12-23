@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 
 import { ExportPreviewModal } from "@/components/ExportPreviewModal";
+import { isTouchDevice } from "@/lib/touch";
 
 import { COLORS, DEFAULT_SIZE, MOBILE_DEFAULT_SIZE } from "../constants";
-import { isCoarsePointer, useBrowserState } from "../hooks/use-browser-state";
 import { useHistoryShortcuts } from "../hooks/use-history-shortcuts";
 import { usePixelExport } from "../hooks/use-pixel-export";
 import { usePixelGrid } from "../hooks/use-pixel-grid";
@@ -22,9 +22,10 @@ export function PixelArtStudio() {
   const [selectedColor, setSelectedColor] = useState(COLORS[0]);
   const [activeTool, setActiveTool] = useState<Tool>("pencil");
   const [showGrid, setShowGrid] = useState(true);
-  const { isTouchDevice, shareUrl } = useBrowserState();
-  const { closePreview, isSaving, openPreview, preview, saveImage } =
-    usePixelExport(grid, size);
+  const { closePreview, isSaving, openPreview, preview } = usePixelExport(
+    grid,
+    size,
+  );
 
   useHistoryShortcuts(dispatch);
 
@@ -32,7 +33,7 @@ export function PixelArtStudio() {
   // Read once on mount rather than tracking the media query, so a pointer-type
   // change mid-session can never wipe the drawing.
   useEffect(() => {
-    if (isCoarsePointer()) {
+    if (isTouchDevice()) {
       dispatch({ type: "resize", size: MOBILE_DEFAULT_SIZE });
     }
   }, [dispatch]);
@@ -114,12 +115,9 @@ export function PixelArtStudio() {
           fileName={preview.fileName}
           imageAlt="Pixel art export preview"
           imageSrc={preview.imageSrc}
-          isTouchDevice={isTouchDevice}
           onClose={closePreview}
-          onSaveImage={saveImage}
           pixelatedPreview
           shareHeading="Share with friends"
-          shareUrl={shareUrl}
         />
       ) : null}
     </div>

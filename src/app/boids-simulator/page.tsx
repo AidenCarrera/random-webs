@@ -4,12 +4,13 @@ import { useCallback, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 
 import { ExportPreviewModal } from "@/components/ExportPreviewModal";
+import { useIsTouchDevice } from "@/lib/touch";
 
 import { BoidsCanvas } from "./BoidsCanvas";
 import { ControlPanel } from "./components/ControlPanel";
 import { MetricsOverlay } from "./components/MetricsOverlay";
-import { useBrowserState } from "./hooks/useBrowserState";
 import { useFlockSettings } from "./hooks/useFlockSettings";
+import { useIsMobileViewport } from "./hooks/useIsMobileViewport";
 import { useKeyboardControls } from "./hooks/useKeyboardControls";
 import { usePersistentState } from "./hooks/usePersistentState";
 import { useSnapshotExport } from "./hooks/useSnapshotExport";
@@ -38,7 +39,8 @@ export default function BoidsSimulatorPage() {
     neighbors: 0,
   });
 
-  const { isMobileViewport, isTouchDevice, shareUrl } = useBrowserState();
+  const isMobileViewport = useIsMobileViewport();
+  const isTouchDevice = useIsTouchDevice();
   const usesTouchControls = isMobileViewport || isTouchDevice;
   const {
     activePreset,
@@ -50,7 +52,7 @@ export default function BoidsSimulatorPage() {
     toggleBounceEdges,
     updateSetting,
   } = useFlockSettings(usesTouchControls);
-  const { captureSnapshot, closeSnapshot, saveSnapshot, snapshot } =
+  const { captureSnapshot, closeSnapshot, snapshot } =
     useSnapshotExport(canvasRef);
 
   const togglePaused = useCallback(() => setPaused((current) => !current), []);
@@ -130,11 +132,8 @@ export default function BoidsSimulatorPage() {
           fileName={snapshot.fileName}
           imageAlt="Boids Simulator snapshot"
           imageSrc={snapshot.imageSrc}
-          isTouchDevice={isTouchDevice}
           onClose={closeSnapshot}
-          onSaveImage={saveSnapshot}
           shareHeading="Share your flock"
-          shareUrl={shareUrl}
           socialTitle="Create a living flock with the Boids Simulator."
           title="Boids snapshot"
         />

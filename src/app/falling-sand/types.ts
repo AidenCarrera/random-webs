@@ -57,7 +57,6 @@ export type SerializedWorld = {
 };
 
 export type FallingSandSnapshot = {
-  blob: Blob;
   fileName: string;
   imageSrc: string;
 };

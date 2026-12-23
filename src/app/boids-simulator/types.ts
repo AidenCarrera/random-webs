@@ -61,7 +61,6 @@ export type BoidsMetrics = {
 };
 
 export type BoidsSnapshot = {
-  blob: Blob;
   fileName: string;
   imageSrc: string;
 };

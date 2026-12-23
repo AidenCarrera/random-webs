@@ -10,11 +10,6 @@
   padding: 5rem 0;
 }
 
-.heroCta {
-  position: relative;
-  max-width: 100%;
-}
-
 .scrollCue {
   position: absolute;
   bottom: 2rem;
