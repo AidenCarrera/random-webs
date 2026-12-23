@@ -165,6 +165,11 @@ export class Sandbox {
     this.wake();
   }
 
+  private randomSpot(): Point {
+    const { width, height } = this.size;
+    return { x: spread(width * 0.85), y: spread(height * 0.85) };
+  }
+
   private removeExcess() {
     const capacity = this.size.width * this.size.height * MAX_FILL;
     const isOverfull = () =>
@@ -182,13 +187,18 @@ export class Sandbox {
     this.wake();
   }
 
-  /** Drops a shape in from the side that gravity pulls away from. */
+  /**
+   * Drops a shape in from the side that gravity pulls away from, or anywhere
+   * when there is no gravity.
+   */
   addShape(options: NewShapes) {
     const { width, height } = this.size;
     const { x, y } = this.gravity;
     const inset = 10 + options.size / 2;
 
     this.insert(options, (attempt) => {
+      if (x === 0 && y === 0) return this.randomSpot();
+
       // Later attempts look further from the edge.
       const reach = 1 - attempt * 1.6;
       return Math.abs(x) > Math.abs(y)
@@ -301,10 +311,7 @@ export class Sandbox {
   private fill({ width, height }: Size) {
     this.size = { width, height };
     for (let i = 0; i < STARTING_SHAPES; i++) {
-      this.insert(DEFAULT_SETTINGS, () => ({
-        x: spread(width * 0.85),
-        y: spread(height * 0.85),
-      }));
+      this.insert(DEFAULT_SETTINGS, () => this.randomSpot());
     }
   }
 

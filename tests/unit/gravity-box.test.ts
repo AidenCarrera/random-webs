@@ -254,6 +254,17 @@ describe("Sandbox", () => {
     expect(getPositions(sandbox)[0].x).toBeLessThan(-200);
   });
 
+  test("adds shapes all over the box without gravity", () => {
+    const sandbox = createSingle();
+    for (let i = 0; i < 60; i++) sandbox.addShape(DEFAULT_SETTINGS);
+
+    const heights = getPositions(sandbox).map(({ y }) => y);
+    expect(heights.length).toBeGreaterThan(40);
+    expect(Math.min(...heights)).toBeLessThan(-100);
+    expect(Math.max(...heights)).toBeGreaterThan(100);
+    expectAllInside(sandbox);
+  });
+
   test("replaces old shapes instead of overfilling the box", () => {
     const sandbox = createSingle();
     sandbox.removeShape();
