@@ -1,4 +1,10 @@
-import { PALETTES, RANGES, type PaletteName, type Settings } from "./settings";
+import {
+  DEFAULT_SETTINGS,
+  PALETTES,
+  RANGES,
+  type PaletteName,
+  type Settings,
+} from "./settings";
 
 export type Mode = "attract" | "repel";
 
@@ -38,6 +44,12 @@ const TURN = Math.PI * 2;
 const RING_SEGMENTS = 64;
 // How far an arm's tail trails its head at full swirl, as a share of the pulse.
 const TAIL_LAG = 0.5;
+
+/** From 0 to 1, capped so experimental forces don't draw giant rings. */
+function beamStrength(force: number) {
+  const { min, max } = RANGES.force;
+  return Math.min(1, (force - min) / (max - min));
+}
 
 /** Mixes two "#rrggbb" colors. */
 function mix(from: string, to: string, amount: number) {
@@ -113,7 +125,10 @@ export class Field {
 
     const trailLength = Math.round((settings.trails / 100) * TRAIL_POINTS);
 
-    this.pulse = (this.pulse + 0.02 * frames) % 1;
+    // Rings speed up with force and slow down with friction, like particles.
+    const pulseSpeed =
+      (0.016 + beamStrength(force) * 0.02) * (1.1 - settings.friction / 20);
+    this.pulse = (this.pulse + pulseSpeed * frames) % 1;
     this.framesSinceTrail += frames;
     if (settings.changingColors) this.colorShift += frames / FRAMES_PER_COLOR;
     const extendsTrails = this.framesSinceTrail >= TRAIL_INTERVAL;
@@ -173,7 +188,7 @@ export class Field {
     }
 
     ctx.clearRect(0, 0, this.width, this.height);
-    this.drawBeam(ctx, beam, settings.swirl / 100);
+    this.drawBeam(ctx, beam, settings);
 
     for (const particle of this.particles) {
       const { x, y, tint } = particle;
@@ -213,20 +228,22 @@ export class Field {
 
   /**
    * Rings that close in while attracting and spread out while repelling. Swirl
-   * opens them into arms that spiral the same way as the particles.
+   * opens them into arms that spiral the same way as the particles, reach
+   * widens them, size thickens them, and trails add more of them.
    */
   private drawBeam(
     ctx: CanvasRenderingContext2D,
     { mode, force, at }: Beam,
-    swirl: number,
+    settings: Settings,
   ) {
     if (!at) return;
 
     const attract = mode === "attract";
-    const { min, max } = RANGES.force;
-    // Capped so experimental forces don't draw giant rings.
-    const strength = Math.min(1, (force - min) / (max - min));
-    const maxRadius = 40 + strength * 140;
+    const swirl = settings.swirl / 100;
+    const strength = beamStrength(force);
+    const maxRadius =
+      (40 + strength * 140) * (settings.reach / DEFAULT_SETTINGS.reach);
+    const rings = 3 + Math.round((settings.trails / 100) * 3);
     // Brighter with swirl to make up for the faded tails.
     const brightness = (0.03 + strength * 0.07) * (1 + swirl);
 
@@ -240,9 +257,9 @@ export class Field {
     ctx.translate(at.x, at.y);
     // Particles swirl counterclockwise when attracted and clockwise otherwise.
     if (attract) ctx.scale(1, -1);
-    ctx.lineWidth = 0.75;
-    for (let ring = 0; ring < 3; ring++) {
-      const phase = (this.pulse + ring / 3) % 1;
+    ctx.lineWidth = (0.75 * settings.size) / 100;
+    for (let ring = 0; ring < rings; ring++) {
+      const phase = (this.pulse + ring / rings) % 1;
       const head = phase * swirl * TURN;
 
       const fade = ctx.createConicGradient(head, 0, 0);
