@@ -1,213 +1,576 @@
-.root input[type="range"] {
-  appearance: none;
-  background: transparent;
+.root {
+  --surface: #e0e5ec;
+  --shade: #bebebe;
+  --shine: #ffffff;
+  /* Matches --lit shadow for shadow, so one can fade into the other. */
+  --raised:
+    8px 8px 16px var(--shade), -8px -8px 16px var(--shine),
+    inset 0 0 transparent, inset 0 0 transparent;
+  --lit: 0 0 transparent, 0 0 transparent, var(--sunken);
+  --raised-small: 3px 3px 6px var(--shade), -3px -3px 6px var(--shine);
+  --sunken: inset 5px 5px 10px var(--shade), inset -5px -5px 10px var(--shine);
+  --sunken-small:
+    inset 3px 3px 6px var(--shade), inset -3px -3px 6px var(--shine);
+  --gap: 0.625rem;
+  --margin: 0.75rem;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100dvh;
+  overflow: hidden;
+  padding: var(--margin);
+  background: var(--surface);
+  color: #45556c;
+  user-select: none;
 }
 
-.root input[type="range"]:focus {
-  outline: none;
-}
-
-.root input[type="range"]::-webkit-slider-runnable-track {
-  width: 100%;
-  height: 6px;
-  border-radius: 9999px;
-  background: #e0e5ec;
-  box-shadow:
-    inset 2px 2px 5px #bebebe,
-    inset -2px -2px 5px #ffffff;
+.root button {
   cursor: pointer;
-}
-
-.root input[type="range"]::-webkit-slider-thumb {
-  appearance: none;
-  width: 18px;
-  height: 18px;
-  margin-top: -6px;
-  border: 0;
-  border-radius: 9999px;
-  background: #e0e5ec;
-  box-shadow:
-    2px 2px 5px #bebebe,
-    -2px -2px 5px #ffffff;
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.root input[type="range"]::-webkit-slider-thumb:hover {
-  background: #d8dee8;
-}
-
-.root input[type="range"]::-moz-range-track {
-  width: 100%;
-  height: 6px;
-  border-radius: 9999px;
-  background: #e0e5ec;
-  box-shadow:
-    inset 2px 2px 5px #bebebe,
-    inset -2px -2px 5px #ffffff;
-  cursor: pointer;
-}
-
-.root input[type="range"]::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
-  border: 0;
-  border-radius: 9999px;
-  background: #e0e5ec;
-  box-shadow:
-    2px 2px 5px #bebebe,
-    -2px -2px 5px #ffffff;
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.root input[type="range"]::-moz-range-thumb:hover {
-  background: #d8dee8;
-}
-
-/* Filled travel on the soft sliders. */
-.root input[type="range"]::-webkit-slider-runnable-track {
-  background:
-    linear-gradient(
-        90deg,
-        #ffffff 0 var(--fill, 0%),
-        transparent var(--fill, 0%)
-      )
-      no-repeat,
-    #e0e5ec;
-}
-
-.root input[type="range"]::-moz-range-progress {
-  height: 6px;
-  border-radius: 9999px;
-  background: #ffffff;
-}
-
-.root input[type="range"]::-webkit-slider-thumb {
-  transition:
-    background-color 0.2s,
-    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.root input[type="range"]:active::-webkit-slider-thumb {
-  transform: scale(1.12);
-  box-shadow:
-    inset 2px 2px 4px #bebebe,
-    inset -2px -2px 4px #ffffff;
-}
-
-.root input[type="range"]:focus-visible::-webkit-slider-thumb {
-  box-shadow:
-    2px 2px 5px #bebebe,
-    -2px -2px 5px #ffffff,
-    0 0 0 3px #ffffff;
-}
-
-.pad:focus-visible {
-  outline: 2px solid #94a3b8;
-  outline-offset: 4px;
 }
 
 /*
- * One-screen layout. The pad grid is always a square: controls sit above it
- * in portrait and beside it in landscape, and it takes whatever room is left.
+ * The pads are always a square. Controls sit above them in portrait and beside
+ * them in landscape, and the pads take whatever room is left.
  */
 .card {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: calc(var(--gap) * 1.25);
   width: 100%;
   max-width: 56rem;
-  /* Portrait hugs its content and only squeezes the pads on short screens. */
   max-height: 100%;
+  padding: 1rem;
+  border-radius: 2rem;
+  background: var(--surface);
+  box-shadow:
+    20px 20px 60px var(--shade),
+    -20px -20px 60px var(--shine);
 }
 
 .sidebar {
   display: flex;
-  flex-direction: column;
   flex-shrink: 0;
-  gap: 1rem;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.logo,
+.round {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow:
+    5px 5px 10px var(--shade),
+    -5px -5px 10px var(--shine);
+}
+
+.logo {
+  width: 2.75rem;
+  height: 2.75rem;
+  color: #51a2ff;
+}
+
+.round {
+  width: 2.5rem;
+  height: 2.5rem;
+  color: #2b7fff;
+  transition: box-shadow 0.3s;
+}
+
+.menuButton {
+  color: #62748e;
+  anchor-name: --menu-button;
+}
+
+.menu {
+  position-area: bottom span-left;
+  position-anchor: --menu-button;
+  position-try-fallbacks: flip-inline;
+  gap: 0.75rem;
+  width: 15rem;
+  margin: 0.75rem 0 0;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: var(--surface);
+  color: inherit;
+  box-shadow:
+    0 12px 32px rgb(69 85 108 / 0.35),
+    inset 1px 1px 0 var(--shine);
+}
+
+.menu:popover-open {
+  display: grid;
+}
+
+.octave {
+  display: grid;
+  grid-template-columns: 1fr 2.25rem 2rem 2.25rem;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.octave span {
+  text-align: left;
+}
+
+.octave button:disabled {
+  box-shadow: none;
+  opacity: 0.4;
+  cursor: default;
+}
+
+@supports not (position-area: bottom) {
+  .menu {
+    margin: auto;
+  }
+}
+
+.round:active {
+  box-shadow: var(--sunken);
+  transition-duration: 0.05s;
+}
+
+.tapTempo {
+  /* Fast taps would otherwise zoom the page on phones. */
+  touch-action: manipulation;
+}
+
+/* While tapping, the tempo stands in for the icon. */
+.tapTempo span {
+  display: grid;
+  place-items: center;
+}
+
+.tapTempo span > * {
+  grid-area: 1 / 1;
+}
+
+.tapTempo span svg {
+  animation: tap-icon 2s;
+}
+
+.tapTempo output {
+  opacity: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  animation: tap-tempo 2s;
+}
+
+@keyframes tap-icon {
+  from,
+  80% {
+    opacity: 0;
+  }
+}
+
+@keyframes tap-tempo {
+  from,
+  80% {
+    opacity: 1;
+  }
+}
+
+.subtitle {
+  color: #62748e;
+  font-size: 0.75rem;
+  font-weight: 500;
 }
 
 .controls {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: var(--gap);
 }
 
-.sliders {
-  grid-column: span 2;
+.panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.875rem;
+  box-shadow: var(--sunken);
+}
+
+.label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.options {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-content: center;
-  gap: 0.75rem;
+  grid-template-columns: repeat(2, minmax(max-content, 1fr));
+  gap: 0.5rem;
 }
 
-.padArea {
-  container-type: size;
-  flex: 0 1 auto;
-  width: 100%;
-  aspect-ratio: 1;
-  min-width: 0;
-  min-height: 0;
+.button {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 0.375rem;
+  min-height: 1.875rem;
+  padding-inline: 0.25rem;
+  border-radius: 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  box-shadow: var(--raised-small);
+  transition:
+    box-shadow 0.2s,
+    background-color 0.2s,
+    color 0.2s,
+    translate 0.2s;
+}
+
+.button[aria-pressed="true"] {
+  box-shadow: var(--sunken-small);
+  color: #2b7fff;
+}
+
+.waveforms .button {
+  text-transform: capitalize;
+}
+
+.waveforms .button[aria-pressed="true"] {
+  background: var(--tint);
+  box-shadow:
+    inset 3px 3px 6px color-mix(in srgb, var(--tint), #000 18%),
+    inset -3px -3px 6px color-mix(in srgb, var(--tint), #fff 25%);
+  color: #fff;
+}
+
+/* Hold sits a little apart, since it works alongside every mode. */
+.playModes {
+  display: grid;
+  grid-column: span 2;
+  grid-template-columns: 3fr 1fr;
+  align-content: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.playModes .label {
+  display: none;
+  grid-column: span 2;
+}
+
+.playModes .options {
+  grid-template-columns: repeat(3, minmax(max-content, 1fr));
+}
+
+.sliders {
+  display: grid;
+  grid-column: span 2;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: center;
+  gap: 0.25rem 0.75rem;
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.chip {
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  box-shadow: var(--raised-small);
+  transition: color 0.2s;
+}
+
+.keyPicker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  /* Keeps the heading row as tall as the ones without a chip. */
+  margin-block: -0.25rem;
+  font-weight: 700;
+}
+
+.keyPicker select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  /* iPhones zoom in on menus with smaller text. */
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.keyPicker:has(:focus-visible) {
+  outline: 2px solid #62748e;
+  outline-offset: 2px;
+}
+
+.chip:active {
+  box-shadow: var(--sunken-small);
+}
+
+.slider input {
+  --track:
+    linear-gradient(var(--shine) 0 0) 0 / var(--fill) 100% no-repeat,
+    var(--surface);
+  --track-shadow:
+    inset 2px 2px 5px var(--shade), inset -2px -2px 5px var(--shine);
+  --thumb-shadow: 2px 2px 5px var(--shade), -2px -2px 5px var(--shine);
+
+  grid-column: span 2;
+  width: 100%;
+  height: 1.5rem;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.slider input:active {
+  --thumb-shadow:
+    inset 2px 2px 4px var(--shade), inset -2px -2px 4px var(--shine);
+}
+
+.slider input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--track);
+  box-shadow: var(--track-shadow);
+}
+
+.slider input::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--track);
+  box-shadow: var(--track-shadow);
+}
+
+.slider input::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  appearance: none;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--thumb-shadow);
+  transition: scale 0.2s var(--ease-out-back);
+}
+
+.slider input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--thumb-shadow);
+  transition: scale 0.2s var(--ease-out-back);
+}
+
+.slider input:active::-webkit-slider-thumb {
+  scale: 1.12;
+}
+
+.slider input:active::-moz-range-thumb {
+  scale: 1.12;
+}
+
+.padArea {
+  display: grid;
+  flex: 0 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1;
+  place-items: center;
+  container-type: size;
 }
 
 .padGrid {
+  display: grid;
+  grid-template-rows: repeat(var(--columns), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: clamp(0.375rem, 10cqmin / var(--columns), 1.25rem);
   width: min(100cqw, 100cqh);
   aspect-ratio: 1;
+  touch-action: none;
 }
 
-@media (min-width: 640px) {
-  .card,
-  .sidebar {
-    gap: 1.5rem;
+.pad {
+  position: relative;
+  border-radius: clamp(0.75rem, 3cqmin, 1.5rem);
+  background: var(--surface);
+  box-shadow: var(--raised);
+  color: #62748e;
+  font-size: clamp(0.875rem, 2.5cqmin, 1.125rem);
+  font-weight: 700;
+  /* Pads light up at once and fade out slowly. */
+  transition:
+    scale 0.4s var(--ease-out-expo),
+    box-shadow 0.4s,
+    background-color 0.6s,
+    color 0.6s;
+}
+
+@media (hover: hover) {
+  .button[aria-pressed="false"]:hover {
+    translate: 0 -2px;
   }
 
-  .controls {
-    gap: 1.25rem;
+  .chip:hover {
+    color: #2b7fff;
+  }
+
+  .pad:hover {
+    color: color-mix(in srgb, var(--tint), var(--surface) 20%);
   }
 }
 
-@media (min-width: 768px) and (orientation: landscape) {
-  /* Card height is the viewport minus main's padding; its width hugs the
-     square grid plus the 17rem sidebar and 2rem gap. */
+.pad[aria-pressed="true"],
+.pad[data-sounding="true"] {
+  scale: 0.95;
+  box-shadow: var(--lit);
+  transition-duration: 0.06s;
+}
+
+.pad[data-sounding="true"] {
+  background: color-mix(in srgb, var(--tint) 14%, var(--surface));
+  color: var(--tint);
+}
+
+.pad sub {
+  margin-left: 0.125rem;
+  vertical-align: baseline;
+  font-size: 0.6em;
+  opacity: 0.65;
+}
+
+.pad kbd {
+  position: absolute;
+  right: 12%;
+  bottom: 9%;
+  font-family: inherit;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+@media (pointer: coarse) {
+  .pad kbd {
+    display: none;
+  }
+}
+
+.root :focus-visible {
+  outline: 2px solid #62748e;
+  outline-offset: 3px;
+}
+
+@media (max-width: 639px) and (max-height: 700px) {
+  .logo,
+  .round {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .logo svg {
+    width: 1.25rem;
+  }
+
+  .subtitle {
+    display: none;
+  }
+}
+
+@media (min-width: 640px) and (min-height: 640px) {
+  .root {
+    --gap: 1.25rem;
+    --margin: 1.5rem;
+  }
+
   .card {
-    flex-direction: row;
-    gap: 2rem;
-    width: calc(min(100dvh - 48px, 56rem) + 19rem);
-    height: 100%;
-    max-width: 100%;
-    max-height: 56rem;
-  }
-
-  .sidebar {
-    /* 12px of room each side for the soft outer shadows inside the scroll
-       box, cancelled by the negative margin so the footprint stays 17rem. */
-    width: calc(17rem + 24px);
-    margin: -12px;
-    padding: 12px;
-    overflow-y: auto;
+    padding: 2rem;
+    border-radius: 3rem;
   }
 
   .logo {
-    display: none;
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .round {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .subtitle {
+    font-size: 0.875rem;
+  }
+
+  .panel {
+    padding: 1rem;
+    border-radius: 1rem;
+  }
+
+  .playModes .label {
+    display: block;
+  }
+
+  .options {
+    gap: 0.75rem;
+  }
+
+  .button {
+    min-height: 2rem;
+    border-radius: 0.75rem;
+  }
+
+  .label,
+  .button,
+  .slider {
+    font-size: 0.75rem;
+  }
+}
+
+@media (min-width: 600px) and (orientation: landscape) {
+  .card {
+    /* The pads fill the card's height, so the width follows from it. */
+    flex-direction: row;
+    gap: var(--column-gap);
+    width: calc(
+      min(100dvh - 2 * var(--margin), 56rem) + var(--sidebar) +
+        var(--column-gap)
+    );
+    max-width: 100%;
+    height: 100%;
+    max-height: 56rem;
+  }
+
+  .root {
+    --column-gap: 1.25rem;
+    --sidebar: clamp(20rem, 100vw - 100dvh, 26rem);
+  }
+
+  .sidebar {
+    width: var(--sidebar);
   }
 
   .controls {
-    display: flex;
     flex: 1;
-    flex-direction: column;
-  }
-
-  .controls > * {
-    flex: 1 0 auto;
-  }
-
-  .sliders {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .padArea {
@@ -215,29 +578,82 @@
     width: auto;
     aspect-ratio: auto;
   }
+
+  .logo {
+    display: none;
+  }
 }
 
-/* Short landscape windows: tighten the sidebar so every control fits. */
-@media (min-width: 768px) and (orientation: landscape) and (max-height: 700px) {
+/* Tall enough to stack every panel in one narrow column. */
+@media (min-width: 768px) and (min-height: 640px) and (orientation: landscape) {
+  .root {
+    --column-gap: 2rem;
+    --sidebar: 17rem;
+  }
+
+  .round {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .controls {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel {
+    flex: 1 0 auto;
+  }
+
+  .sliders {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 768px) and (min-height: 640px) and (max-height: 820px) and (orientation: landscape) {
+  .root {
+    --gap: 0.75rem;
+    --margin: 1rem;
+  }
+
   .card {
     padding: 1.25rem;
   }
 
-  .card,
-  .sidebar {
-    gap: 0.75rem;
-  }
-
-  .controls {
-    gap: 0.75rem;
-  }
-
-  .controls > * {
+  .panel {
     padding: 0.75rem;
   }
 
-  .sliders {
+  .options {
     gap: 0.5rem;
+  }
+
+  .slider input {
+    height: 1.25rem;
+  }
+
+  .subtitle {
+    display: none;
+  }
+}
+
+/* Landscape phones, where the home link sits over the card's corner. */
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 639px) and (orientation: landscape) {
+  .header {
+    padding-left: 6.5rem;
+  }
+
+  .header h1 {
+    font-size: 1.125rem;
+  }
+
+  .round {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .waveforms svg {
+    display: none;
   }
 
   .subtitle {

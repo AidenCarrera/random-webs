@@ -1,156 +1,404 @@
-/* Sandbox range slider styling */
-.root,
-.root * {
-  -webkit-user-select: none;
+.root {
+  --button: 3.25rem;
+
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #0f172a;
+  color: #fff;
   user-select: none;
   -webkit-touch-callout: none;
 }
 
-.root :global(.sandbox-slider) {
-  --slider-track: rgba(71, 85, 105, 0.6);
+.title {
+  padding: 0 1.25rem max(0.875rem, env(safe-area-inset-bottom));
+  color: #64748b;
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
 
-  appearance: none;
-  width: 100%;
-  height: 32px;
-  margin-block: -8px;
-  background: transparent;
-  outline: none;
+.toolbar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: max(0.75rem, env(safe-area-inset-top)) 1rem 0.75rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  background: #0a1020;
+}
+
+.button {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  width: var(--button);
+  height: var(--button);
+  place-items: center;
+  overflow: hidden;
+  border-radius: 2rem;
+  background: rgb(255 255 255 / 0.05);
+  touch-action: manipulation;
   cursor: pointer;
+  transition:
+    width 0.2s,
+    border-radius 0.2s,
+    background-color 0.2s,
+    color 0.2s,
+    box-shadow 0.2s,
+    scale 0.2s;
+}
+
+.button svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  transition: opacity 0.2s;
+}
+
+.button:active {
+  scale: 0.9;
+}
+
+.button[aria-expanded="true"] {
+  background: rgb(255 255 255 / 0.15);
+}
+
+.button[data-tone="primary"] {
+  background: rgb(59 130 246 / 0.2);
+  color: #60a5fa;
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background: rgb(255 255 255 / 0.1);
+  }
+
+  .button[data-tone="danger"]:hover {
+    background: rgb(244 63 94 / 0.2);
+    color: #fb7185;
+  }
+
+  .button[data-tone="primary"]:hover {
+    background: #3b82f6;
+    color: #fff;
+    box-shadow: 0 0 20px rgb(59 130 246 / 0.5);
+  }
+}
+
+.buttonLabel {
+  position: absolute;
+  opacity: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: opacity 0.2s;
+}
+
+.dial {
+  flex-shrink: 0;
+  width: var(--button);
+  height: var(--button);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
   touch-action: none;
+  cursor: grab;
 }
 
-.root :global(.sandbox-slider):hover {
-  --slider-track: rgba(71, 85, 105, 0.8);
+.dial:active {
+  cursor: grabbing;
 }
 
-.root :global(.sandbox-slider)::-webkit-slider-runnable-track {
+.dial line {
+  stroke: #3b82f6;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.dial circle:first-of-type {
+  fill: #3b82f6;
+}
+
+.dial circle:last-of-type {
+  fill: #fff;
+  stroke: #3b82f6;
+  stroke-width: 3;
+}
+
+.divider {
+  display: none;
+  width: 1px;
+  height: 2.25rem;
+  background: rgb(255 255 255 / 0.1);
+}
+
+.sliders {
+  display: flex;
+  flex: 1 0 100%;
+  order: 1;
+  gap: 1.25rem;
+}
+
+.slider {
+  flex: 1;
+  min-width: 0;
+  color: #94a3b8;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.slider input {
+  --track: linear-gradient(
+    90deg,
+    #3b82f6 var(--fill),
+    rgb(71 85 105 / 0.6) var(--fill)
+  );
+
+  display: block;
   width: 100%;
+  height: 1.75rem;
+  margin-bottom: -0.25rem;
+  appearance: none;
+  background: transparent;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.slider input::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 9999px;
-  background: var(--slider-track);
-  transition: background 0.2s ease;
+  background: var(--track);
 }
 
-.root :global(.sandbox-slider)::-webkit-slider-thumb {
-  appearance: none;
+.slider input::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--track);
+}
+
+.slider input::-webkit-slider-thumb {
   width: 22px;
   height: 22px;
   margin-top: -8px;
+  appearance: none;
   border: 3px solid #3b82f6;
   border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
-  cursor: pointer;
-  transition: transform 0.1s ease-in-out;
+  background: #fff;
+  transition:
+    scale 0.2s var(--ease-out-back),
+    box-shadow 0.2s;
 }
 
-.root :global(.sandbox-slider)::-webkit-slider-thumb:hover {
-  transform: scale(1.2);
-}
-
-.root :global(.sandbox-slider)::-moz-range-thumb {
+.slider input::-moz-range-thumb {
+  box-sizing: border-box;
   width: 22px;
   height: 22px;
   border: 3px solid #3b82f6;
   border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+  background: #fff;
+  transition:
+    scale 0.2s var(--ease-out-back),
+    box-shadow 0.2s;
+}
+
+.slider input::-webkit-slider-thumb:hover {
+  scale: 1.2;
+}
+
+.slider input::-moz-range-thumb:hover {
+  scale: 1.2;
+}
+
+.slider input:active::-webkit-slider-thumb {
+  box-shadow: 0 0 0 6px rgb(59 130 246 / 0.25);
+}
+
+.slider input:active::-moz-range-thumb {
+  box-shadow: 0 0 0 6px rgb(59 130 246 / 0.25);
+}
+
+.settings {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0.5rem;
+  display: grid;
+  gap: 0.75rem;
+  width: 19rem;
+  max-width: calc(100vw - 1rem);
+  max-height: calc(100dvh - 100% - 4.5rem);
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 1rem 1.25rem;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 1.5rem;
+  background: rgb(10 16 32 / 0.96);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #94a3b8;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.row button {
+  color: #60a5fa;
+  text-transform: inherit;
   cursor: pointer;
-  transition: transform 0.1s ease-in-out;
 }
 
-.root :global(.sandbox-slider)::-moz-range-thumb:hover {
-  transform: scale(1.2);
+.row input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: #3b82f6;
+  cursor: pointer;
 }
 
-.root :global(.sandbox-slider)::-moz-range-track {
-  width: 100%;
-  height: 6px;
-  border-radius: 9999px;
-  background: var(--slider-track);
-  transition: background 0.2s ease;
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  margin-inline: -0.25rem;
 }
 
-.root :global(.sandbox-slider):focus-visible {
-  outline: 2px solid rgba(96, 165, 250, 0.9);
-  outline-offset: 1px;
-  border-radius: 9999px;
+.kinds button {
+  padding: 0.25rem;
+  fill: #3b4a63;
+  cursor: pointer;
+  transition: fill 0.15s;
+}
+
+.kinds button[aria-pressed="true"] {
+  fill: #60a5fa;
+}
+
+.reset {
+  color: #94a3b8;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.reset:hover {
+  color: #fff;
+}
+
+.root :focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
+
+@media (min-width: 640px), (orientation: landscape) and (max-height: 600px) {
+  .toolbar {
+    flex-wrap: nowrap;
+    align-self: center;
+    justify-content: flex-start;
+    max-width: calc(100% - 2rem);
+    /* Clears the home link in the corner. */
+    margin-top: 3rem;
+    padding: 0.875rem 1.75rem;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 3rem;
+  }
+
+  .divider {
+    display: block;
+  }
+
+  .sliders {
+    flex: 0 1 17rem;
+    order: 0;
+    gap: 1rem;
+  }
+
+  .settings {
+    right: 1.5rem;
+  }
+
+  .title {
+    padding-inline: 1.5rem;
+    font-size: 1.875rem;
+  }
+}
+
+/* Room for the home link beside the toolbar, and for buttons to open up. */
+@media (min-width: 1100px) {
+  .root {
+    --button: 4rem;
+  }
+
+  .toolbar {
+    margin-top: 1rem;
+  }
+}
+
+@media (min-width: 1100px) and (hover: hover) {
+  .button:has(.buttonLabel):is(:hover, :focus-visible) {
+    width: 10rem;
+    border-radius: 1rem;
+  }
+
+  .button:is(:hover, :focus-visible) .buttonLabel {
+    opacity: 1;
+  }
+
+  .button:has(.buttonLabel):is(:hover, :focus-visible) svg {
+    opacity: 0;
+  }
 }
 
 @media (orientation: landscape) and (max-height: 600px) {
-  .compactLandscapeToolbar {
-    top: 0.5rem !important;
-    right: auto !important;
-    left: 50% !important;
-    width: min(calc(100vw - 1rem), 32rem) !important;
-    padding: 0.5rem max(0.75rem, env(safe-area-inset-right)) 0.5rem
-      max(0.75rem, env(safe-area-inset-left)) !important;
-    transform: translateX(-50%) !important;
-    flex-wrap: nowrap !important;
-    gap: 0.5rem !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    border-radius: 9999px !important;
+  .root {
+    --button: 2.5rem;
   }
 
-  .compactLandscapeControl,
-  .compactLandscapeControl:hover {
-    width: 2.5rem !important;
-    height: 2.5rem !important;
-    padding: 0.5rem !important;
-    flex: none !important;
-    border-radius: 9999px !important;
+  .toolbar {
+    gap: 0.625rem;
+    margin-top: 0.5rem;
+    padding: 0.5rem 1rem;
   }
 
-  .compactLandscapeControl svg {
-    width: 20px;
-    height: 20px;
+  .button svg {
+    width: 1.25rem;
+    height: 1.25rem;
   }
 
-  .compactLandscapeIcon {
-    opacity: 1 !important;
+  .sliders {
+    flex-basis: 13rem;
   }
 
-  .compactLandscapeLabel {
-    display: none !important;
+  .slider input {
+    height: 1.25rem;
+    margin-bottom: 0;
   }
 
-  .compactLandscapeDivider {
-    display: block !important;
-    height: 1.75rem !important;
-  }
-
-  .compactLandscapeSlider {
-    width: 5.5rem !important;
-    flex: none !important;
-    gap: 0.125rem !important;
+  .title {
+    padding-bottom: 0.625rem;
+    font-size: 1rem;
   }
 }
 
-.root :global(.sandbox-slider)::-webkit-slider-runnable-track {
-  background: linear-gradient(
-    90deg,
-    #3b82f6 0 var(--fill, 50%),
-    var(--slider-track) var(--fill, 50%) 100%
-  );
-}
-
-.root :global(.sandbox-slider)::-moz-range-progress {
-  height: 6px;
-  border-radius: 9999px;
-  background: #3b82f6;
-}
-
-.root :global(.sandbox-slider)::-webkit-slider-thumb {
-  box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.35),
-    0 0 0 0 rgba(59, 130, 246, 0.3);
-  transition:
-    transform 0.2s var(--ease-out-back),
-    box-shadow 0.2s ease;
-}
-
-.root :global(.sandbox-slider):active::-webkit-slider-thumb {
-  box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.35),
-    0 0 0 6px rgba(59, 130, 246, 0.25);
+/* Too narrow to center the toolbar without covering the home link. */
+@media (min-width: 500px) and (max-width: 820px) and (orientation: landscape) and (max-height: 600px) {
+  .toolbar {
+    align-self: flex-end;
+    max-width: calc(100% - 9.5rem);
+    margin-right: 0.5rem;
+  }
 }
