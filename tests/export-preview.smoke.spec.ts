@@ -68,6 +68,8 @@ for (const { path, title, hashtag, openExport } of SITES) {
     await openExport(page);
 
     const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeInViewport({ ratio: 1 });
+
     const shareVia = async (name: string) => {
       await dialog.getByRole("button", { name, exact: true }).click();
       const url = await page.locator("html").getAttribute("data-shared-url");
