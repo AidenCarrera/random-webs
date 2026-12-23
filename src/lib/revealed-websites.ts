@@ -1,39 +1,53 @@
-export const REVEALED_WEBSITES_KEY = "random-webs-revealed-websites";
+import { useSyncExternalStore } from "react";
 
-export function readRevealedWebsites() {
+const STORAGE_KEY = "random-webs-revealed-websites";
+
+function readStorage() {
   try {
-    const savedWebsites = window.localStorage.getItem(REVEALED_WEBSITES_KEY);
-    const parsedWebsites: unknown = savedWebsites
-      ? JSON.parse(savedWebsites)
-      : [];
+    return window.localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
 
-    return Array.isArray(parsedWebsites)
-      ? parsedWebsites.filter(
-          (savedPath): savedPath is string => typeof savedPath === "string",
-        )
+function parsePaths(saved: string | null): string[] {
+  try {
+    const paths: unknown = JSON.parse(saved ?? "[]");
+    return Array.isArray(paths)
+      ? paths.filter((path) => typeof path === "string")
       : [];
   } catch {
-    try {
-      window.localStorage.removeItem(REVEALED_WEBSITES_KEY);
-    } catch {
-      // Storage unavailable.
-    }
+    // Corrupt data counts as empty. The next save replaces it.
     return [];
   }
 }
 
-export function saveRevealedWebsites(paths: string[]) {
-  try {
-    window.localStorage.setItem(REVEALED_WEBSITES_KEY, JSON.stringify(paths));
-  } catch {
-    // Storage unavailable.
-  }
+function subscribeToOtherTabs(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+}
+
+export function readRevealedWebsites() {
+  return parsePaths(readStorage());
+}
+
+/** Empty on the server and during hydration, then the saved paths. */
+export function useRevealedWebsites() {
+  return parsePaths(
+    useSyncExternalStore(subscribeToOtherTabs, readStorage, () => null),
+  );
 }
 
 export function markWebsiteRevealed(path: string) {
-  const revealedWebsites = readRevealedWebsites();
+  const revealed = readRevealedWebsites();
+  if (revealed.includes(path)) return;
 
-  if (!revealedWebsites.includes(path)) {
-    saveRevealedWebsites([...revealedWebsites, path]);
+  try {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify([...revealed, path]),
+    );
+  } catch {
+    // Storage is blocked or full, so the discovery is not saved.
   }
 }

@@ -42,8 +42,6 @@ export function ExploreButton({
     pullY.set(0);
   };
 
-  const isHero = size === "hero";
-
   return (
     <motion.button
       type="button"
@@ -60,10 +58,8 @@ export function ExploreButton({
       <span aria-hidden="true" className={styles.exploreRing} />
       <span aria-hidden="true" className={styles.exploreGlow} />
       <span
-        className={`relative inline-flex w-full items-center justify-center gap-3 rounded-full bg-zinc-100 font-black uppercase text-black transition-colors duration-300 group-hover:bg-white sm:gap-4 ${
-          isHero
-            ? "px-6 py-5 text-sm tracking-[0.2em] sm:px-10 sm:py-6 sm:text-base sm:tracking-[0.28em]"
-            : "px-6 py-5 text-sm tracking-[0.18em] sm:px-10 sm:text-base sm:tracking-[0.28em]"
+        className={`relative inline-flex w-full items-center justify-center gap-3 rounded-full bg-zinc-100 px-6 py-5 text-sm font-black uppercase text-black transition-colors duration-300 group-hover:bg-white sm:gap-4 sm:px-10 sm:text-base sm:tracking-[0.28em] ${
+          size === "hero" ? "tracking-[0.2em] sm:py-6" : "tracking-[0.18em]"
         }`}
       >
         <Shuffle

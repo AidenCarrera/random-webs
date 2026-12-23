@@ -6,6 +6,7 @@ import {
 import { HomeBadge } from "./HomeBadge";
 import { JsonLd } from "./JsonLd";
 import { MarkDiscovered } from "./MarkDiscovered";
+import { WebsiteTitleProvider } from "./WebsiteTitle";
 
 type WebsiteFrameProps = {
   path: string;
@@ -18,13 +19,15 @@ export function WebsiteFrame({ path, children }: WebsiteFrameProps) {
 
   return (
     <>
-      {children}
+      <WebsiteTitleProvider title={website.title}>
+        {children}
+      </WebsiteTitleProvider>
       <HomeBadge
         corner={website.homeLink}
         mobileCorner={website.homeLinkMobile}
       />
-      <MarkDiscovered path={website.path} />
-      <JsonLd data={createWebsiteJsonLd(website.path)} />
+      <MarkDiscovered path={path} />
+      <JsonLd data={createWebsiteJsonLd(website)} />
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 
 import { WEBSITE_CATEGORIES, WEBSITES } from "@/lib/websites";
@@ -13,18 +14,11 @@ export function SiteIndex() {
         <h2 className={styles.indexHeading}>
           Full index of all {WEBSITES.length} websites
         </h2>
-        <svg
+        <ChevronDown
           aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
           strokeWidth={2.25}
-          strokeLinecap="round"
-          strokeLinejoin="round"
           className={styles.indexChevron}
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+        />
       </summary>
 
       <div className={styles.indexBody}>

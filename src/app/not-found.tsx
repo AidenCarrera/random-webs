@@ -1,48 +1,20 @@
 "use client";
 
-import Link from "next/link";
 import { House } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
-
-import {
-  readRevealedWebsites,
-  saveRevealedWebsites,
-} from "@/lib/revealed-websites";
-import { pickRandomWebsitePath } from "@/lib/websites";
+import Link from "next/link";
 
 import { ExploreButton } from "./_home/explore-button";
-import styles from "./_home/not-found.module.css";
+import { useRandomWebsite } from "./_home/use-random-website";
 
 export default function NotFound() {
-  const router = useRouter();
-  const isNavigating = useRef(false);
-  const [loading, setLoading] = useState(false);
-
-  const exploreRandomWebsite = () => {
-    if (isNavigating.current) {
-      return;
-    }
-
-    isNavigating.current = true;
-    setLoading(true);
-
-    const saved = readRevealedWebsites();
-    const randomPage = pickRandomWebsitePath(saved);
-    const nextRevealed = Array.from(new Set([...saved, randomPage]));
-
-    saveRevealedWebsites(nextRevealed);
-    router.prefetch(randomPage);
-
-    window.setTimeout(() => {
-      router.push(randomPage);
-    }, 500);
-  };
+  const { destination, visitRandomWebsite } = useRandomWebsite();
 
   return (
     <main className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-[#050506] px-6 text-center text-white">
       <div className="relative z-10 flex flex-col items-center">
-        <h1 className={styles.code}>404</h1>
+        <h1 className="text-[clamp(5.5rem,24vw,11rem)] font-black leading-[0.9] tracking-tighter text-zinc-50 tabular-nums">
+          404
+        </h1>
         <h2 className="mt-4 text-sm font-normal text-white/60 sm:text-base">
           This page could not be found.
         </h2>
@@ -50,8 +22,8 @@ export default function NotFound() {
 
       <div className="relative z-10 mt-10 flex w-full max-w-3xl flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center">
         <ExploreButton
-          loading={loading}
-          onClick={exploreRandomWebsite}
+          loading={destination !== null}
+          onClick={visitRandomWebsite}
           size="compact"
         />
 

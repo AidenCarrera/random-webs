@@ -3,11 +3,11 @@ import { ArrowUpRight, LockKeyhole } from "lucide-react";
 
 import type { WebsiteEntry } from "@/lib/websites";
 
-import { getAccentColors } from "./accent";
+import { getAccentColor } from "./accent";
 import styles from "./home.module.css";
 import { ScrambleText } from "./scramble-text";
 
-export function maskText(value: string) {
+function maskText(value: string) {
   return value.replace(/\S/g, "?");
 }
 
@@ -19,12 +19,9 @@ type WebsiteCardProps = {
 
 export function WebsiteCard({ website, index, isRevealed }: WebsiteCardProps) {
   const number = String(index + 1).padStart(2, "0");
-  const colors = getAccentColors(website);
   const style = {
     "--i": index,
-    "--card-from": colors.from,
-    "--card-via": colors.via,
-    "--card-to": colors.to,
+    "--card-via": getAccentColor(website.accent),
   } as React.CSSProperties;
 
   if (!isRevealed) {
@@ -75,13 +72,7 @@ export function WebsiteCard({ website, index, isRevealed }: WebsiteCardProps) {
           <ArrowUpRight className={styles.cardArrow} strokeWidth={2.25} />
         </div>
         <h2 className={styles.cardTitle}>
-          <ScrambleText
-            text={website.title}
-            trigger="visible"
-            placeholder="?"
-            duration={520}
-            delay={(index % 4) * 60}
-          />
+          <ScrambleText text={website.title} delay={(index % 4) * 60} />
         </h2>
         <p className={styles.cardBlurb}>{website.blurb}</p>
       </div>

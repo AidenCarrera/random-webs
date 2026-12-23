@@ -1,10 +1,6 @@
-import type { WebsiteEntry } from "@/lib/websites";
-
-// Tailwind 400-shade hex values for the hues used by registry accents. Canvas
-// and SVG drawing need concrete colors rather than utility classes.
+// Tailwind 400-shade hex values, for mixing registry accents in CSS.
 const HUE_HEX: Record<string, string> = {
   amber: "#fbbf24",
-  black: "#a1a1aa",
   blue: "#60a5fa",
   cyan: "#22d3ee",
   emerald: "#34d399",
@@ -27,17 +23,8 @@ const HUE_HEX: Record<string, string> = {
   zinc: "#a1a1aa",
 };
 
-const FALLBACK = "#e4e4e7";
-
-function hueFor(accent: string, stop: "from" | "via" | "to") {
-  const match = accent.match(new RegExp(`${stop}-([a-z]+)`));
-  return (match && HUE_HEX[match[1]]) ?? FALLBACK;
-}
-
-export function getAccentColors(website: Pick<WebsiteEntry, "accent">) {
-  return {
-    from: hueFor(website.accent, "from"),
-    via: hueFor(website.accent, "via"),
-    to: hueFor(website.accent, "to"),
-  };
+/** Color of an accent's middle gradient stop, such as `via-orange-300/75`. */
+export function getAccentColor(accent: string) {
+  const hue = accent.match(/via-([a-z]+)/)?.[1] ?? "";
+  return HUE_HEX[hue] ?? "#e4e4e7";
 }

@@ -25,8 +25,6 @@ export function downloadBlob(blob: Blob, fileName: string): void {
 
   link.download = fileName;
   link.href = objectUrl;
-  link.rel = "noopener";
-  link.style.display = "none";
   document.body.append(link);
   link.click();
   link.remove();

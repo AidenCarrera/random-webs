@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 
 import { SITE_URL } from "./site-url.ts";
-import { WEBSITES, type WebsiteCategoryId } from "./websites.ts";
+import {
+  WEBSITES,
+  type WebsiteCategoryId,
+  type WebsiteEntry,
+} from "./websites.ts";
 
 const SITE_NAME = "Random Webs";
-
-const WEBSITE_BY_PATH = new Map(
-  WEBSITES.map((website) => [website.path, website]),
-);
 
 const APPLICATION_CATEGORY: Record<WebsiteCategoryId, string> = {
   games: "GameApplication",
@@ -18,7 +18,7 @@ const APPLICATION_CATEGORY: Record<WebsiteCategoryId, string> = {
 };
 
 export function getRegisteredWebsite(routePath: string) {
-  const website = WEBSITE_BY_PATH.get(routePath);
+  const website = WEBSITES.find(({ path }) => path === routePath);
 
   if (!website) {
     throw new Error(`Website metadata is not registered for '${routePath}'.`);
@@ -62,8 +62,7 @@ export function createWebsiteMetadata(routePath: string): Metadata {
   };
 }
 
-export function createWebsiteJsonLd(routePath: string) {
-  const website = getRegisteredWebsite(routePath);
+export function createWebsiteJsonLd(website: WebsiteEntry) {
   const url = `${SITE_URL}${website.path}`;
 
   return {

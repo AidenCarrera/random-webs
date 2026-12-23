@@ -1,45 +1,29 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
 import { ArrowDown } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
 
-import {
-  readRevealedWebsites,
-  saveRevealedWebsites,
-} from "@/lib/revealed-websites";
-import { pickRandomWebsitePath, WEBSITES } from "@/lib/websites";
+import { useRevealedWebsites } from "@/lib/revealed-websites";
+import { WEBSITES } from "@/lib/websites";
 
 import { ExploreButton } from "./explore-button";
 import styles from "./home.module.css";
+import { useRandomWebsite } from "./use-random-website";
 import { WebsiteCard } from "./website-card";
 
-const CURRENT_YEAR = new Date().getFullYear();
-
 export function HomeExperience({ children }: { children: React.ReactNode }) {
-  const router = useRouter();
-  const isNavigating = useRef(false);
+  const { destination, visitRandomWebsite } = useRandomWebsite();
+  const revealed = new Set([...useRevealedWebsites(), destination]);
+  const discoveredCount = WEBSITES.filter(({ path }) =>
+    revealed.has(path),
+  ).length;
   const gridRef = useRef<HTMLDivElement>(null);
-  const [loading, setLoading] = useState(false);
-  const [revealedWebsites, setRevealedWebsites] = useState<string[]>([]);
-  const [isMounted, setIsMounted] = useState(false);
-
-  useEffect(() => {
-    const hydrationTimer = window.setTimeout(() => {
-      setIsMounted(true);
-      setRevealedWebsites(readRevealedWebsites());
-    }, 0);
-
-    return () => window.clearTimeout(hydrationTimer);
-  }, []);
 
   // Animate cards into view on scroll.
   useEffect(() => {
     const grid = gridRef.current;
     if (
       !grid ||
-      !("IntersectionObserver" in window) ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
       grid.getBoundingClientRect().top < window.innerHeight
     ) {
@@ -70,43 +54,17 @@ export function HomeExperience({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const revealedSet = new Set(isMounted ? revealedWebsites : []);
-  const discoveredCount = WEBSITES.filter((website) =>
-    revealedSet.has(website.path),
-  ).length;
-  const progress = discoveredCount / WEBSITES.length;
-
-  const visitRandomWebsite = () => {
-    if (isNavigating.current) {
-      return;
-    }
-
-    isNavigating.current = true;
-    setLoading(true);
-    const randomPage = pickRandomWebsitePath(revealedWebsites);
-    const nextRevealedWebsites = Array.from(
-      new Set([...revealedWebsites, randomPage]),
-    );
-
-    router.prefetch(randomPage);
-    setRevealedWebsites(nextRevealedWebsites);
-    saveRevealedWebsites(nextRevealedWebsites);
-
-    setTimeout(() => {
-      router.push(randomPage);
-    }, 500);
-  };
-
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#050506] text-white">
+    <>
       <section className={styles.hero}>
         <div className="relative z-10 flex w-full flex-col items-center justify-center gap-8 px-4 sm:gap-10">
           <h1 className="text-center text-xl font-black uppercase tracking-[0.32em] text-white sm:text-3xl sm:tracking-[0.4em]">
             Random Webs
           </h1>
-          <div className={styles.heroCta}>
-            <ExploreButton loading={loading} onClick={visitRandomWebsite} />
-          </div>
+          <ExploreButton
+            loading={destination !== null}
+            onClick={visitRandomWebsite}
+          />
         </div>
 
         <a href="#websites" className={styles.scrollCue}>
@@ -134,7 +92,9 @@ export function HomeExperience({ children }: { children: React.ReactNode }) {
             >
               <span
                 className={styles.progressFill}
-                style={{ transform: `scaleX(${progress})` }}
+                style={{
+                  transform: `scaleX(${discoveredCount / WEBSITES.length})`,
+                }}
               />
             </div>
             <p className="font-mono text-[0.7rem] tabular-nums tracking-[0.12em] text-white/70">
@@ -159,7 +119,7 @@ export function HomeExperience({ children }: { children: React.ReactNode }) {
                   key={website.path}
                   website={website}
                   index={index}
-                  isRevealed={revealedSet.has(website.path)}
+                  isRevealed={revealed.has(website.path)}
                 />
               ))}
             </div>
@@ -168,18 +128,6 @@ export function HomeExperience({ children }: { children: React.ReactNode }) {
           {children}
         </div>
       </section>
-
-      <footer className="relative mx-auto flex max-w-7xl flex-col items-center gap-2 px-6 pb-10 text-center sm:flex-row sm:justify-between sm:px-8 lg:px-12">
-        <p className="text-[0.65rem] uppercase tracking-[0.22em] text-white/35">
-          © {CURRENT_YEAR} Random Webs
-        </p>
-        <Link
-          href="/privacy"
-          className="rounded-sm text-[0.65rem] uppercase tracking-[0.22em] text-white/45 transition-colors duration-300 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-        >
-          Privacy
-        </Link>
-      </footer>
-    </main>
+    </>
   );
 }

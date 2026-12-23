@@ -1,17 +1,10 @@
-import path from "node:path";
-
 import { expect, test } from "@playwright/test";
 
 import { getChangedWebsites } from "../scripts/lib/changed-websites.ts";
 import { WEBSITES } from "../src/lib/websites.ts";
 
-const repositoryRoot = path.resolve(import.meta.dirname, "..");
 const changedOnly = process.env.SMOKE_CHANGED_ONLY === "true";
-const websites = changedOnly
-  ? getChangedWebsites(repositoryRoot)
-  : [...WEBSITES].sort((left, right) =>
-      left.path.localeCompare(right.path, "en"),
-    );
+const websites = changedOnly ? getChangedWebsites() : WEBSITES;
 
 test.describe("registered website smoke tests", () => {
   test.describe.configure({ mode: "parallel" });

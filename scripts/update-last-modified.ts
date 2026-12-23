@@ -1,102 +1,65 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
-const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
-const repositoryRoot = path.resolve(scriptDirectory, "..");
-const websitesPath = path.join(repositoryRoot, "src", "lib", "websites.ts");
-const isoDatePattern = /^\d{4}-\d{2}-\d{2}$/;
+const repositoryRoot = path.resolve(import.meta.dirname, "..");
+const websitesPath = path.join(repositoryRoot, "src/lib/websites.ts");
+const today = Temporal.Now.plainDateISO().toString();
 
-function runGit(args: string[]) {
+// Builds must also work where Git is missing, so failures return nothing.
+function runGit(...args: string[]) {
   const result = spawnSync("git", args, {
     cwd: repositoryRoot,
     encoding: "utf8",
   });
 
-  if (result.error || result.status !== 0) {
-    return null;
-  }
-
-  return result.stdout.trim();
-}
-
-function getToday() {
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, "0");
-  const day = String(today.getDate()).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
+  return result.status === 0 ? result.stdout.trim() : "";
 }
 
 function getLastModified(relativePath: string, currentDate: string) {
-  const workingTreeChanges = runGit([
-    "status",
-    "--porcelain",
-    "--untracked-files=all",
-    "--",
-    relativePath,
-  ]);
-
-  if (workingTreeChanges) {
-    return getToday();
+  if (
+    runGit("status", "--porcelain", "--untracked-files=all", "--", relativePath)
+  ) {
+    return today;
   }
 
-  const committedDate = runGit([
+  const [date, parents] = runGit(
     "log",
     "-1",
-    "--format=%cs",
+    "--format=%cs|%P",
     "--",
     relativePath,
-  ]);
+  ).split("|");
 
-  return committedDate && isoDatePattern.test(committedDate)
-    ? committedDate
-    : currentDate;
+  // A shallow clone seems to add every older file in its oldest commit, which
+  // has no parents. That date says nothing about the file.
+  return parents ? date : currentDate;
 }
 
-function main() {
-  const source = fs.readFileSync(websitesPath, "utf8");
-  let websiteCount = 0;
+const source = fs.readFileSync(websitesPath, "utf8");
+let websiteCount = 0;
 
-  const updatedWebsites = source.replace(
-    /(path: "(\/[^"\r\n]+)",\r?\n\s+lastModified: ")([^"\r\n]+)(")/g,
-    (
-      match,
-      prefix: string,
-      websitePath: string,
-      currentDate: string,
-      suffix,
-    ) => {
+const updatedSource = source
+  .replace(
+    /(path: "(\/[^"]+)",\s+lastModified: ")([^"]+)/g,
+    (_, prefix: string, websitePath: string, currentDate: string) => {
       websiteCount += 1;
-      const routePath = `src/app${websitePath}`;
-      const lastModified = getLastModified(routePath, currentDate);
-
-      return `${prefix}${lastModified}${suffix}`;
+      return prefix + getLastModified(`src/app${websitePath}`, currentDate);
     },
+  )
+  .replace(
+    /(SITE_LAST_MODIFIED = ")([^"]+)/,
+    (_, prefix: string, currentDate: string) =>
+      prefix + getLastModified("src/app/page.tsx", currentDate),
   );
 
-  const updatedSource = updatedWebsites.replace(
-    /(export const SITE_LAST_MODIFIED = ")([^"\r\n]+)(";)/,
-    (match, prefix: string, currentDate: string, suffix: string) => {
-      const lastModified = getLastModified("src/app/page.tsx", currentDate);
-
-      return `${prefix}${lastModified}${suffix}`;
-    },
-  );
-
-  if (websiteCount === 0) {
-    throw new Error("No website lastModified fields were found to update.");
-  }
-
-  if (updatedSource === source) {
-    console.log(`All ${websiteCount} lastModified dates are already current.`);
-    return;
-  }
-
-  fs.writeFileSync(websitesPath, updatedSource, "utf8");
-  console.log(`Updated lastModified dates for ${websiteCount} websites.`);
+if (websiteCount === 0) {
+  throw new Error("No website lastModified fields were found to update.");
 }
 
-main();
+if (updatedSource === source) {
+  console.log(`All ${websiteCount} lastModified dates are already current.`);
+} else {
+  fs.writeFileSync(websitesPath, updatedSource);
+  console.log("Updated lastModified dates in src/lib/websites.ts.");
+}
