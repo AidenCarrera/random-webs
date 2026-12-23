@@ -34,6 +34,11 @@ const GLOW_SCALE = 6;
 const SHADES = 8;
 const FRAMES_PER_COLOR = 120;
 
+const TURN = Math.PI * 2;
+const RING_SEGMENTS = 64;
+// How far an arm's tail trails its head at full swirl, as a share of the pulse.
+const TAIL_LAG = 0.5;
+
 /** Mixes two "#rrggbb" colors. */
 function mix(from: string, to: string, amount: number) {
   const channels = [1, 3, 5].map((start) => {
@@ -168,7 +173,7 @@ export class Field {
     }
 
     ctx.clearRect(0, 0, this.width, this.height);
-    this.drawBeam(ctx, beam);
+    this.drawBeam(ctx, beam, settings.swirl / 100);
 
     for (const particle of this.particles) {
       const { x, y, tint } = particle;
@@ -206,8 +211,15 @@ export class Field {
     ctx.stroke();
   }
 
-  /** Rings that close in while attracting and spread out while repelling. */
-  private drawBeam(ctx: CanvasRenderingContext2D, { mode, force, at }: Beam) {
+  /**
+   * Rings that close in while attracting and spread out while repelling. Swirl
+   * opens them into arms that spiral the same way as the particles.
+   */
+  private drawBeam(
+    ctx: CanvasRenderingContext2D,
+    { mode, force, at }: Beam,
+    swirl: number,
+  ) {
     if (!at) return;
 
     const attract = mode === "attract";
@@ -215,19 +227,40 @@ export class Field {
     // Capped so experimental forces don't draw giant rings.
     const strength = Math.min(1, (force - min) / (max - min));
     const maxRadius = 40 + strength * 140;
+    // Brighter with swirl to make up for the faded tails.
+    const brightness = (0.03 + strength * 0.07) * (1 + swirl);
 
-    ctx.strokeStyle = attract ? "#ffffff" : "#ff00ff";
+    const color = attract ? "#ffffff" : "#ff00ff";
+    // Fades quickly so the gap where a ring opens never shows as a hard edge.
+    const tailAlpha = Math.round(255 * (1 - swirl) ** 3)
+      .toString(16)
+      .padStart(2, "0");
+
+    ctx.save();
+    ctx.translate(at.x, at.y);
+    // Particles swirl counterclockwise when attracted and clockwise otherwise.
+    if (attract) ctx.scale(1, -1);
     ctx.lineWidth = 0.75;
     for (let ring = 0; ring < 3; ring++) {
       const phase = (this.pulse + ring / 3) % 1;
-      const radius = maxRadius * (attract ? 1 - phase : phase) + 6;
+      const head = phase * swirl * TURN;
 
-      ctx.globalAlpha =
-        (0.03 + strength * 0.07) * (1 - Math.abs(phase - 0.5) * 2);
+      const fade = ctx.createConicGradient(head, 0, 0);
+      fade.addColorStop(0, `${color}${tailAlpha}`);
+      fade.addColorStop(1, color);
+      ctx.strokeStyle = fade;
+      ctx.globalAlpha = brightness * (1 - Math.abs(phase - 0.5) * 2);
       ctx.beginPath();
-      ctx.arc(at.x, at.y, radius, 0, Math.PI * 2);
+      for (let segment = 0; segment <= RING_SEGMENTS; segment++) {
+        const behind = segment / RING_SEGMENTS;
+        const progress = phase - behind * swirl * TAIL_LAG;
+        const reach = attract ? 1 - progress : Math.max(0, progress);
+        const radius = maxRadius * reach + 6;
+        const angle = head - behind * TURN;
+        ctx.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
+      }
       ctx.stroke();
     }
-    ctx.globalAlpha = 1;
+    ctx.restore();
   }
 }

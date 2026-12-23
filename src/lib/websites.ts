@@ -246,7 +246,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/gravity-box",
-    lastModified: "2026-10-07",
+    lastModified: "2026-12-22",
     title: "Gravity Box",
     category: "simulations",
     blurb: "A physics sandbox.",
