@@ -1,9 +1,9 @@
 "use client";
 
 import { Download, Settings2, X } from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ExportPreviewModal } from "@/components/ExportPreviewModal";
-import { canvasToBlob } from "@/lib/canvasExport";
+import { useIsTouchDevice } from "@/lib/touch";
 
 import styles from "./styles.module.css";
 
@@ -152,32 +152,6 @@ function getRingStrokeStyle(
   return getPaletteColor(palettePosition / 360, mode);
 }
 
-function subscribeToTouchCapability(onStoreChange: () => void) {
-  const mediaQuery = window.matchMedia("(pointer: coarse)");
-  mediaQuery.addEventListener("change", onStoreChange);
-  return () => mediaQuery.removeEventListener("change", onStoreChange);
-}
-
-function getTouchCapabilitySnapshot() {
-  return (
-    window.matchMedia("(pointer: coarse)").matches ||
-    navigator.maxTouchPoints > 0
-  );
-}
-
-function subscribeToLocation(onStoreChange: () => void) {
-  window.addEventListener("hashchange", onStoreChange);
-  window.addEventListener("popstate", onStoreChange);
-  return () => {
-    window.removeEventListener("hashchange", onStoreChange);
-    window.removeEventListener("popstate", onStoreChange);
-  };
-}
-
-const getShareUrlSnapshot = () => window.location.href;
-const getServerShareUrlSnapshot = () => "";
-const getServerTouchCapabilitySnapshot = () => false;
-
 export default function HypnoSpiral() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const offsetRef = useRef(0);
@@ -190,21 +164,12 @@ export default function HypnoSpiral() {
   const [ringCount, setRingCount] = useState(90);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showHint, setShowHint] = useState(true);
-  const isTouchDevice = useSyncExternalStore(
-    subscribeToTouchCapability,
-    getTouchCapabilitySnapshot,
-    getServerTouchCapabilitySnapshot,
-  );
+  const isTouchDevice = useIsTouchDevice();
   const [downloadCountdown, setDownloadCountdown] = useState<number | null>(
     null,
   );
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [previewFileName, setPreviewFileName] = useState("hypno-spiral.png");
-  const shareUrl = useSyncExternalStore(
-    subscribeToLocation,
-    getShareUrlSnapshot,
-    getServerShareUrlSnapshot,
-  );
 
   useEffect(() => {
     colorModeRef.current = colorMode;
@@ -467,37 +432,8 @@ export default function HypnoSpiral() {
           title="Spiral Snapshot"
           fileName={previewFileName}
           imageSrc={previewImage}
-          isTouchDevice={isTouchDevice}
           onClose={() => setPreviewImage(null)}
           description="Download the current spiral as an image or share it directly."
-          onSaveImage={async () => {
-            try {
-              const canvas = canvasRef.current;
-              if (!canvas) return;
-
-              const blob = await canvasToBlob(canvas);
-              const pngFile = new File([blob], previewFileName, {
-                type: "image/png",
-              });
-              const canShareFile =
-                typeof navigator !== "undefined" &&
-                "share" in navigator &&
-                "canShare" in navigator &&
-                navigator.canShare({ files: [pngFile] });
-
-              if (canShareFile) {
-                await navigator.share({
-                  files: [pngFile],
-                  title: "Hypno Spiral",
-                  text: "Save this spiral image.",
-                });
-                return;
-              }
-
-              window.open(previewImage, "_blank", "noopener,noreferrer");
-            } catch {}
-          }}
-          shareUrl={shareUrl}
         />
       ) : null}
 

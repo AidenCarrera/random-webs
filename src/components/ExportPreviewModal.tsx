@@ -19,6 +19,9 @@ import {
   XShareButton,
 } from "react-share";
 
+import { downloadBlob } from "@/lib/canvasExport";
+import { useIsTouchDevice } from "@/lib/touch";
+
 import styles from "./ExportPreviewModal.module.css";
 import { useWebsiteTitle } from "./WebsiteTitle";
 
@@ -34,12 +37,9 @@ type ExportPreviewModalProps = {
   fileName: string;
   imageAlt?: string;
   imageSrc: string;
-  isTouchDevice: boolean;
   onClose: () => void;
-  onSaveImage: () => void | Promise<void>;
   pixelatedPreview?: boolean;
   shareHeading?: string;
-  shareUrl: string;
   // Share text defaults to one built from the website's registered title.
   emailBody?: string;
   emailSubject?: string;
@@ -53,18 +53,18 @@ export function ExportPreviewModal({
   fileName,
   imageAlt = "Export preview",
   imageSrc,
-  isTouchDevice,
   onClose,
-  onSaveImage,
   pixelatedPreview = false,
   shareHeading = "Share Anywhere",
-  shareUrl,
   emailBody,
   emailSubject,
   facebookHashtag,
   socialTitle,
 }: ExportPreviewModalProps) {
+  const isTouchDevice = useIsTouchDevice();
   const siteName = useWebsiteTitle();
+  // Safe to read here: this only renders after a click, never on the server.
+  const shareUrl = window.location.href;
   const socialText = socialTitle ?? `Check out this ${siteName} export.`;
 
   const [copyLinkLabel, setCopyLinkLabel] = useState("Copy Link");
@@ -87,6 +87,29 @@ export function ExportPreviewModal({
       }
     };
   }, []);
+
+  // Touch devices save through the share sheet, which can reach the photo library.
+  const saveImage = async () => {
+    const blob = await (await fetch(imageSrc)).blob();
+    const file = new File([blob], fileName, { type: "image/png" });
+
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: siteName,
+          text: socialText,
+        });
+        return;
+      } catch (error) {
+        // Closing the share sheet is a choice, not a failure.
+        if (error instanceof DOMException && error.name === "AbortError")
+          return;
+      }
+    }
+
+    downloadBlob(blob, fileName);
+  };
 
   const copyLink = async () => {
     try {
@@ -157,7 +180,10 @@ export function ExportPreviewModal({
             {/* A generated image: next/image has nothing to optimize. */}
             {/* oxlint-disable-next-line nextjs/no-img-element */}
             <img
-              src={imageSrc}
+              // A low density makes small pixel art scale up to fill the preview.
+              {...(pixelatedPreview
+                ? { srcSet: `${imageSrc} 0.1x` }
+                : { src: imageSrc })}
               alt={imageAlt}
               className={`${styles.image} mx-auto block rounded-[1.15rem] border border-white/8 bg-black object-contain ${
                 pixelatedPreview
@@ -175,7 +201,7 @@ export function ExportPreviewModal({
               {isTouchDevice ? (
                 <button
                   type="button"
-                  onClick={onSaveImage}
+                  onClick={saveImage}
                   className={DOWNLOAD_BUTTON}
                 >
                   {downloadLabel}

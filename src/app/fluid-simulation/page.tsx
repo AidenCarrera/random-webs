@@ -11,15 +11,10 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ExportPreviewModal } from "@/components/ExportPreviewModal";
+import { useIsTouchDevice } from "@/lib/touch";
 import {
   FluidEngine,
   type FluidColorPreset,
@@ -51,7 +46,6 @@ const VALID_MOTION_MODELS = new Set<FluidMotionModel>(["fluid", "classic"]);
 type CaptureState = "idle" | "capturing" | "saved" | "error";
 
 type FluidSnapshot = {
-  blob: Blob;
   fileName: string;
   imageSrc: string;
 };
@@ -122,32 +116,6 @@ function readStoredSettings(): Partial<FluidSettings> {
   }
 }
 
-function subscribeToTouchCapability(onStoreChange: () => void) {
-  const mediaQuery = window.matchMedia("(pointer: coarse)");
-  mediaQuery.addEventListener("change", onStoreChange);
-  return () => mediaQuery.removeEventListener("change", onStoreChange);
-}
-
-function getTouchCapabilitySnapshot() {
-  return (
-    window.matchMedia("(pointer: coarse)").matches ||
-    navigator.maxTouchPoints > 0
-  );
-}
-
-function subscribeToLocation(onStoreChange: () => void) {
-  window.addEventListener("hashchange", onStoreChange);
-  window.addEventListener("popstate", onStoreChange);
-  return () => {
-    window.removeEventListener("hashchange", onStoreChange);
-    window.removeEventListener("popstate", onStoreChange);
-  };
-}
-
-const getShareUrlSnapshot = () => window.location.href;
-const getServerShareUrlSnapshot = () => "";
-const getServerTouchCapabilitySnapshot = () => false;
-
 const makePhotoName = () => {
   const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
   return `fluid-simulation-${timestamp}.png`;
@@ -175,16 +143,7 @@ export default function FluidSimulationPage() {
   const [snapshot, setSnapshot] = useState<FluidSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showGestureHint, setShowGestureHint] = useState(false);
-  const isTouchDevice = useSyncExternalStore(
-    subscribeToTouchCapability,
-    getTouchCapabilitySnapshot,
-    getServerTouchCapabilitySnapshot,
-  );
-  const shareUrl = useSyncExternalStore(
-    subscribeToLocation,
-    getShareUrlSnapshot,
-    getServerShareUrlSnapshot,
-  );
+  const isTouchDevice = useIsTouchDevice();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -457,7 +416,7 @@ export default function FluidSimulationPage() {
         URL.revokeObjectURL(previewUrlRef.current);
       }
       previewUrlRef.current = imageSrc;
-      setSnapshot({ blob, fileName, imageSrc });
+      setSnapshot({ fileName, imageSrc });
       setCaptureState("saved");
     } catch {
       setCaptureState("error");
@@ -479,31 +438,6 @@ export default function FluidSimulationPage() {
     }
     setSnapshot(null);
   }, []);
-
-  const saveSnapshot = useCallback(async () => {
-    if (!snapshot) return;
-
-    try {
-      const pngFile = new File([snapshot.blob], snapshot.fileName, {
-        type: "image/png",
-      });
-      const canShareFile =
-        "share" in navigator &&
-        "canShare" in navigator &&
-        navigator.canShare({ files: [pngFile] });
-
-      if (canShareFile) {
-        await navigator.share({
-          files: [pngFile],
-          title: "Fluid Simulation",
-          text: "Save this fluid simulation snapshot.",
-        });
-        return;
-      }
-
-      window.open(snapshot.imageSrc, "_blank", "noopener,noreferrer");
-    } catch {}
-  }, [snapshot]);
 
   const updatePointer = (
     event: React.PointerEvent<HTMLCanvasElement>,
@@ -806,11 +740,8 @@ export default function FluidSimulationPage() {
           fileName={snapshot.fileName}
           imageAlt="Fluid Simulation particle snapshot"
           imageSrc={snapshot.imageSrc}
-          isTouchDevice={isTouchDevice}
           onClose={closePreview}
-          onSaveImage={saveSnapshot}
           shareHeading="Share Fluid Simulation"
-          shareUrl={shareUrl}
           socialTitle="Shape a glowing particle flow with Fluid Simulation."
           title="Fluid Simulation snapshot"
         />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { MouseEvent, PointerEvent } from "react";
 import { canvasToBlob } from "@/lib/canvasExport";
 import { MAX_RENDER_ITERATIONS, MAX_ZOOM } from "../constants";
@@ -22,37 +22,9 @@ type SafariGestureEvent = UIEvent & {
 };
 
 type ExportSnapshot = {
-  blob: Blob;
   fileName: string;
   imageSrc: string;
 };
-
-function subscribeToTouchCapability(onStoreChange: () => void) {
-  const mediaQuery = window.matchMedia("(pointer: coarse)");
-  mediaQuery.addEventListener("change", onStoreChange);
-  return () => mediaQuery.removeEventListener("change", onStoreChange);
-}
-
-function getTouchCapabilitySnapshot() {
-  return (
-    window.matchMedia("(pointer: coarse)").matches ||
-    navigator.maxTouchPoints > 0
-  );
-}
-
-const getServerTouchCapabilitySnapshot = () => false;
-
-function subscribeToLocation(onStoreChange: () => void) {
-  window.addEventListener("popstate", onStoreChange);
-  window.addEventListener("hashchange", onStoreChange);
-  return () => {
-    window.removeEventListener("popstate", onStoreChange);
-    window.removeEventListener("hashchange", onStoreChange);
-  };
-}
-
-const getShareUrlSnapshot = () => window.location.href;
-const getServerShareUrlSnapshot = () => "";
 
 export function useFractalExplorer() {
   // React State for Control Panels and Indicators
@@ -81,16 +53,6 @@ export function useFractalExplorer() {
   const [activeLandmarkIndex, setActiveLandmarkIndex] = useState<number>(-1);
   const [exportSnapshot, setExportSnapshot] = useState<ExportSnapshot | null>(
     null,
-  );
-  const isTouchDevice = useSyncExternalStore(
-    subscribeToTouchCapability,
-    getTouchCapabilitySnapshot,
-    getServerTouchCapabilitySnapshot,
-  );
-  const shareUrl = useSyncExternalStore(
-    subscribeToLocation,
-    getShareUrlSnapshot,
-    getServerShareUrlSnapshot,
   );
 
   // Interactive interaction states
@@ -682,7 +644,6 @@ export function useFractalExplorer() {
       const imageSrc = URL.createObjectURL(blob);
       exportObjectUrlRef.current = imageSrc;
       setExportSnapshot({
-        blob,
         fileName: `fractal-${currentMode}-${currentPalette}-${Date.now()}.png`,
         imageSrc,
       });
@@ -697,31 +658,6 @@ export function useFractalExplorer() {
       exportObjectUrlRef.current = null;
     }
     setExportSnapshot(null);
-  };
-
-  const saveExportImage = async () => {
-    if (!exportSnapshot) return;
-
-    try {
-      const pngFile = new File([exportSnapshot.blob], exportSnapshot.fileName, {
-        type: "image/png",
-      });
-      const canShareFile =
-        "share" in navigator &&
-        "canShare" in navigator &&
-        navigator.canShare({ files: [pngFile] });
-
-      if (canShareFile) {
-        await navigator.share({
-          files: [pngFile],
-          title: "Fractal Explorer",
-          text: "Save this Fractal Explorer snapshot.",
-        });
-        return;
-      }
-
-      window.open(exportSnapshot.imageSrc, "_blank", "noopener,noreferrer");
-    } catch {}
   };
 
   // Adjust parameters when slider inputs change
@@ -789,20 +725,17 @@ export function useFractalExplorer() {
     isAudioEnabled,
     isAudioLoading,
     isCpuRenderActive,
-    isTouchDevice,
     isJuliaFrozen,
     isSettingsOpen,
     juliaCDisplay,
     juliaCLocked,
     miniCanvasRef,
     resetJuliaSeedToLocked,
-    saveExportImage,
     setIsAudioEnabled,
     setIsJuliaFrozen,
     setIsSettingsOpen,
     setShowCoordinates,
     setShowWelcomePrompt,
-    shareUrl,
     showCoordinates,
     showWelcomePrompt,
     exportSnapshot,

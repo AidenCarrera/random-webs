@@ -25,11 +25,8 @@ export function FractalExplorerPage() {
           fileName={explorer.exportSnapshot.fileName}
           imageAlt="Fractal Explorer export preview"
           imageSrc={explorer.exportSnapshot.imageSrc}
-          isTouchDevice={explorer.isTouchDevice}
           onClose={explorer.closeExportPreview}
-          onSaveImage={explorer.saveExportImage}
           shareHeading="Share this fractal"
-          shareUrl={explorer.shareUrl}
           socialTitle="Explore this fractal in Fractal Explorer."
           title="Fractal snapshot"
         />

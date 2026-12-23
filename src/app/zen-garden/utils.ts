@@ -99,14 +99,3 @@ export const parseGardenLayout = (code: string) => {
     theme: data.theme,
   };
 };
-
-export const dataUrlToBlob = (dataUrl: string) => {
-  const [header, encodedData] = dataUrl.split(",");
-  const mime = header.match(/:(.*?);/)?.[1] || "image/png";
-  const binary = atob(encodedData);
-  const bytes = new Uint8Array(binary.length);
-  for (let index = 0; index < binary.length; index += 1) {
-    bytes[index] = binary.charCodeAt(index);
-  }
-  return new Blob([bytes], { type: mime });
-};

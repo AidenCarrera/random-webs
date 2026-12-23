@@ -3,21 +3,13 @@ import type { ZenGardenController } from "../hooks/useZenGarden";
 
 type GardenExportPreviewProps = Pick<
   ZenGardenController,
-  | "isTouchDevice"
-  | "previewFileName"
-  | "previewImage"
-  | "savePreviewImage"
-  | "setPreviewImage"
-  | "shareUrl"
+  "previewFileName" | "previewImage" | "setPreviewImage"
 >;
 
 export function GardenExportPreview({
-  isTouchDevice,
   previewFileName,
   previewImage,
-  savePreviewImage,
   setPreviewImage,
-  shareUrl,
 }: GardenExportPreviewProps) {
   if (!previewImage) return null;
 
@@ -27,11 +19,8 @@ export function GardenExportPreview({
       fileName={previewFileName}
       imageAlt="Zen garden export preview"
       imageSrc={previewImage}
-      isTouchDevice={isTouchDevice}
       onClose={() => setPreviewImage(null)}
-      onSaveImage={savePreviewImage}
       shareHeading="Share with friends"
-      shareUrl={shareUrl}
       title="Zen Garden Snapshot"
     />
   );

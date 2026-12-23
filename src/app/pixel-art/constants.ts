@@ -2,13 +2,13 @@ export const DEFAULT_SIZE = 32;
 export const MOBILE_DEFAULT_SIZE = 16;
 export const GRID_SIZES = [8, 16, 32];
 
-/** Empty-cell color, also painted as the background of the export preview. */
+/** Empty-cell color, also painted as the background of the exported image. */
 export const DEFAULT_COLOR = "#fff1e8";
 
 export const HISTORY_LIMIT = 50;
 
-/** Longest edge of the upscaled preview image, in pixels. */
-export const PREVIEW_MAX_SIZE = 384;
+/** Edge of the exported image, in pixels. Must be a multiple of every grid size. */
+export const EXPORT_SIZE = 256;
 
 export const COLORS = [
   "#000000",

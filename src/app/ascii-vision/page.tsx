@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Download, ImagePlus, Upload } from "lucide-react";
 import { ExportPreviewModal } from "@/components/ExportPreviewModal";
-import { canvasToBlob } from "@/lib/canvasExport";
 
 import styles from "./styles.module.css";
 
@@ -23,32 +22,6 @@ const ASCII_EXPORT_LINE_HEIGHT = 20;
 const ASCII_EXPORT_CHAR_WIDTH = 10.8;
 const ASCII_EXPORT_PADDING = 32;
 
-function subscribeToTouchCapability(onStoreChange: () => void) {
-  const mediaQuery = window.matchMedia("(pointer: coarse)");
-  mediaQuery.addEventListener("change", onStoreChange);
-  return () => mediaQuery.removeEventListener("change", onStoreChange);
-}
-
-function getTouchCapabilitySnapshot() {
-  return (
-    window.matchMedia("(pointer: coarse)").matches ||
-    navigator.maxTouchPoints > 0
-  );
-}
-
-function subscribeToLocation(onStoreChange: () => void) {
-  window.addEventListener("hashchange", onStoreChange);
-  window.addEventListener("popstate", onStoreChange);
-  return () => {
-    window.removeEventListener("hashchange", onStoreChange);
-    window.removeEventListener("popstate", onStoreChange);
-  };
-}
-
-const getShareUrlSnapshot = () => window.location.href;
-const getServerShareUrlSnapshot = () => "";
-const getServerTouchCapabilitySnapshot = () => false;
-
 export default function AsciiCamera() {
   const [asciiArt, setAsciiArt] = useState<string>("");
   const [asciiSize, setAsciiSize] = useState({ columns: 120, rows: 54 });
@@ -57,18 +30,8 @@ export default function AsciiCamera() {
   const [color, setColor] = useState<string>("#00ff00");
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const [aspectRatio, setAspectRatio] = useState<number>(1.33);
-  const isTouchDevice = useSyncExternalStore(
-    subscribeToTouchCapability,
-    getTouchCapabilitySnapshot,
-    getServerTouchCapabilitySnapshot,
-  );
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [previewFileName, setPreviewFileName] = useState("ascii-vision.png");
-  const shareUrl = useSyncExternalStore(
-    subscribeToLocation,
-    getShareUrlSnapshot,
-    getServerShareUrlSnapshot,
-  );
 
   const exportCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -409,37 +372,8 @@ export default function AsciiCamera() {
           fileName={previewFileName}
           imageAlt="ASCII export preview"
           imageSrc={previewImage}
-          isTouchDevice={isTouchDevice}
           onClose={() => setPreviewImage(null)}
-          onSaveImage={async () => {
-            try {
-              const canvas = renderAsciiToCanvas();
-              if (!canvas) return;
-
-              const blob = await canvasToBlob(canvas);
-              const pngFile = new File([blob], previewFileName, {
-                type: "image/png",
-              });
-              const canShareFile =
-                typeof navigator !== "undefined" &&
-                "share" in navigator &&
-                "canShare" in navigator &&
-                navigator.canShare({ files: [pngFile] });
-
-              if (canShareFile) {
-                await navigator.share({
-                  files: [pngFile],
-                  title: "ASCII Vision",
-                  text: "Save this ASCII image.",
-                });
-                return;
-              }
-
-              window.open(previewImage, "_blank", "noopener,noreferrer");
-            } catch {}
-          }}
           shareHeading="Share your capture"
-          shareUrl={shareUrl}
           title="ASCII snapshot"
         />
       ) : null}

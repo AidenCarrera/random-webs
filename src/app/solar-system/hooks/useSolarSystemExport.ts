@@ -594,33 +594,6 @@ export function useSolarSystemExport({
     setExportImage(null);
   };
 
-  const saveExportImage = async () => {
-    if (!exportImage) return;
-
-    try {
-      const response = await fetch(exportImage);
-      const blob = await response.blob();
-      const pngFile = new File([blob], exportFileName, {
-        type: "image/png",
-      });
-      const canShareFile =
-        "share" in navigator &&
-        "canShare" in navigator &&
-        navigator.canShare({ files: [pngFile] });
-
-      if (canShareFile) {
-        await navigator.share({
-          files: [pngFile],
-          title: "Solar System Creator",
-          text: "Save this solar system snapshot.",
-        });
-        return;
-      }
-
-      window.open(exportImage, "_blank", "noopener,noreferrer");
-    } catch {}
-  };
-
   return {
     exportStageRef,
     systemViewportRef,
@@ -631,6 +604,5 @@ export function useSolarSystemExport({
     handleExport,
     handleCanvasReady,
     closeExport,
-    saveExportImage,
   };
 }

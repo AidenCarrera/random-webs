@@ -32,30 +32,5 @@ export function useSnapshotExport(
     });
   }, [canvasRef]);
 
-  const saveSnapshot = useCallback(async () => {
-    if (!snapshot) return;
-
-    try {
-      const pngFile = new File([snapshot.blob], snapshot.fileName, {
-        type: "image/png",
-      });
-      const canShareFile =
-        "share" in navigator &&
-        "canShare" in navigator &&
-        navigator.canShare({ files: [pngFile] });
-
-      if (canShareFile) {
-        await navigator.share({
-          files: [pngFile],
-          title: "Boids Simulator",
-          text: "Save this Boids Simulator snapshot.",
-        });
-        return;
-      }
-
-      window.open(snapshot.imageSrc, "_blank", "noopener,noreferrer");
-    } catch {}
-  }, [snapshot]);
-
-  return { captureSnapshot, closeSnapshot, saveSnapshot, snapshot };
+  return { captureSnapshot, closeSnapshot, snapshot };
 }

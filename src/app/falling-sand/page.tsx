@@ -4,12 +4,13 @@ import { useCallback, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 
 import { ExportPreviewModal } from "@/components/ExportPreviewModal";
+import { useIsTouchDevice } from "@/lib/touch";
 
 import { Toolbox } from "./components/Toolbox";
 import { WorldPanel } from "./components/WorldPanel";
 import { DRAWABLE_MATERIALS } from "./data/materials";
-import { useBrowserState } from "./hooks/useBrowserState";
 import { useCanvasHint } from "./hooks/useCanvasHint";
+import { useIsMobileViewport } from "./hooks/useIsMobileViewport";
 import { useKeyboardControls } from "./hooks/useKeyboardControls";
 import { useSnapshotExport } from "./hooks/useSnapshotExport";
 import { useToast } from "./hooks/useToast";
@@ -49,7 +50,8 @@ export default function FallingSandPage() {
     materialCounts: Array<number>(MATERIAL_COUNT).fill(0),
   });
 
-  const { isMobileViewport, isTouchDevice, shareUrl } = useBrowserState();
+  const isMobileViewport = useIsMobileViewport();
+  const isTouchDevice = useIsTouchDevice();
   const { showToast, toast } = useToast();
   const { loadWorld, saveWorld } = useWorldStorage(
     canvasRef,
@@ -57,8 +59,10 @@ export default function FallingSandPage() {
     ready,
     showToast,
   );
-  const { closeSnapshot, exportWorld, saveSnapshot, snapshot } =
-    useSnapshotExport(canvasRef, showToast);
+  const { closeSnapshot, exportWorld, snapshot } = useSnapshotExport(
+    canvasRef,
+    showToast,
+  );
   const togglePaused = useCallback(() => setPaused((current) => !current), []);
   useKeyboardControls(setMaterial, togglePaused);
 
@@ -149,12 +153,9 @@ export default function FallingSandPage() {
           fileName={snapshot.fileName}
           imageAlt="Preview of a Falling Sand simulator creation"
           imageSrc={snapshot.imageSrc}
-          isTouchDevice={isTouchDevice}
           onClose={closeSnapshot}
-          onSaveImage={saveSnapshot}
           pixelatedPreview
           shareHeading="Share your world"
-          shareUrl={shareUrl}
           socialTitle="I made this world in the Falling Sand simulator."
           title="Your pocket world"
         />

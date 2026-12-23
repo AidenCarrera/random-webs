@@ -62,7 +62,6 @@ export function SolarSystemCreator() {
     handleExport,
     handleCanvasReady,
     closeExport,
-    saveExportImage,
   } = useSolarSystemExport({
     planets: displayedPlanets,
     planetRotations,
@@ -146,12 +145,6 @@ export function SolarSystemCreator() {
           imageAlt="Solar System Creator Export"
           title="Solar System Snapshot"
           description="Download the current solar system as an image or share it directly."
-          isTouchDevice={
-            typeof window !== "undefined" &&
-            ("ontouchstart" in window || navigator.maxTouchPoints > 0)
-          }
-          onSaveImage={saveExportImage}
-          shareUrl={typeof window !== "undefined" ? window.location.href : ""}
           onClose={closeExport}
         />
       )}

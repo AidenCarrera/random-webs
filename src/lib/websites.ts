@@ -193,7 +193,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/falling-sand",
-    lastModified: "2026-10-09",
+    lastModified: "2026-12-22",
     title: "Falling Sand",
     category: "simulations",
     blurb: "A reactive particle sandbox.",
@@ -220,7 +220,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/fluid-simulation",
-    lastModified: "2026-10-07",
+    lastModified: "2026-12-22",
     title: "Fluid Simulation",
     category: "simulations",
     blurb: "Stir a field of glowing particles.",
@@ -260,7 +260,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/hypno-spiral",
-    lastModified: "2026-10-07",
+    lastModified: "2026-12-22",
     title: "Hypno Spiral",
     category: "visual",
     blurb: "An optical illusion.",
@@ -314,7 +314,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/mandala-maker",
-    lastModified: "2026-10-07",
+    lastModified: "2026-12-22",
     title: "Mandala Maker",
     category: "visual",
     blurb: "Symmetrical drawing.",
@@ -436,7 +436,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/pixel-art",
-    lastModified: "2026-10-07",
+    lastModified: "2026-12-22",
     title: "Pixel Art",
     category: "visual",
     blurb: "A small canvas.",

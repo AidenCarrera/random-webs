@@ -14,7 +14,6 @@ import type {
 import {
   createExportFileName,
   createRandomId,
-  dataUrlToBlob,
   encodeGardenLayout,
   getActiveBackgroundColor,
   getEmojiScaleFactor,
@@ -51,8 +50,6 @@ export function useZenGarden() {
   const [visualRipples, setVisualRipples] = useState<VisualRipple[]>([]);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [previewFileName, setPreviewFileName] = useState("");
-  const [isTouchDevice, setIsTouchDevice] = useState(false);
-  const [shareUrl, setShareUrl] = useState("");
   const [activeTab, setActiveTab] = useState("flora");
   const [selectedEmoji, setSelectedEmoji] = useState("🌱");
   const [randomMode, setRandomMode] = useState(false);
@@ -79,17 +76,6 @@ export function useZenGarden() {
     strokes,
     theme: activeTheme,
   });
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      setIsTouchDevice(
-        window.matchMedia("(pointer: coarse)").matches ||
-          navigator.maxTouchPoints > 0,
-      );
-      setShareUrl(window.location.href);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, []);
 
   useEffect(
     () => () => {
@@ -460,30 +446,6 @@ export function useZenGarden() {
     drawCanvas();
   };
 
-  const savePreviewImage = async () => {
-    if (!previewImage) return;
-    try {
-      const file = new File([dataUrlToBlob(previewImage)], previewFileName, {
-        type: "image/png",
-      });
-      const canShareFile =
-        "share" in navigator &&
-        "canShare" in navigator &&
-        navigator.canShare({ files: [file] });
-      if (canShareFile) {
-        await navigator.share({
-          files: [file],
-          title: "Zen Garden",
-          text: "Check out my Zen Garden sanctuary!",
-        });
-      } else {
-        window.open(previewImage, "_blank", "noopener,noreferrer");
-      }
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
   return {
     activeTab,
     activeTheme,
@@ -508,13 +470,11 @@ export function useZenGarden() {
     importLayout: () => importLayoutFromString(importString),
     importLayoutFromString,
     importString,
-    isTouchDevice,
     plants,
     previewFileName,
     previewImage,
     rakeSize,
     randomMode,
-    savePreviewImage,
     selectCategory,
     selectedEmoji,
     selectedTheme,
@@ -530,7 +490,6 @@ export function useZenGarden() {
     setSidebarOpen,
     setSoundEnabled,
     setWaterBrushSize,
-    shareUrl,
     showImportDialog,
     showToast,
     sidebarOpen,
