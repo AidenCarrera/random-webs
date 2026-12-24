@@ -376,7 +376,7 @@ export const WEBSITES: WebsiteEntry[] = [
     metadata: {
       title: "Morse Code - Translate and Encode",
       description:
-        "Translate text to Morse code or tap your own messages with an interactive key. Practice, listen to the tones, and learn with a built-in Morse code cheat sheet.",
+        "Type a message and hear a vintage telegraph tap it out in Morse code, or work the brass key yourself. Set the speed and pitch, and learn from the Morse sheet.",
     },
   },
   {
