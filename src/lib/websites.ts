@@ -75,12 +75,12 @@ export const WEBSITES: WebsiteEntry[] = [
     lastModified: "2026-12-22",
     title: "ASCII Vision",
     category: "visual",
-    blurb: "Video in text.",
+    blurb: "Photos and video in text.",
     accent: "from-lime-300/80 via-emerald-400/70 to-teal-500/70",
     metadata: {
       title: "ASCII Vision - Image to ASCII Art",
       description:
-        "Upload any image and instantly transform it into detailed ASCII art. Adjust characters, colors, contrast, and resolution to create your own text-based artwork.",
+        "Turn photos, videos, or your live camera into ASCII art. Adjust characters, colors, contrast, and detail, or draw the picture with your own words.",
     },
   },
   {
@@ -319,11 +319,10 @@ export const WEBSITES: WebsiteEntry[] = [
     category: "visual",
     blurb: "Symmetrical drawing.",
     accent: "from-teal-200/80 via-cyan-300/70 to-emerald-500/70",
-    homeLinkMobile: "bottom-left",
     metadata: {
       title: "Mandala Maker - Symmetrical Drawing Tool",
       description:
-        "Draw beautiful radial artwork with brushes and colors, then export your finished mandalas as images.",
+        "Draw radial artwork with mirrored symmetry, neon and ink brushes, and color palettes, then replay it stroke by stroke or save it as an image.",
     },
   },
   {
