@@ -363,7 +363,7 @@ export const WEBSITES: WebsiteEntry[] = [
     metadata: {
       title: "Mindful Breathe - Breathing Visualizer",
       description:
-        "Follow a calming breathing cycle with a gently pulsing orb, relaxing ambient music, and customizable timing to help you slow down and unwind.",
+        "Slow down with a gently pulsing orb, ambient music, and even, box, or 4-7-8 breathing patterns, in a timed session or for as long as you like.",
     },
   },
   {
