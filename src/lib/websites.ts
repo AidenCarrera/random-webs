@@ -260,7 +260,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/hypno-spiral",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-24",
     title: "Hypno Spiral",
     category: "visual",
     blurb: "An optical illusion.",
