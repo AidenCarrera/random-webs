@@ -150,7 +150,7 @@
 
 /* Centered on the point it is given. */
 .knob {
-  --radius: 38;
+  --radius: 42;
 
   display: grid;
   justify-items: center;
@@ -161,12 +161,12 @@
 
 .speed {
   top: calc(650 * var(--u));
-  left: calc(328 * var(--u));
+  left: calc(142 * var(--u));
 }
 
 .pitch {
   top: calc(650 * var(--u));
-  left: calc(672 * var(--u));
+  left: calc(268 * var(--u));
 }
 
 .dial {
@@ -216,16 +216,16 @@
 
 .transmit {
   top: calc(588 * var(--u));
-  left: calc(392 * var(--u));
-  width: calc(216 * var(--u));
+  left: calc(380 * var(--u));
+  width: calc(240 * var(--u));
   height: calc(72 * var(--u));
   font-size: calc(25 * var(--u));
 }
 
 .sheetButton {
   top: calc(690 * var(--u));
-  left: calc(412 * var(--u));
-  width: calc(176 * var(--u));
+  left: calc(404 * var(--u));
+  width: calc(192 * var(--u));
   height: calc(44 * var(--u));
 }
 
@@ -243,7 +243,7 @@
 
 .machine .key {
   top: calc(664 * var(--u));
-  left: calc(832 * var(--u));
+  left: calc(800 * var(--u));
   width: calc(168 * var(--u));
   height: calc(168 * var(--u));
   border-radius: 50%;
@@ -381,7 +381,7 @@
 
   .clear {
     top: calc(96 * var(--u));
-    right: calc(28 * var(--u));
+    right: calc(116 * var(--u));
     height: calc(36 * var(--u));
   }
 
@@ -420,7 +420,7 @@
   }
 
   .knob {
-    --radius: 24;
+    --radius: 28;
 
     gap: calc(7 * var(--u));
     font-size: calc(11 * var(--u));
@@ -429,15 +429,15 @@
 
   .speed,
   .pitch {
-    top: calc(632 * var(--u));
+    top: calc(590 * var(--u));
   }
 
   .speed {
-    left: calc(62 * var(--u));
+    left: calc(76 * var(--u));
   }
 
   .pitch {
-    left: calc(122 * var(--u));
+    left: calc(314 * var(--u));
   }
 
   .dial::after {
@@ -446,30 +446,31 @@
 
   .transmit,
   .sheetButton {
-    left: calc(148 * var(--u));
-    width: calc(200 * var(--u));
+    top: calc(440 * var(--u));
+    height: calc(50 * var(--u));
   }
 
   .transmit {
-    top: calc(444 * var(--u));
-    height: calc(52 * var(--u));
+    left: calc(42 * var(--u));
+    width: calc(176 * var(--u));
     font-size: calc(20 * var(--u));
   }
 
   .sheetButton {
-    top: calc(510 * var(--u));
-    height: calc(34 * var(--u));
+    left: calc(230 * var(--u));
+    width: calc(118 * var(--u));
+    font-size: calc(12 * var(--u));
   }
 
   .machine .key {
-    top: calc(622 * var(--u));
-    left: calc(254 * var(--u));
-    width: calc(120 * var(--u));
-    height: calc(120 * var(--u));
+    top: calc(602 * var(--u));
+    left: calc(195 * var(--u));
+    width: calc(124 * var(--u));
+    height: calc(124 * var(--u));
     font-size: calc(19 * var(--u));
   }
 
-  /* Leaves the lamp and the key in view. */
+  /* Leaves the controls in view. */
   .sheet {
     top: calc(50dvh - 350 * var(--u));
     right: 3vw;

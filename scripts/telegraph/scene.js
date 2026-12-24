@@ -108,7 +108,14 @@ globalThis.renderTelegraph = async ({ layout: name, isOn, scale, samples }) => {
     await new Promise((resolve) => setTimeout(resolve));
   }
 
+  // Everything reads as black after this.
+  if (renderer.getContext().isContextLost()) {
+    throw new Error("The GPU stopped partway through. Try again.");
+  }
+
   const pixels = new Float32Array(width * height * 4);
   renderer.readRenderTargetPixels(tracer.target, 0, 0, width, height, pixels);
+  // Frees the GPU for the next image.
+  renderer.forceContextLoss();
   return toPng(pixels, width, height);
 };

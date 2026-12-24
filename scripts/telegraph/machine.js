@@ -118,7 +118,7 @@ export function createMachine(layout, materials, isOn) {
     );
   };
 
-  const addScrew = (x, y, angle) => {
+  const addScrew = (x, y, angle, z = 0) => {
     const radius = layout.screw.radius / PIXELS_PER_UNIT;
     const head = [
       [0, 0.05],
@@ -126,13 +126,13 @@ export function createMachine(layout, materials, isOn) {
       [radius * 0.95, 0.02],
       [radius, 0],
     ];
-    add(spinFacing(head, 40), materials.darkBrass, toX(x), toY(y), 0.005);
+    add(spinFacing(head, 40), materials.darkBrass, toX(x), toY(y), z + 0.005);
     add(
       new THREE.BoxGeometry(radius * 1.7, radius * 0.26, 0.012),
       materials.blackPlastic,
       toX(x),
       toY(y),
-      0.05,
+      z + 0.05,
     ).rotation.z = angle;
   };
 
@@ -230,6 +230,19 @@ export function createMachine(layout, materials, isOn) {
   };
 
   const addBulb = ({ x, y, scale }) => {
+    const pixels = scale * PIXELS_PER_UNIT;
+    // Holds the socket against the faceplate.
+    const plate = [x - 0.75 * pixels, y + 0.72 * pixels];
+    const plateSize = [1.5 * pixels, 0.4 * pixels];
+    add(
+      extrude(roundedBox(toBox([...plate, ...plateSize]), 0.04), 0.03, 0.015),
+      materials.brass,
+    );
+    for (const side of [-1, 1]) {
+      const screwX = x + side * 0.6 * pixels;
+      addScrew(screwX, y + 0.92 * pixels, side * 0.5, 0.045);
+    }
+
     const bulb = createBulb(materials, isOn);
     if (isOn) {
       const light = new THREE.PointLight("#ffa040", 26 * scale ** 2);
