@@ -422,15 +422,17 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/party-mode",
-    lastModified: "2026-10-07",
+    lastModified: "2026-12-24",
     title: "Party Mode",
     category: "visual",
     blurb: "Flashing lights and colors.",
     accent: "from-pink-200/80 via-fuchsia-400/70 to-yellow-400/70",
+    homeLink: "bottom-left",
+    homeLinkMobile: "top-left",
     metadata: {
       title: "Party Mode - Celebration Button",
       description:
-        "Trigger a colorful confetti celebration with floating party emojis, a dancing headline, and a colorful animated backdrop.",
+        "Hit the button for confetti, music, and dancing letters, then keep hitting it until the lights go down and the mirror ball drops.",
     },
   },
   {

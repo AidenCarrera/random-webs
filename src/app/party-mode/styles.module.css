@@ -1,274 +1,553 @@
-@keyframes dance {
-  0%,
-  100% {
-    transform: rotate(-2deg) translateY(0);
-    text-shadow:
-      0 0 10px rgba(255, 255, 255, 0.4),
-      0 4px 8px rgba(0, 0, 0, 0.15);
-  }
-  25% {
-    transform: rotate(2deg) translateY(-6px);
-    text-shadow:
-      0 0 20px rgba(255, 255, 255, 0.7),
-      0 8px 16px rgba(0, 0, 0, 0.1);
-  }
-  50% {
-    transform: rotate(-1.5deg) translateY(-10px);
-    text-shadow:
-      0 0 15px rgba(255, 255, 255, 0.6),
-      0 12px 20px rgba(0, 0, 0, 0.1);
-  }
-  75% {
-    transform: rotate(1.5deg) translateY(-6px);
-    text-shadow:
-      0 0 20px rgba(255, 255, 255, 0.7),
-      0 8px 16px rgba(0, 0, 0, 0.1);
-  }
+/* Registered, so the sky fades from one theme to the next. */
+@property --sky-top {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fb923c;
 }
 
-.root :global(.animate-dance) {
-  animation: dance 1.5s ease-in-out infinite;
+@property --sky-bottom {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fde047;
 }
 
-@keyframes party-bg {
-  0%,
-  100% {
-    filter: hue-rotate(0deg);
-  }
-  50% {
-    filter: hue-rotate(60deg);
-  }
-}
+.root {
+  --sky-top: #fb923c;
+  --sky-bottom: #fde047;
+  --glow-top: #ff4f9a;
+  --glow-bottom: #ff9f45;
+  --trim: #ec4899;
+  --ink: #f97316;
 
-.root:global(.animate-party-bg) {
-  animation: party-bg 6s linear infinite;
-}
-
-@keyframes float-up {
-  0% {
-    transform: translateY(96vh) rotate(0deg) scale(0.7);
-    opacity: 0;
-  }
-  2% {
-    opacity: 0.95;
-  }
-  95% {
-    opacity: 0.95;
-  }
-  100% {
-    transform: translateY(-25vh) rotate(720deg) scale(1.4);
-    opacity: 0;
-  }
-}
-
-.root :global(.animate-float-up) {
-  animation: float-up 6.5s linear infinite;
-  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.2));
-  will-change: transform, opacity;
-}
-
-/* ───────── Party staging ───────── */
-
-.sunburst {
-  pointer-events: none;
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 220vmax;
-  height: 220vmax;
-  background: repeating-conic-gradient(
-    from 0deg,
-    rgba(255, 255, 255, 0.16) 0deg 7deg,
-    transparent 7deg 18deg
-  );
-  mask-image: radial-gradient(circle, black 5%, transparent 45%);
-  transform: translate(-50%, -50%);
-  animation: sunburst-spin 60s linear infinite;
-}
-
-.root:global(.animate-party-bg) .sunburst {
-  animation-duration: 12s;
-}
-
-@keyframes sunburst-spin {
-  to {
-    transform: translate(-50%, -50%) rotate(360deg);
-  }
-}
-
-.bunting {
-  pointer-events: none;
-  position: absolute;
-  top: 0;
-  left: -2%;
-  right: -2%;
-  z-index: 5;
+  position: fixed;
+  inset: 0;
   display: flex;
-  justify-content: space-between;
-  padding: 0 1%;
-}
-
-.buntingString {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 40px;
-  width: 100%;
-}
-
-.pennant {
-  width: clamp(18px, 3.4vw, 42px);
-  height: clamp(22px, 4vw, 50px);
-  margin-top: calc(var(--drop) - 2px);
-  background: var(--pennant);
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-  transform-origin: 50% 0;
-  filter: drop-shadow(0 4px 4px rgba(124, 45, 18, 0.25));
-  animation: pennant-sway 3.2s ease-in-out infinite;
-}
-
-.pennant[data-partying] {
-  animation-duration: 0.9s;
-}
-
-@keyframes pennant-sway {
-  0%,
-  100% {
-    transform: rotate(-6deg);
-  }
-  50% {
-    transform: rotate(6deg);
-  }
-}
-
-.title {
-  text-shadow:
-    0 2px 0 #f472b6,
-    0 4px 0 #db2777,
-    0 6px 0 #9d174d,
-    0 14px 24px rgba(157, 23, 77, 0.35);
-}
-
-.letter {
-  display: inline-block;
-}
-
-.letter[data-partying] {
-  animation: letter-hop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) infinite
-    alternate;
-}
-
-@keyframes letter-hop {
-  from {
-    transform: translateY(0) rotate(0deg);
-  }
-  to {
-    transform: translateY(-12px) rotate(-4deg);
-  }
-}
-
-.celebrate {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  filter: drop-shadow(0 18px 24px rgba(194, 65, 12, 0.35));
-}
-
-.celebrateFace {
-  display: flex;
-  padding: 1.5rem 3rem;
-  border-radius: 1rem;
-  background: linear-gradient(180deg, #ffffff, #fff7ed);
-  box-shadow:
-    0 0 0 3px #ec4899,
-    0 8px 0 0 #be185d,
-    0 8px 0 3px #9d174d,
-    inset 0 -4px 0 rgba(251, 146, 60, 0.25);
-  color: #f97316;
-  font-size: 1.5rem;
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: linear-gradient(var(--sky-top), var(--sky-bottom));
+  color: #fff;
+  text-align: center;
+  user-select: none;
+  touch-action: manipulation;
   transition:
-    transform 120ms ease,
-    box-shadow 120ms ease;
+    --sky-top 700ms,
+    --sky-bottom 700ms;
 }
 
-.celebrate:hover .celebrateFace {
-  transform: translateY(-2px);
-  box-shadow:
-    0 0 0 3px #ec4899,
-    0 10px 0 0 #be185d,
-    0 10px 0 3px #9d174d,
-    inset 0 -4px 0 rgba(251, 146, 60, 0.25);
+.root[data-theme="Beach"] {
+  --sky-top: #0ea5c6;
+  --sky-bottom: #7fe8d0;
+  --glow-top: #ff7a59;
+  --glow-bottom: #ffd166;
+  --trim: #ff5f7e;
+  --ink: #0b8fab;
 }
 
-.celebrate:active .celebrateFace {
-  transform: translateY(6px);
-  box-shadow:
-    0 0 0 3px #ec4899,
-    0 2px 0 0 #be185d,
-    0 2px 0 3px #9d174d,
-    inset 0 -2px 0 rgba(251, 146, 60, 0.25);
+.root[data-theme="Holiday"] {
+  --sky-top: #b3122d;
+  --sky-bottom: #f0525a;
+  --glow-top: #0f7a43;
+  --glow-bottom: #4cc38a;
+  --trim: #1f9d5a;
+  --ink: #c81e3a;
 }
 
-/* Colored stage lights sweeping during the party. */
-.lights {
-  pointer-events: none;
+.root[data-theme="New Year"] {
+  --sky-top: #1d1552;
+  --sky-bottom: #6a3fb5;
+  --glow-top: #a21c73;
+  --glow-bottom: #f0a53a;
+  --trim: #e0a100;
+  --ink: #5a35a3;
+}
+
+.glow,
+.sunburst,
+.lights,
+.mirrorBall,
+.emojis {
   position: absolute;
   inset: 0;
-  z-index: 1;
-  mix-blend-mode: soft-light;
+  pointer-events: none;
 }
 
-.lights > span {
+.glow {
+  background: linear-gradient(var(--glow-top), var(--glow-bottom));
+  opacity: 0;
+}
+
+.root[data-dancing] .glow {
+  animation: glow calc(var(--beat) * 16) ease-in-out infinite;
+}
+
+@keyframes glow {
+  50% {
+    opacity: 1;
+  }
+}
+
+.sunburst {
+  inset: 50% auto auto 50%;
+  width: 150vmax;
+  height: 150vmax;
+  margin: -75vmax;
+  background: repeating-conic-gradient(
+    rgb(255 255 255 / 0.18) 0deg 7deg,
+    transparent 7.1deg 17.9deg,
+    rgb(255 255 255 / 0.18) 18deg
+  );
+  mask-image: radial-gradient(circle, #000 5%, transparent 68%);
+  animation: sunburst 3s linear infinite;
+}
+
+.root[data-dancing] .sunburst {
+  animation-duration: calc(var(--beat) * 2);
+}
+
+/* Turns by one ray, which looks the same as going all the way around. */
+@keyframes sunburst {
+  to {
+    transform: rotate(18deg);
+  }
+}
+
+.lights {
+  opacity: 0;
+  transition: opacity 400ms;
+}
+
+.root[data-dancing] .lights {
+  opacity: 0.4;
+}
+
+.lights span {
   position: absolute;
   top: -20%;
+  left: calc(50% - 20vmax);
   width: 40vmax;
   height: 140%;
-  background: linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0.9),
-    transparent 85%
-  );
+  background: linear-gradient(#fff, transparent 85%);
   clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
   transform-origin: 50% 0;
-  animation: light-sweep 2.4s ease-in-out infinite alternate;
+  animation: sweep calc(var(--beat) * 4) ease-in-out infinite alternate paused;
 }
 
-.lights > span:nth-child(1) {
+.root[data-dancing] .lights span {
+  animation-play-state: running;
+}
+
+.lights span:first-child {
   left: 0;
-  background: linear-gradient(to bottom, #f0abfc, transparent 85%);
+  background: linear-gradient(#ffe0f5, transparent 85%);
+  animation-delay: calc(var(--beat) * -2);
 }
 
-.lights > span:nth-child(2) {
-  left: calc(50% - 20vmax);
-  background: linear-gradient(to bottom, #67e8f9, transparent 85%);
-  animation-delay: -0.8s;
-}
-
-.lights > span:nth-child(3) {
+.lights span:last-child {
   right: 0;
-  background: linear-gradient(to bottom, #fde047, transparent 85%);
-  animation-delay: -1.6s;
+  left: auto;
+  background: linear-gradient(#fff3b8, transparent 85%);
+  animation-delay: calc(var(--beat) * -3);
 }
 
-@keyframes light-sweep {
+@keyframes sweep {
   from {
     transform: rotate(-24deg);
   }
+
   to {
     transform: rotate(24deg);
   }
 }
 
+.mirrorBall {
+  width: 100%;
+  height: 100%;
+}
+
+.bunting {
+  position: absolute;
+  inset: 0 -1% auto;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.bunting svg {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 46px;
+  fill: none;
+  stroke: rgb(255 255 255 / 0.85);
+  stroke-width: 2;
+}
+
+.bunting span {
+  width: clamp(18px, 3.4vw, 42px);
+  height: clamp(22px, 4vw, 50px);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: 50% 0;
+  transition: background 700ms;
+  animation: sway 3.2s ease-in-out infinite;
+}
+
+.root[data-dancing] .bunting span {
+  animation-duration: calc(var(--beat) * 2);
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+.floor {
+  position: absolute;
+  inset: 74% 0 0;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--trim), #000 80%);
+  box-shadow: 0 0 4rem color-mix(in srgb, var(--trim), transparent 40%);
+  perspective: 40vmax;
+  perspective-origin: 50% 0;
+  pointer-events: none;
+  translate: 0 150%;
+  transition: translate 600ms var(--ease-out-expo);
+}
+
+.root:is([data-level="2"], [data-level="3"]) .floor {
+  translate: none;
+}
+
+.floor > div {
+  position: absolute;
+  left: calc(50% - 54vmax);
+  display: grid;
+  grid-template: repeat(7, 6vmax) / repeat(18, 6vmax);
+  transform: rotateX(66deg);
+  transform-origin: 50% 0;
+  opacity: 0.3;
+}
+
+.floor span {
+  margin: 0.3vmax;
+  border-radius: 0.6vmax;
+  background-image: radial-gradient(rgb(255 255 255 / 0.6), transparent 75%);
+  transition: background-color 700ms;
+}
+
+.root[data-dancing] .floor > div {
+  animation: light-up calc(var(--beat) * 2) infinite;
+}
+
+.root[data-dancing] .floor > div:last-child {
+  animation-delay: calc(var(--beat) * -1);
+}
+
+@keyframes light-up {
+  0%,
+  42%,
+  100% {
+    opacity: 1;
+  }
+
+  50%,
+  92% {
+    opacity: 0.3;
+  }
+}
+
+.emojis > span {
+  position: absolute;
+  top: 100%;
+  line-height: 1;
+  animation: toss calc(var(--beat) * var(--flight))
+    calc(var(--beat) * var(--start)) both;
+}
+
+/* Never ends by itself, so only the toss reports back when it lands. */
+.emojis > span > span {
+  display: block;
+  padding: 0.15em;
+  pointer-events: auto;
+  cursor: pointer;
+  animation: tumble calc(var(--beat) * var(--flight))
+    calc(var(--beat) * var(--start)) linear infinite both;
+}
+
+/* Slows on the way up and speeds up on the way down, like gravity. */
+@keyframes toss {
+  0% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
+  }
+
+  50% {
+    transform: translateY(calc(-1 * var(--height)));
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes tumble {
+  from {
+    translate: calc(-1 * var(--drift));
+    scale: 0.75;
+  }
+
+  to {
+    translate: var(--drift);
+    rotate: var(--spin);
+    scale: 1.2;
+  }
+}
+
+.title,
+.celebrate,
+.meter,
+.caption {
+  position: relative;
+}
+
+.title {
+  display: flex;
+  font-size: min(13.5vw, 22vh, 7.5rem);
+  line-height: 1;
+  text-shadow:
+    0 0.02em 0 color-mix(in srgb, var(--trim), #fff 30%),
+    0 0.045em 0 var(--trim),
+    0 0.075em 0 color-mix(in srgb, var(--trim), #000 18%),
+    0 0.11em 0 color-mix(in srgb, var(--trim), #000 40%);
+  pointer-events: none;
+}
+
+.title span {
+  position: relative;
+  white-space: pre;
+  transform-origin: 50% 100%;
+}
+
+/* One shadow for the whole word, so no letter shades the one before it. */
+.title::before {
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  text-shadow: 0 0.2em 0.3em color-mix(in srgb, var(--trim), transparent 45%);
+  content: attr(aria-label);
+}
+
+.root[data-dancing] .title span {
+  animation: hop var(--beat) infinite;
+}
+
+.root[data-dancing] .title span:nth-child(even) {
+  --lean: -1;
+}
+
+/* Lands on the beat, with a little squash. */
+@keyframes hop {
+  0%,
+  100% {
+    transform: scale(1.06, 0.92);
+    animation-timing-function: ease-out;
+  }
+
+  45% {
+    transform: translateY(-0.16em) rotate(calc(var(--lean, 1) * 5deg));
+    animation-timing-function: ease-in;
+  }
+}
+
+.celebrate {
+  margin-top: clamp(1.5rem, 6vh, 3.5rem);
+  cursor: pointer;
+  outline: none;
+}
+
+.celebrate span {
+  display: block;
+  padding: clamp(0.9rem, 3vh, 1.5rem) 3rem;
+  border-radius: 1.25rem;
+  background: linear-gradient(#fff, #fff7ed);
+  box-shadow:
+    0 0 0 3px var(--trim),
+    0 var(--depth, 9px) 0 3px color-mix(in srgb, var(--trim), #000 25%),
+    0 1.75rem 2rem rgb(0 0 0 / 0.18);
+  color: var(--ink);
+  font-size: 1.625rem;
+  letter-spacing: 0.04em;
+  transition:
+    transform 100ms,
+    box-shadow 100ms;
+}
+
+.celebrate:hover span {
+  --depth: 11px;
+
+  transform: translateY(-2px);
+}
+
+.celebrate:active span {
+  --depth: 2px;
+
+  transform: translateY(7px);
+}
+
+.celebrate:focus-visible span {
+  outline: 4px solid #fff;
+  outline-offset: 6px;
+}
+
+.meter {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 2.25rem;
+  transition: opacity 300ms;
+}
+
+.root[data-level="0"] .meter {
+  opacity: 0;
+}
+
+.meter > span {
+  width: 3.5rem;
+  height: 0.6rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 0.35);
+}
+
+.meter > [data-full] > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #fff;
+  transform-origin: left;
+  animation: drain linear forwards;
+}
+
+@keyframes drain {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.caption {
+  margin-top: 0.9rem;
+  font-size: 1.125rem;
+  text-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+  pointer-events: none;
+}
+
+.root[data-level="0"] .caption {
+  animation: nudge 1s infinite;
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateY(-0.3rem);
+    animation-timing-function: ease-in;
+  }
+
+  50% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+}
+
+.dock {
+  position: absolute;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  gap: 0.75rem;
+}
+
+.dock > div {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 2rem;
+  background: #fff7ed;
+  box-shadow: 0 0.5rem 1.25rem rgb(0 0 0 / 0.15);
+  color: var(--ink);
+}
+
+.dock button {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 1.375rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    scale 250ms var(--ease-out-back);
+}
+
+.dock button:hover {
+  background: rgb(0 0 0 / 0.06);
+}
+
+.dock button:active {
+  scale: 0.9;
+}
+
+.dock button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--trim), #fff 65%);
+}
+
+.dock svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.error {
+  position: absolute;
+  bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+  font-size: 0.9375rem;
+}
+
+@media (max-height: 480px) {
+  .root {
+    padding-bottom: 3rem;
+  }
+
+  .floor {
+    top: 78%;
+  }
+
+  .title {
+    font-size: 18vh;
+  }
+
+  .meter {
+    margin-top: 1.25rem;
+  }
+
+  .caption {
+    margin-top: 0.4rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .sunburst,
-  .pennant,
-  .letter[data-partying],
-  .lights > span,
-  .root :global(.animate-dance),
-  .root :global(.animate-float-up) {
-    animation: none;
+  .root * {
+    animation: none !important;
+  }
+
+  .emojis,
+  .lights {
+    display: none;
   }
 }
