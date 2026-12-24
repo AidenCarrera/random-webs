@@ -18,6 +18,7 @@ The home page sends you to a random site and keeps track of the ones you've alre
 - Node.js 26.x (`.node-version` pins 26.15.1)
 - pnpm 12.x (the project pins pnpm 12.30.1)
 - FFmpeg on `PATH` if you plan to normalize audio
+- Chrome, a GPU, and [uv](https://docs.astral.sh/uv/) if you plan to render the telegraph
 
 ## Setup
 
@@ -64,6 +65,7 @@ For local metadata and origin settings, copy `.env.example` to `.env.local`.
 | `pnpm test:smoke:production` | Builds the app and runs Playwright against the production server. |
 | `pnpm open:websites`         | Opens registered websites alphabetically in the default browser.  |
 | `pnpm normalize:lofi`        | Normalizes top-level Lofi Pixel Study audio files with FFmpeg.    |
+| `pnpm render:telegraph`      | Renders the Morse Code telegraph images.                          |
 
 ## Testing
 
@@ -142,6 +144,20 @@ pnpm normalize:lofi
 # List every available option
 pnpm normalize:lofi --help
 ```
+
+## Rendering the telegraph
+
+The Morse Code telegraph is a 3D scene in `scripts/telegraph/`, path-traced to the images in `public/morse-code/`. The page places its controls on top, so moving one means changing it in both `scripts/telegraph/layouts.js` and the site's `styles.module.css`, then rendering again:
+
+```bash
+# Quick, rougher preview in another folder
+pnpm render:telegraph --samples 16 --output-dir test-results/telegraph
+
+# Final images
+pnpm render:telegraph
+```
+
+The textures are CC0, from [Poly Haven](https://polyhaven.com) and [ambientCG](https://ambientcg.com).
 
 ## Structure
 

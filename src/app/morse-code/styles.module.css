@@ -1,7 +1,7 @@
 /*
  * The machine is a pair of renders: signal off, and signal on with the lamp
- * lit and the key down. Controls are placed over them in the units of the
- * scene they were rendered from, 1000 by 860, or 390 by 720 on phones.
+ * lit and the key down. Controls are placed over them at the coordinates in
+ * scripts/telegraph/layouts.js, 1000 by 860, or 390 by 720 on phones.
  */
 .room {
   --u: max(0.72px, min(1.08px, (100vw - 2rem) / 1000, (100dvh - 2rem) / 860));

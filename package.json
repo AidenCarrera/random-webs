@@ -25,6 +25,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "open:websites": "node scripts/open-websites.ts",
     "normalize:lofi": "node scripts/normalize-audio-lufs.ts",
+    "render:telegraph": "node scripts/telegraph/render.ts",
     "validate:websites": "node scripts/validate-websites.ts"
   },
   "dependencies": {
