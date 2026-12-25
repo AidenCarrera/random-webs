@@ -1,69 +1,27 @@
-import fs from "fs";
-import path from "path";
-import LofiPixelStudyClient from "./LofiPixelStudyClient";
+import { readdirSync } from "node:fs";
+import path from "node:path";
 
-const ALLOWED_ALARMS = new Set(["Bedside Clock", "Beep Alarm"]);
+import { Study } from "./components/study";
 
-export default async function Page() {
-  const musicDir = "normalized";
-  const alarmDir = "alarms";
-  const musicPath = path.join(
-    process.cwd(),
-    "public",
-    "lofi-pixel-study",
-    musicDir,
-  );
-  const alarmPath = path.join(
-    process.cwd(),
-    "public",
-    "lofi-pixel-study",
-    alarmDir,
-  );
-  let musicFiles: string[] = [];
-  let alarmFiles: string[] = [];
-  try {
-    if (fs.existsSync(musicPath)) {
-      musicFiles = fs
-        .readdirSync(musicPath)
-        .filter((file) => /\.(mp3|wav|ogg|m4a)$/i.test(file));
-    }
-    if (fs.existsSync(alarmPath)) {
-      alarmFiles = fs
-        .readdirSync(alarmPath)
-        .filter((file) => /\.(mp3|wav|ogg|m4a)$/i.test(file));
-    }
-  } catch (error) {
-    console.error("Failed to read audio files from public directory:", error);
-  }
+const AUDIO_FILE = /\.(mp3|wav|ogg|m4a)$/i;
 
-  // Parse the format: "(Artist) - (Title)"
-  const tracks = musicFiles.map((filename) => {
-    const cleanName = filename.replace(/\.(mp3|wav|ogg|m4a)$/i, "");
-    const parts = cleanName.split(" - ");
-    const artist = parts[0] || "Unknown";
-    const title = parts.slice(1).join(" - ") || cleanName;
-    return {
-      id: cleanName.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-      title: title,
-      artist: artist,
-      path: `/lofi-pixel-study/${musicDir}/${filename}`,
-    };
+/** Reads the folder, so a new file shows up on the site by itself. */
+function listAudio(folder: "alarms" | "normalized") {
+  const directory = path.join(process.cwd(), "public/lofi-pixel-study", folder);
+  return readdirSync(directory)
+    .filter((file) => AUDIO_FILE.test(file))
+    .map((file) => ({
+      name: path.parse(file).name,
+      src: `/lofi-pixel-study/${folder}/${encodeURIComponent(file)}`,
+    }));
+}
+
+export default function LofiPixelStudy() {
+  // Track files are named "Artist - Title".
+  const tracks = listAudio("normalized").map(({ name, src }) => {
+    const [artist, ...title] = name.split(" - ");
+    return { artist, title: title.join(" - "), src };
   });
 
-  const alarms = alarmFiles
-    .map((filename) => {
-      const cleanName = filename.replace(/\.(mp3|wav|ogg|m4a)$/i, "");
-      return {
-        id: cleanName.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-        name: cleanName,
-        path: `/lofi-pixel-study/${alarmDir}/${filename}`,
-      };
-    })
-    .filter((alarm) => ALLOWED_ALARMS.has(alarm.name));
-
-  return (
-    <main>
-      <LofiPixelStudyClient initialTracks={tracks} initialAlarms={alarms} />
-    </main>
-  );
+  return <Study tracks={tracks} alarms={listAudio("alarms")} />;
 }

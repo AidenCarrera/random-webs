@@ -284,17 +284,16 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/lofi-pixel-study",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-24",
     title: "Lofi Pixel Study",
     category: "audio",
     blurb: "Music and pixels.",
     accent: "from-cyan-200/80 via-blue-300/70 to-indigo-500/70",
-    homeLink: "bottom-left",
-    homeLinkMobile: "top-right",
+    homeLink: "top-right",
     metadata: {
       title: "Lofi Pixel Study",
       description:
-        "Relax, study, or work in a cozy pixel art room with dynamic lofi music tracks and customizable backgrounds.",
+        "Relax, study, or work in a cozy pixel art café with lofi music, a focus timer, lamps to switch on, weather to change, and a cat to pet.",
     },
   },
   {
