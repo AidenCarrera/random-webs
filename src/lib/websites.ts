@@ -489,7 +489,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/shatter",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-24",
     title: "Shatter",
     category: "simulations",
     blurb: "Break it. Watch it rebuild.",
@@ -498,7 +498,7 @@ export const WEBSITES: WebsiteEntry[] = [
     metadata: {
       title: "Shatter - Interactive Cube Physics",
       description:
-        "Thousands of tiny cubes hold a shape until you sweep through them. Blast them apart, drop them into a pile, and watch them leap back together.",
+        "Thousands of tiny cubes hold a shape, or spell your own word, until you sweep through them. Blast them apart, drop them into a pile, and watch them leap back together.",
     },
   },
   {
