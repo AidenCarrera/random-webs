@@ -144,12 +144,10 @@ export const WEBSITES: WebsiteEntry[] = [
     category: "simulations",
     blurb: "2,116 universes of life at once.",
     accent: "from-pink-300/85 via-cyan-300/70 to-violet-500/70",
-    homeLink: "bottom-left",
-    homeLinkMobile: "hidden",
     metadata: {
       title: "Conway Multiverse - Every Life-like Rule at Once",
       description:
-        "Watch all 2,116 connected life-like cellular automata run side by side from the same soup, then step inside any universe to rewrite its birth and survival rules.",
+        "Draw one pattern and watch it play out in 2,116 universes at once, each a life-like cellular automaton with its own rule. Then step inside any of them and bend its laws.",
     },
   },
   {

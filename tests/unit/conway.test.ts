@@ -1,45 +1,51 @@
 import { describe, expect, test } from "vitest";
 
 import {
-  createMultiverse,
-  stepMultiverse,
-  TILE,
-} from "../../src/app/conway-multiverse/lib/multiverse";
-import {
-  LANDMARKS,
-  locate,
-  parseRule,
-  ruleAt,
-  ruleString,
-  UNIVERSES,
+  COLUMNS,
+  getCenter,
   GRID,
+  locate,
+  MAP_SIZE,
+  ruleAt,
+  tileAt,
+  UNIVERSES,
+} from "../../src/app/conway-multiverse/lib/atlas";
+import {
+  blend,
+  Camera,
+  fitMap,
+} from "../../src/app/conway-multiverse/lib/camera";
+import { LANDMARKS } from "../../src/app/conway-multiverse/lib/landmarks";
+import {
+  createSnowflake,
+  rotate,
+  SEED_SIZE,
+  SEEDS,
+  STAMPS,
+  toSeed,
+} from "../../src/app/conway-multiverse/lib/patterns";
+import {
+  parseRule,
+  ruleString,
   type Rule,
 } from "../../src/app/conway-multiverse/lib/rules";
-import {
-  createWorld,
-  forecast,
-  resizeWorld,
-  seedSoup,
-  setCell,
-  stepWorld,
-  type World,
-} from "../../src/app/conway-multiverse/lib/world";
+import { World } from "../../src/app/conway-multiverse/lib/world";
 import { seedRandom } from "./seeded-random";
 
 const rule = (text: string) => parseRule(text)!;
 
 function worldFrom(rows: string[], text = "B3/S23") {
-  const world = createWorld(rows[0].length, rows.length, rule(text));
-  [...rows.join("")].forEach((cell, index) => {
-    if (cell === "#") setCell(world, index, 1);
-  });
-  forecast(world);
+  const world = new World(rows[0].length, rows.length, rule(text));
+  const cells = [...rows.join("")].flatMap((cell, index) =>
+    cell === "#" ? [index] : [],
+  );
+  world.paint(cells, 1);
   return world;
 }
 
-const picture = ({ alive, cols, rows }: World) =>
+const picture = ({ alive, columns, rows }: World) =>
   Array.from({ length: rows }, (_, y) =>
-    Array.from(alive.subarray(y * cols, (y + 1) * cols), (cell) =>
+    Array.from(alive.subarray(y * columns, (y + 1) * columns), (cell) =>
       cell ? "#" : ".",
     ).join(""),
   );
@@ -83,13 +89,17 @@ describe("rule notation", () => {
 describe("the map", () => {
   test("gives every universe its own rule and finds it again", () => {
     const seen = new Set<Rule>();
-    for (let row = 0; row < GRID; row += 1) {
-      for (let col = 0; col < GRID; col += 1) {
-        seen.add(ruleAt(col, row));
-        expect(locate(ruleAt(col, row))).toEqual({ col, row });
+    for (let row = 0; row < GRID; row++) {
+      for (let column = 0; column < GRID; column++) {
+        const tile = { column, row };
+        const { x, y } = getCenter(tile);
+        seen.add(ruleAt(tile));
+        expect(locate(ruleAt(tile))).toEqual(tile);
+        expect(tileAt(x, y)).toEqual(tile);
       }
     }
     expect(seen.size).toBe(UNIVERSES);
+    expect(tileAt(COLUMNS.starts[1] - 1, 0)).toBeNull();
   });
 
   test("holds every landmark, but no rules with gaps", () => {
@@ -103,7 +113,7 @@ describe("the map", () => {
 describe("a universe", () => {
   test("flips a blinker and ages the cell that stays", () => {
     const world = worldFrom([".....", ".....", ".###.", ".....", "....."]);
-    stepWorld(world);
+    world.step();
     expect(picture(world)).toEqual([
       ".....",
       "..#..",
@@ -129,14 +139,14 @@ describe("a universe", () => {
       "........",
     ];
     const world = worldFrom(start);
-    for (let i = 0; i < 4; i += 1) stepWorld(world);
+    for (let i = 0; i < 4; i++) world.step();
     expect(picture(world).slice(0, 4)).toEqual([
       "........",
       "..#.....",
       "...#....",
       ".###....",
     ]);
-    for (let i = 4; i < 32; i += 1) stepWorld(world);
+    for (let i = 4; i < 32; i++) world.step();
     expect(picture(world)).toEqual(start);
   });
 
@@ -151,12 +161,12 @@ describe("a universe", () => {
   ])("follows %s by definition", (text, strobes) => {
     seedRandom(7);
     const size = 12;
-    const world = createWorld(size, size, rule(text));
-    seedSoup(world, 0.4);
+    const world = new World(size, size, rule(text));
+    world.scatter();
     let expected = [...world.alive];
 
-    for (let generation = 1; generation <= 12; generation += 1) {
-      stepWorld(world);
+    for (let generation = 1; generation <= 12; generation++) {
+      world.step();
       expected = stepByDefinition(expected, size, text);
       const inverted = strobes && generation % 2 === 1;
       expect([...world.alive]).toEqual(
@@ -166,13 +176,15 @@ describe("a universe", () => {
   });
 
   test("stays centered and keeps running when resized", () => {
-    const world = resizeWorld(
-      worldFrom([".....", ".....", ".###.", ".....", "....."]),
-      7,
-      5,
-    );
+    const world = worldFrom([
+      ".....",
+      ".....",
+      ".###.",
+      ".....",
+      ".....",
+    ]).resize(7, 5);
     expect(picture(world)[2]).toBe("..###..");
-    stepWorld(world);
+    world.step();
     expect(picture(world)).toEqual([
       ".......",
       "...#...",
@@ -181,36 +193,91 @@ describe("a universe", () => {
       ".......",
     ]);
   });
+
+  test("draws lines without holes, and stamps across its edges", () => {
+    const world = new World(6, 4, rule("B3/S23"));
+    world.paint(world.getLine(0, 23), 1);
+    expect(picture(world)).toEqual(["#.....", ".##...", "...##.", ".....#"]);
+
+    world.clear();
+    world.paint(world.getStamp({ name: "Row", rows: ["###"] }, 0), 1);
+    expect(picture(world)[0]).toBe("##...#");
+    // Painting over live cells must not count them twice.
+    world.paint([0, 1, 2], 1);
+    expect(world.population).toBe(4);
+    world.paint([0, 1, 2, 5], 0);
+    expect(world.population).toBe(0);
+    expect(world.canChange).toBe(false);
+  });
 });
 
-test("the bitwise multiverse matches a plain board in every universe", () => {
-  seedRandom(11);
-  const multiverse = createMultiverse();
-  const worlds = multiverse.rules.map((entry, u) => {
-    const world = createWorld(TILE, TILE, entry);
-    for (let i = 0; i < TILE * TILE; i += 1) {
-      const row = multiverse.cells[u * TILE + (i >> 5)];
-      if ((row >>> (i & 31)) & 1) setCell(world, i, 1);
+describe("patterns", () => {
+  test("fit the pad, and come back after four turns", () => {
+    for (const pattern of SEEDS) {
+      const cells = pattern.rows.join("").replaceAll(".", "").length;
+      expect(toSeed(pattern).reduce((sum, cell) => sum + cell, 0)).toBe(cells);
     }
-    forecast(world);
-    return world;
+    for (const pattern of STAMPS) {
+      const width = pattern.rows[0].length;
+      expect(pattern.rows.every((row) => row.length === width)).toBe(true);
+      expect(rotate(rotate(rotate(rotate(pattern))))).toEqual(pattern);
+    }
+    expect(rotate({ name: "", rows: ["#.", "##"] }).rows).toEqual(["##", "#."]);
   });
 
-  for (let generation = 0; generation < 10; generation += 1) {
-    stepMultiverse(multiverse);
-    worlds.forEach(stepWorld);
-  }
-
-  const cells = TILE * TILE;
-  const mismatched = worlds.filter((world, u) => {
-    const ages = multiverse.ages.subarray(u * cells, (u + 1) * cells);
-    return (
-      multiverse.population[u] !== world.population ||
-      ages.some((age, i) => age !== world.ages[i])
-    );
+  test("snowflakes look the same from every side", () => {
+    seedRandom(4);
+    const flake = createSnowflake();
+    const at = (x: number, y: number) => flake[y * SEED_SIZE + x];
+    for (let y = 0; y < SEED_SIZE; y++) {
+      for (let x = 0; x < SEED_SIZE; x++) {
+        expect(at(x, y)).toBe(at(SEED_SIZE - 1 - x, y));
+        expect(at(x, y)).toBe(at(y, x));
+      }
+    }
   });
-  expect(mismatched.map((world) => ruleString(world.rule))).toEqual([]);
-  expect(multiverse.living).toBe(
-    worlds.filter((world) => world.population > 0).length,
-  );
+});
+
+describe("the camera", () => {
+  const size = { width: 1000, height: 700 };
+
+  test("keeps the spot under the pointer still while zooming", () => {
+    const camera = new Camera();
+    camera.resize(size);
+    const anchor = { x: 200, y: -120 };
+    const locateAnchor = () => {
+      const { x, y, zoom } = camera.view;
+      return [x + anchor.x / zoom, y + anchor.y / zoom];
+    };
+    const [x, y] = locateAnchor();
+    camera.zoomBy(8, anchor);
+    for (let i = 0; i < 120; i++) camera.update(1 / 60);
+    expect(camera.view.zoom / fitMap(size).zoom).toBeCloseTo(8, 1);
+    expect(locateAnchor()[0]).toBeCloseTo(x, 0);
+    expect(locateAnchor()[1]).toBeCloseTo(y, 0);
+  });
+
+  test("glides between two views and stays on the map", () => {
+    const far = fitMap(size);
+    const near = { x: 100, y: 1600, zoom: 10 };
+    for (const [from, to] of [
+      [far, near],
+      [near, far],
+    ]) {
+      for (const [t, expected] of [
+        [0, from],
+        [1, to],
+      ] as const) {
+        const view = blend(from, to, t);
+        expect(view.x).toBeCloseTo(expected.x);
+        expect(view.y).toBeCloseTo(expected.y);
+        expect(view.zoom).toBeCloseTo(expected.zoom);
+      }
+    }
+
+    const camera = new Camera();
+    camera.resize(size);
+    camera.move({ x: -99999, y: 99999 });
+    expect(camera.view).toMatchObject({ x: MAP_SIZE, y: 0 });
+  });
 });
