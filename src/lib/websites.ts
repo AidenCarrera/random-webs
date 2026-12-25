@@ -226,7 +226,7 @@ export const WEBSITES: WebsiteEntry[] = [
     metadata: {
       title: "Fluid Simulation - Interactive WebGL 2 Particles",
       description:
-        "Swirl through a colorful WebGL 2 fluid simulation, shape glowing particles with your pointer, and save your favorite moment.",
+        "Paint a glowing WebGL 2 fluid made of dust, silk, or glossy ink. Stir, spin, pull, and push it, repeat every stroke in symmetry, or freeze time and let it all go at once.",
     },
   },
   {
