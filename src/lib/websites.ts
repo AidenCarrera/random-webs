@@ -298,7 +298,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/magic-8-ball",
-    lastModified: "2026-10-07",
+    lastModified: "2026-12-24",
     title: "Magic 8 Ball",
     category: "games",
     blurb: "Ask a question.",
@@ -306,7 +306,7 @@ export const WEBSITES: WebsiteEntry[] = [
     metadata: {
       title: "Magic 8 Ball - Decision Maker",
       description:
-        "Ask a question, shake the Magic 8 Ball, and reveal a random answer. A simple browser version of the fortune-telling toy.",
+        "Ask a question, grab the Magic 8 Ball, and give it a shake. A realistic version of the fortune-telling toy, with three more balls that have opinions of their own.",
     },
   },
   {
