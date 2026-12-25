@@ -1,117 +1,481 @@
-.vignette {
-  pointer-events: none;
-  position: absolute;
+.page {
+  position: fixed;
   inset: 0;
-  z-index: 2;
-  background: radial-gradient(
-    ellipse 75% 70% at 50% 50%,
-    transparent 45%,
-    rgba(0, 0, 0, 0.85) 100%
-  );
+  overflow: hidden;
+  background: #000;
+  user-select: none;
+  /* Dragging moves the flashlight, not the page. */
+  touch-action: pinch-zoom;
 }
 
+.room {
+  position: absolute;
+  inset: 0;
+  /* Hidden parts could still be scrolled to, by tabbing to a button. */
+  overflow: clip;
+}
+
+.static {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: calc(0.095 + var(--anger) * 0.135);
+  transition: opacity 600ms;
+}
+
+/* Scan lines and dark corners, which turn red as it gets angry. */
 .tension {
-  pointer-events: none;
   position: absolute;
   inset: 0;
-  z-index: 2;
-  background: radial-gradient(
-    ellipse 80% 75% at 50% 50%,
-    transparent 35%,
-    rgba(120, 0, 0, 0.55) 100%
-  );
-  transition: opacity 1.2s ease;
-  animation: tension-breathe 4s ease-in-out infinite;
-}
-
-@keyframes tension-breathe {
-  0%,
-  100% {
-    filter: brightness(0.9);
-  }
-  50% {
-    filter: brightness(1.25);
-  }
+  background:
+    repeating-linear-gradient(transparent 0 3px, rgb(0 0 0 / 0.2) 3px 4px),
+    radial-gradient(
+      ellipse 75% 70%,
+      transparent 40%,
+      color-mix(in srgb, #000, #8c0000 calc(var(--anger) * 42%))
+    );
 }
 
 .flash {
-  pointer-events: none;
   position: absolute;
   inset: 0;
-  z-index: 3;
   background:
     repeating-linear-gradient(
-      0deg,
-      rgba(255, 255, 255, 0.07) 0 2px,
+      rgb(255 255 255 / 0.08) 0 2px,
       transparent 2px 5px
     ),
-    rgba(255, 30, 30, 0.08);
+    rgb(255 30 30 / 0.08);
   opacity: 0;
-  animation: static-flash 260ms steps(3) forwards;
+  pointer-events: none;
+  animation: flash 260ms steps(3);
 }
 
-@keyframes static-flash {
+@keyframes flash {
   0% {
     opacity: 1;
     transform: translateY(-6px);
   }
+
   50% {
     opacity: 0.6;
     transform: translateY(4px);
   }
-  100% {
-    opacity: 0;
-    transform: none;
+}
+
+.count {
+  position: absolute;
+  inset: 1.5rem 0 auto;
+  color: #ff1a1a;
+  font-size: 4rem;
+  line-height: 1;
+  text-align: center;
+  text-shadow: 0 0 30px rgb(255 0 0 / 0.7);
+}
+
+.floor {
+  position: absolute;
+  inset: 7rem 1rem 3.5rem;
+}
+
+.button {
+  --tone: color-mix(in srgb, #c4c4c4, #ff4538 calc(var(--anger, 0) * 100%));
+
+  padding: 1rem 2rem;
+  border: 2px solid color-mix(in srgb, var(--tone) 50%, #000);
+  background: rgb(0 0 0 / 0.75);
+  color: var(--tone);
+  font-size: clamp(1rem, 4vw, 1.25rem);
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button:focus-visible,
+.case > button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 5px;
+}
+
+.button span {
+  display: inline-block;
+  animation: tremble 110ms steps(2) infinite alternate;
+}
+
+@keyframes tremble {
+  from {
+    translate: calc(var(--anger, 0) * -1px) calc(var(--anger, 0) * 1px);
+  }
+
+  to {
+    translate: calc(var(--anger, 0) * 1px) calc(var(--anger, 0) * -0.5px);
   }
 }
 
-.button:not([data-yielding]):hover {
-  animation: dormant-flicker 1.8s steps(1) infinite;
-}
-
-@keyframes dormant-flicker {
-  0%,
-  92%,
-  100% {
-    color: #3a3a3a;
-    border-color: #2a2a2a;
-  }
-  93% {
-    color: #6b1a1a;
-    border-color: #3d1414;
-  }
-  95% {
-    color: #3a3a3a;
-  }
-  97% {
+@keyframes flicker {
+  92% {
     color: #7a1f1f;
     border-color: #4a1818;
   }
+
+  94% {
+    color: var(--tone);
+  }
+
+  97% {
+    color: #a32626;
+    border-color: #5c1c1c;
+  }
 }
 
-.button[data-yielding] {
-  animation: yield-pulse 1.1s ease-in-out infinite;
+/* Not on touch screens, where a tap would keep it going. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .button:hover {
+    animation: flicker 1.8s steps(1) infinite;
+  }
 }
 
-@keyframes yield-pulse {
+.centered {
+  position: absolute;
+  inset: 0;
+  width: fit-content;
+  height: fit-content;
+  margin: auto;
+}
+
+/* From 0 to 1 on both axes, and always completely on screen. */
+.placed {
+  position: absolute;
+  top: calc(var(--y) * 100%);
+  left: calc(var(--x) * 100%);
+  translate: calc(var(--x) * -100%) calc(var(--y) * -100%);
+}
+
+.running {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.tiny,
+.tiny:hover {
+  scale: 0.15;
+  animation: crawl 7s ease-in-out infinite alternate;
+}
+
+/* Scaled down along with the button. */
+@keyframes crawl {
+  25% {
+    transform: translate(12rem, 9rem) rotate(20deg);
+  }
+
+  50% {
+    transform: translate(-10rem, 18rem) rotate(-35deg);
+  }
+
+  75% {
+    transform: translate(-22rem, -6rem) rotate(10deg);
+  }
+
+  100% {
+    transform: translate(16rem, -20rem) rotate(45deg);
+  }
+}
+
+.darkness {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(
+    circle 8.5rem at var(--light-x, 50%) var(--light-y, 50%),
+    transparent 35%,
+    #000 100%
+  );
+  pointer-events: none;
+}
+
+.crowd {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  place-items: center;
+}
+
+.crowd .button {
+  padding: 0.75rem 1.25rem;
+  font-size: 1rem;
+  animation: pop 220ms var(--ease-out-back) backwards;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+.thrown {
+  position: absolute;
+  bottom: -8rem;
+  left: calc(var(--x) * 100%);
+  translate: calc(var(--x) * -100%);
+  animation: throw 2.3s both;
+}
+
+@keyframes throw {
   0%,
   100% {
-    box-shadow:
-      0 0 24px rgba(255, 0, 0, 0.35),
-      inset 0 0 20px rgba(255, 0, 0, 0.08);
+    transform: none;
   }
+
+  0% {
+    animation-timing-function: cubic-bezier(0.2, 0.65, 0.5, 1);
+  }
+
   50% {
-    box-shadow:
-      0 0 44px rgba(255, 0, 0, 0.6),
-      inset 0 0 28px rgba(255, 0, 0, 0.18);
+    transform: translateY(calc(var(--height) * -1));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.35);
   }
 }
 
+.thrown .button {
+  animation: drift 2.3s linear both;
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(var(--drift)) rotate(var(--spin));
+  }
+}
+
+.case {
+  position: absolute;
+  inset: 0;
+  width: fit-content;
+  height: fit-content;
+  margin: auto;
+  padding: 3.5rem clamp(1rem, 8vw, 5rem);
+}
+
+.case > button:last-of-type:not(.button) {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(255 255 255 / 0.4);
+  background: linear-gradient(
+    115deg,
+    transparent 18%,
+    rgb(255 255 255 / 0.13) 18.3% 31%,
+    transparent 31.3% 37%,
+    rgb(255 255 255 / 0.07) 37.3% 42%,
+    transparent 42.3%
+  );
+  cursor: pointer;
+}
+
+.case svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: rgb(255 255 255 / 0.75);
+  stroke-width: 1.5px;
+  pointer-events: none;
+}
+
+.case :is(polyline, polygon) {
+  vector-effect: non-scaling-stroke;
+}
+
+.case polygon {
+  fill: rgb(255 255 255 / 0.14);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fall ease-in both;
+}
+
+@keyframes fall {
+  to {
+    transform: translate(var(--fall-x), 100vh) rotate(var(--fall-turn));
+  }
+}
+
+.peeking {
+  position: fixed;
+  animation: peek linear both;
+}
+
+.peeking[data-edge="left"] {
+  --hidden: -100% 0;
+
+  top: calc(var(--place) * 100%);
+  left: -4.5rem;
+}
+
+.peeking[data-edge="right"] {
+  --hidden: 100% 0;
+
+  top: calc(var(--place) * 100%);
+  right: -4.5rem;
+}
+
+.peeking[data-edge="top"] {
+  --hidden: 0 -100%;
+
+  top: -1.25rem;
+  left: calc(var(--place) * 100%);
+  margin-left: -5rem;
+}
+
+.peeking[data-edge="bottom"] {
+  --hidden: 0 100%;
+
+  bottom: -1.25rem;
+  left: calc(var(--place) * 100%);
+  margin-left: -5rem;
+}
+
+@keyframes peek {
+  0%,
+  100% {
+    translate: var(--hidden);
+  }
+
+  18%,
+  82% {
+    translate: 0 0;
+  }
+}
+
+.held {
+  background:
+    linear-gradient(#c21a10 0 0) left / calc(var(--struggle) * 25%) 100%
+      no-repeat,
+    #000;
+  scale: calc(1 + var(--struggle) * 0.07);
+  transition:
+    background-size 200ms,
+    scale 200ms;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+.held[data-held] {
+  color: #fff;
+  transition:
+    background-size var(--line-ms) linear,
+    scale var(--line-ms) linear;
+  animation: struggle 80ms steps(2) infinite alternate;
+}
+
+@keyframes struggle {
+  from {
+    translate: calc(var(--struggle) * -2px) calc(var(--struggle) * 1px);
+  }
+
+  to {
+    translate: calc(var(--struggle) * 2px) calc(var(--struggle) * -1.5px);
+  }
+}
+
+/* The picture of an old TV collapses into a line, and then a dot. */
+.room[data-off] {
+  animation: switch-off 700ms both;
+}
+
+@keyframes switch-off {
+  25% {
+    scale: 1 0.006;
+    filter: brightness(8);
+  }
+
+  60% {
+    scale: 1 0.006;
+    filter: brightness(20);
+  }
+
+  90%,
+  100% {
+    scale: 0 0.006;
+    filter: brightness(20);
+  }
+}
+
+.ending {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  color: #a3a3a3;
+  text-align: center;
+  text-wrap: balance;
+  animation: appear 1.2s 1.6s both;
+}
+
+.ending p:first-child {
+  color: #fff;
+  font-size: 1.5rem;
+}
+
+.ending .button {
+  margin-top: 1.5rem;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 839px) {
+  .crowd {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  .crowd {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .crowd .button {
+    padding: 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .count {
+    font-size: 3.25rem;
+  }
+
+  .floor {
+    inset: 5.5rem 0.75rem 3.5rem;
+  }
+}
+
+/* Big enough for a finger. */
+@media (pointer: coarse) {
+  .tiny,
+  .tiny:hover {
+    scale: 0.28;
+  }
+}
+
+/* Only the tricks still move, since there'd be nothing left to beat. */
 @media (prefers-reduced-motion: reduce) {
-  .tension,
   .flash,
-  .button:not([data-yielding]):hover,
-  .button[data-yielding] {
+  .button span,
+  .held[data-held] {
     animation: none;
+  }
+
+  .room[data-off] {
+    animation-duration: 1ms;
   }
 }

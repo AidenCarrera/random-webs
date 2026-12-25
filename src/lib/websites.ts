@@ -154,7 +154,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/dont-click-me",
-    lastModified: "2026-10-07",
+    lastModified: "2026-12-24",
     title: "Don't Click Me",
     category: "games",
     blurb: "Do not click.",
@@ -162,7 +162,7 @@ export const WEBSITES: WebsiteEntry[] = [
     metadata: {
       title: "Don't Click Me - Interactive Button Game",
       description:
-        "An interactive game where you are told not to click the button. Can you resist the temptation? See what happens if you click!",
+        "A game about a button that tells you not to click it. It runs, hides, and begs to be left alone. Can you resist the temptation?",
     },
   },
   {
