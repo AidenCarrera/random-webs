@@ -2,9 +2,9 @@
 
 import { motion } from "motion/react";
 import { useEffect, useId, useRef } from "react";
-import { TAROT_CARDS, type TarotCard } from "../data/cards";
-import { CARD_INTERPRETATIONS } from "../data/interpretations";
-import { CornerFlourish, ElementEmblem, toRomanNumeral } from "./ornaments";
+import type { TarotCard } from "../data/cards";
+import { Medallion } from "./medallion";
+import { CornerFlourish } from "./ornaments";
 
 interface CardDetailsModalProps {
   readonly card: TarotCard;
@@ -34,16 +34,14 @@ export function CardDetailsModal({ card, onClose }: CardDetailsModalProps) {
     };
 
     document.addEventListener("keydown", handleKeyDown);
-    closeButton.current?.focus();
+    // Scrolling down to it would hide the picture on small screens.
+    closeButton.current?.focus({ preventScroll: true });
 
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
       previouslyFocusedElement?.focus();
     };
   }, [onClose]);
-
-  const interpretation = CARD_INTERPRETATIONS[card.name];
-  const numeral = toRomanNumeral(TAROT_CARDS.indexOf(card));
 
   return (
     <motion.div
@@ -86,17 +84,12 @@ export function CardDetailsModal({ card, onClose }: CardDetailsModalProps) {
         </div>
 
         <div className="relative">
-          {interpretation ? (
-            <ElementEmblem
-              element={interpretation.element}
-              className="mx-auto mb-3 h-16 w-16 drop-shadow-[0_0_14px_rgba(255,215,0,0.4)]"
-            />
-          ) : null}
+          <Medallion card={card} className="mx-auto mb-3 w-44" />
           <p
             aria-hidden="true"
             className="font-serif text-xs tracking-[0.4em] text-[#ffd700]/55"
           >
-            {numeral}
+            {card.numeral}
           </p>
           <h2
             id={titleId}
@@ -111,10 +104,10 @@ export function CardDetailsModal({ card, onClose }: CardDetailsModalProps) {
 
           <div className="mb-4 flex justify-center gap-2">
             <span className="rounded-sm border border-purple-400/30 bg-purple-950/50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-purple-200">
-              {interpretation.element}
+              {card.element}
             </span>
             <span className="rounded-sm border border-purple-400/30 bg-purple-950/50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-purple-200">
-              {interpretation.astrology}
+              {card.ruler}
             </span>
           </div>
 
@@ -143,7 +136,7 @@ export function CardDetailsModal({ card, onClose }: CardDetailsModalProps) {
             Sacred Symbols
           </p>
           <ul className="flex flex-col gap-1.5 pl-2 font-serif text-xs text-purple-200/80">
-            {interpretation.symbols.map((symbol) => (
+            {Object.entries(card.symbols).map(([symbol, sense]) => (
               <li key={symbol} className="flex items-start gap-2">
                 <span
                   aria-hidden="true"
@@ -151,7 +144,9 @@ export function CardDetailsModal({ card, onClose }: CardDetailsModalProps) {
                 >
                   ✦
                 </span>
-                <span>{symbol}</span>
+                <span>
+                  {symbol} ({sense})
+                </span>
               </li>
             ))}
           </ul>

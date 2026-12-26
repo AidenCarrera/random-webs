@@ -59,7 +59,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/arcana-tarot",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-25",
     title: "Arcana Tarot",
     category: "games",
     blurb: "Draw the cards.",
@@ -67,7 +67,7 @@ export const WEBSITES: WebsiteEntry[] = [
     metadata: {
       title: "Arcana Tarot - Virtual Tarot Readings",
       description:
-        "Shuffle the deck, draw tarot cards, and explore detailed meanings with a modern interactive tarot experience.",
+        "Choose three cards from a shuffled deck for your past, present, and future, then turn them over to see the 1909 tarot art in gold foil and explore what each one means.",
     },
   },
   {
