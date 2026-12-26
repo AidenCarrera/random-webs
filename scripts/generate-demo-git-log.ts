@@ -10,12 +10,11 @@ const log = execFileSync(
   [
     "log",
     "--reverse",
-    "--date=iso-strict",
-    "--pretty=medium",
+    // Like Git's own format, but without anyone's email address.
+    "--pretty=format:commit %h%nAuthor: %an%nDate: %aI%n%n    %s%n",
     "--numstat",
     "--summary",
     "--no-color",
-    "--no-decorate",
   ],
   {
     cwd: repositoryRoot,

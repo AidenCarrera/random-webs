@@ -467,13 +467,13 @@ export const WEBSITES: WebsiteEntry[] = [
     lastModified: "2026-12-22",
     title: "Repo Visualizer",
     category: "utilities",
-    blurb: "Visualize repository structure.",
+    blurb: "Watch a repository grow.",
     accent: "from-zinc-300/80 via-slate-400/70 to-neutral-500/70",
-    homeLink: "bottom-right",
+    homeLink: "top-right",
     metadata: {
       title: "Repo Visualizer - GitHub History Visualizer",
       description:
-        "Load a GitHub repository, local git log, or demo history and watch commits animate through a file-tree graph with authors, change statuses, stats, and playback controls.",
+        "Watch any GitHub repository or git log grow from its first commit into a glowing tree, with contributors racing along its branches. Follow one, zoom in, and save it as a picture or film.",
     },
   },
   {

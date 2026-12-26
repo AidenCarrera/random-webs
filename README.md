@@ -41,10 +41,11 @@ Then open `http://<your-computer's-local-IP>:3000` on the other device. Your fir
 
 For local metadata and origin settings, copy `.env.example` to `.env.local`.
 
-| Variable              | Use                                                                                                                                          |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SITE_URL`            | Base URL for metadata, canonical links, the sitemap, and robots output. Server-side only. Use `http://localhost:3000` for local development. |
-| `ALLOWED_DEV_ORIGINS` | Optional comma-separated origins allowed by the Next.js development server.                                                                  |
+| Variable                                   | Use                                                                                                                                             |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SITE_URL`                                 | Base URL for metadata, canonical links, the sitemap, and robots output. Server-side only. Use `http://localhost:3000` for local development.    |
+| `ALLOWED_DEV_ORIGINS`                      | Optional comma-separated origins allowed by the Next.js development server.                                                                     |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Optional GitHub OAuth app that Repo Visualizer loads public repositories with. Server-side only. Without it, GitHub allows 60 requests an hour. |
 
 ## Commands
 
