@@ -191,16 +191,15 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/falling-sand",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-25",
     title: "Falling Sand",
     category: "simulations",
     blurb: "A reactive particle sandbox.",
     accent: "from-amber-200/80 via-orange-300/70 to-red-500/70",
-    homeLink: "bottom-left",
     metadata: {
       title: "Falling Sand - Interactive Particle Sandbox",
       description:
-        "Draw with sand, water, fire, lava, plants, acid, and reactive materials in a real-time physics sandbox, then save, load, export, and share your world.",
+        "Pour sand, water, lava, and 23 more materials into a world that reacts. Put up endless taps, call down lightning, raise fish and ants, and find 14 hidden reactions.",
     },
   },
   {

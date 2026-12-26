@@ -1,165 +1,194 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
-import { useReducedMotion } from "motion/react";
+import { X } from "lucide-react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { ExportPreviewModal } from "@/components/ExportPreviewModal";
-import { useIsTouchDevice } from "@/lib/touch";
+import { isTypingTarget } from "@/lib/keyboard";
 
-import { Toolbox } from "./components/Toolbox";
-import { WorldPanel } from "./components/WorldPanel";
-import { DRAWABLE_MATERIALS } from "./data/materials";
-import { useCanvasHint } from "./hooks/useCanvasHint";
-import { useIsMobileViewport } from "./hooks/useIsMobileViewport";
-import { useKeyboardControls } from "./hooks/useKeyboardControls";
-import { useSnapshotExport } from "./hooks/useSnapshotExport";
-import { useToast } from "./hooks/useToast";
-import { useWorldStorage } from "./hooks/useWorldStorage";
+import { Notebook } from "./components/notebook";
+import { Shelf } from "./components/shelf";
+import { TopBar, type Menu } from "./components/top-bar";
+import { WorldCanvas, type Sandbox } from "./components/world-canvas";
+import { useNotebook, writeDown } from "./hooks/use-notebook";
+import { DISCOVERIES, type DiscoveryId } from "./lib/discoveries";
+import { Material } from "./lib/materials";
+import { CHECKPOINT_KEY, load, save } from "./lib/saves";
+import { drawScene, SCENES } from "./lib/scenes";
+import { SHELF_ITEMS, type Tool } from "./lib/shelf";
 import styles from "./styles.module.css";
-import {
-  MATERIAL_COUNT,
-  Material,
-  type FallingSandCanvasHandle,
-  type PanelTab,
-  type SandWorldStats,
-} from "./types";
 
-export default function FallingSandPage() {
-  const reduceMotion = useReducedMotion();
-  const canvasRef = useRef<FallingSandCanvasHandle>(null);
-  const workspaceRef = useRef<HTMLDivElement>(null);
-  const [material, setMaterial] = useState(Material.SAND);
-  const [brushSize, setBrushSize] = useState(5);
+const NOTICE_MS = 3200;
+
+/** Releases focus after a click, so the shortcuts keep working. */
+function blurAfterClick(event: React.MouseEvent) {
+  const isMouseClick = event.detail > 0;
+  if (isMouseClick && event.target instanceof Element) {
+    event.target.closest<HTMLElement>("button, input")?.blur();
+  }
+}
+
+export default function FallingSand() {
+  const sandboxRef = useRef<Sandbox>(null);
+  const found = useNotebook();
+  const [tool, setTool] = useState<Tool>(Material.SAND);
+  const [brush, setBrush] = useState(5);
+  const [isTap, setIsTap] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
   const [speed, setSpeed] = useState(1);
-  const [paused, setPaused] = useState(false);
-  const [activeTab, setActiveTab] = useState<PanelTab>("elements");
-  const [panelMinimizedOverride, setPanelMinimizedOverride] = useState<
-    boolean | null
-  >(null);
-  const [ready, setReady] = useState(false);
-  const [showCanvasHint, setShowCanvasHint] = useCanvasHint();
-  const [displayFrameRate, setDisplayFrameRate] = useState(false);
-  const [rightClickErases, setRightClickErases] = useState(true);
-  const [pauseWhileDrawing, setPauseWhileDrawing] = useState(false);
-  const [autoPauseWhenHidden, setAutoPauseWhenHidden] = useState(true);
-  const [autoSave, setAutoSave] = useState(false);
-  const [stats, setStats] = useState<SandWorldStats>({
-    cells: 0,
-    active: 0,
-    fps: 0,
-    materialCounts: Array<number>(MATERIAL_COUNT).fill(0),
+  const [menu, setMenu] = useState<Menu>(null);
+  const [isHintOpen, setIsHintOpen] = useState(true);
+  const [notice, setNotice] = useState<{ text: string } | null>(null);
+  const [snapshot, setSnapshot] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timeout = setTimeout(() => setNotice(null), NOTICE_MS);
+    return () => clearTimeout(timeout);
+  }, [notice]);
+
+  const discover = (id: DiscoveryId) => {
+    if (writeDown(id)) {
+      setNotice({ text: `Discovered: ${DISCOVERIES[id].title}!` });
+    }
+  };
+
+  const saveWorld = () => {
+    const isSaved = save(CHECKPOINT_KEY, sandboxRef.current!.world.getWhole());
+    setNotice({
+      text: isSaved ? "Saved." : "This browser has no room to save.",
+    });
+  };
+
+  const loadWorld = () => {
+    const saved = load(CHECKPOINT_KEY);
+    if (!saved) {
+      setNotice({ text: "Nothing is saved yet." });
+      return;
+    }
+    sandboxRef.current!.world.open(saved);
+  };
+
+  const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+    if (snapshot || isTypingTarget(event.target)) return;
+    if (event.key === "Escape") setMenu(null);
+    if (event.key === " " && !(event.target instanceof HTMLButtonElement)) {
+      event.preventDefault();
+      setIsPaused(!isPaused);
+    }
+    const key = event.key.toUpperCase();
+    if (key === "P") setIsTap(!isTap);
+    const item = SHELF_ITEMS.find(({ shortcut }) => shortcut === key);
+    if (item) setTool(item.tool);
   });
 
-  const isMobileViewport = useIsMobileViewport();
-  const isTouchDevice = useIsTouchDevice();
-  const { showToast, toast } = useToast();
-  const { loadWorld, saveWorld } = useWorldStorage(
-    canvasRef,
-    autoSave,
-    ready,
-    showToast,
-  );
-  const { closeSnapshot, exportWorld, snapshot } = useSnapshotExport(
-    canvasRef,
-    showToast,
-  );
-  const togglePaused = useCallback(() => setPaused((current) => !current), []);
-  useKeyboardControls(setMaterial, togglePaused);
-
-  const simulationPaused = paused || Boolean(reduceMotion);
-  const panelMinimized = panelMinimizedOverride ?? isMobileViewport;
-  const selectedMaterial =
-    DRAWABLE_MATERIALS.find((item) => item.id === material) ??
-    DRAWABLE_MATERIALS[0];
+  useEffect(() => {
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   return (
     <>
-      <main className={styles.root}>
-        <div className={styles.workspace} ref={workspaceRef}>
-          <WorldPanel
-            autoPauseWhenHidden={autoPauseWhenHidden}
-            brushSize={brushSize}
-            canvasRef={canvasRef}
-            displayFrameRate={displayFrameRate}
-            material={material}
-            onBrushSizeChange={setBrushSize}
-            onClear={() => canvasRef.current?.clear()}
-            onExport={exportWorld}
-            onHintDismiss={() => setShowCanvasHint(false)}
-            onLoad={loadWorld}
-            onPausedToggle={togglePaused}
-            onReady={() => setReady(true)}
-            onReset={() => canvasRef.current?.reset()}
-            onSave={saveWorld}
+      <main className={styles.root} onClick={blurAfterClick}>
+        <div className={styles.stage}>
+          <WorldCanvas
+            sandboxRef={sandboxRef}
+            tool={tool}
+            brush={brush}
+            onBrushChange={setBrush}
+            isTap={isTap}
+            isPaused={isPaused}
+            speed={speed}
+            onDiscover={discover}
+          />
+
+          <TopBar
+            isPaused={isPaused}
+            onPausedChange={setIsPaused}
+            speed={speed}
             onSpeedChange={setSpeed}
-            onStats={setStats}
-            pauseWhileDrawing={pauseWhileDrawing}
-            paused={simulationPaused}
-            ready={ready}
-            rightClickErases={rightClickErases}
-            showCanvasHint={showCanvasHint}
-            speed={speed}
-            stats={stats}
+            menu={menu}
+            onMenuChange={setMenu}
+            foundCount={found.length}
+            onFlip={() => sandboxRef.current?.world.flip()}
+            onSave={saveWorld}
+            onLoad={loadWorld}
+            onClear={() => sandboxRef.current?.world.clear()}
+            onDownload={() =>
+              setSnapshot(sandboxRef.current!.painter.capture())
+            }
           />
-          <Toolbox
-            activeTab={activeTab}
-            autoPauseWhenHidden={autoPauseWhenHidden}
-            autoSave={autoSave}
-            brushSize={brushSize}
-            displayFrameRate={displayFrameRate}
-            isTouchDevice={isTouchDevice}
-            material={material}
-            minimized={panelMinimized}
-            onActiveTabChange={setActiveTab}
-            onAutoPauseWhenHiddenChange={setAutoPauseWhenHidden}
-            onAutoSaveChange={setAutoSave}
-            onBrushSizeChange={setBrushSize}
-            onDisplayFrameRateChange={setDisplayFrameRate}
-            onMaterialChange={setMaterial}
-            onMinimizedChange={setPanelMinimizedOverride}
-            onPauseWhileDrawingChange={setPauseWhileDrawing}
-            onRightClickErasesChange={setRightClickErases}
-            onShowCanvasHintChange={setShowCanvasHint}
-            pauseWhileDrawing={pauseWhileDrawing}
-            rightClickErases={rightClickErases}
-            selectedMaterial={selectedMaterial}
-            showCanvasHint={showCanvasHint}
-            speed={speed}
-            stats={stats}
-            workspaceRef={workspaceRef}
-          />
+
+          {menu === "scenes" && (
+            <section aria-label="Scenes" className={styles.menu}>
+              <h2>Start from</h2>
+              <div className={styles.scenes}>
+                {SCENES.map((scene) => (
+                  <button
+                    key={scene.name}
+                    type="button"
+                    onClick={() => {
+                      drawScene(sandboxRef.current!.world, scene);
+                      setMenu(null);
+                    }}
+                  >
+                    {scene.name}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+          {menu === "notebook" && (
+            <section aria-label="Notebook" className={styles.menu}>
+              <h2>Reactions</h2>
+              <Notebook found={found} />
+            </section>
+          )}
+
+          <p role="status" className={styles.notice}>
+            {notice?.text}
+          </p>
+
+          {isHintOpen && (
+            <div className={styles.hint}>
+              <p className="pointer-coarse:hidden">
+                Hold to pour. Scroll to size the brush. Right-click to erase.
+              </p>
+              <p className="hidden pointer-coarse:block">
+                Hold to pour, with as many fingers as you like.
+              </p>
+              <button
+                type="button"
+                aria-label="Close hint"
+                onClick={() => setIsHintOpen(false)}
+              >
+                <X aria-hidden="true" />
+              </button>
+            </div>
+          )}
         </div>
 
-        {toast ? (
-          <div
-            className={`${styles.toast} ${toast.tone === "error" ? styles.toastError : ""}`}
-            role={toast.tone === "error" ? "alert" : "status"}
-          >
-            {toast.message}
-          </div>
-        ) : null}
+        <Shelf
+          tool={tool}
+          onToolChange={setTool}
+          brush={brush}
+          onBrushChange={setBrush}
+          isTap={isTap}
+          onTapChange={setIsTap}
+        />
       </main>
 
-      {snapshot ? (
+      {/* Outside, or the home link would show through it. */}
+      {snapshot && (
         <ExportPreviewModal
-          description={
-            isTouchDevice
-              ? "Save the PNG to your device or share the simulator with friends."
-              : "Preview your world, then download the PNG or share the simulator."
-          }
-          emailBody="I made this world in the Falling Sand simulator:"
-          emailSubject="My Falling Sand creation"
-          facebookHashtag="#FallingSand"
-          fileName={snapshot.fileName}
-          imageAlt="Preview of a Falling Sand simulator creation"
-          imageSrc={snapshot.imageSrc}
-          onClose={closeSnapshot}
-          pixelatedPreview
-          shareHeading="Share your world"
-          socialTitle="I made this world in the Falling Sand simulator."
-          title="Your pocket world"
+          title="Your Pocket World"
+          description="Download your world as an image or share it directly."
+          fileName="falling-sand.png"
+          imageSrc={snapshot}
+          onClose={() => setSnapshot(null)}
         />
-      ) : null}
+      )}
     </>
   );
 }
