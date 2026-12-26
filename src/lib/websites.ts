@@ -341,12 +341,14 @@ export const WEBSITES: WebsiteEntry[] = [
     lastModified: "2026-10-07",
     title: "Maze Generator",
     category: "simulations",
-    blurb: "Draft a maze, then escape it.",
-    accent: "from-sky-300/80 via-blue-500/70 to-amber-300/70",
+    blurb: "Make a maze, then escape it.",
+    accent: "from-lime-200/80 via-teal-400/70 to-blue-500/70",
+    homeLink: "bottom-left",
+    homeLinkMobile: "top-left",
     metadata: {
       title: "Maze Generator - Build, Explore, and Solve Mazes",
       description:
-        "Watch mazes get drafted with backtracking, Prim's, or Kruskal's algorithm, explore them yourself, then watch depth-first, breadth-first, or A* search find the way out.",
+        "Make square, round, hexagon, triangle, or heart mazes with backtracking, Prim's, or Kruskal's algorithm. Walk through them, or watch depth-first, breadth-first, and A* search color in the way out.",
     },
   },
   {

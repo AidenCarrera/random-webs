@@ -1,525 +1,468 @@
-/* ───────── Labyrinth: mazes drafted on blueprint paper ───────── */
-
-.maze {
-  --ink: #dcecff;
-  --muted: rgba(196, 220, 255, 0.62);
-  --line: rgba(160, 200, 255, 0.2);
-  --accent: #7dd3fc;
-  --gold: #ffd166;
-  --paper: #0c2748;
+.root {
+  --page: oklch(from var(--hedge) 0.89 min(c, 0.05) h);
+  /* The color of the walls, but always readable on the page. */
+  --ink: oklch(from var(--hedge) min(l, 0.4) c h);
+  --soft: color-mix(in srgb, var(--ink) 82%, transparent);
+  --hover: color-mix(in srgb, var(--floor) 45%, transparent);
+  --line: round(0.15em, 1px);
+  --gap: clamp(1.5rem, 8vw - 3.5rem, 3em);
+  /* In whole pixels, or the canvas would get blurry. */
+  --board: round(
+    down,
+    min(100dvh - 7em, 100vw - 32em - 4rem - 2 * var(--gap)),
+    1px
+  );
 
   display: grid;
-  align-content: center;
-  gap: 24px;
   min-height: 100dvh;
-  padding: 32px 16px 40px;
+  grid-template-areas:
+    "title board side"
+    "make board side"
+    ". status .";
+  grid-template-columns: 16em var(--board) 16em;
+  grid-template-rows:
+    3em minmax(min-content, calc(var(--board) - 3em))
+    3em;
+  place-content: center;
+  column-gap: var(--gap);
+  padding: 1rem 2rem;
+  background: var(--page);
   color: var(--ink);
-  /* Blueprint paper: fine and coarse drafting grids. */
-  background-color: var(--paper);
-  background-image:
-    radial-gradient(
-      ellipse at 50% 40%,
-      rgba(40, 110, 190, 0.28),
-      transparent 70%
-    ),
-    linear-gradient(rgba(160, 200, 255, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(160, 200, 255, 0.08) 1px, transparent 1px),
-    linear-gradient(rgba(160, 200, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(160, 200, 255, 0.035) 1px, transparent 1px);
-  background-size:
-    100% 100%,
-    120px 120px,
-    120px 120px,
-    24px 24px,
-    24px 24px;
+  /* Everything else is in em, so it all grows with the window. */
+  font-size: round(down, max(0.875rem, min(100vw / 80, 2dvh)), 1px);
+  font-weight: 500;
+  line-height: 1.25;
+  user-select: none;
 }
 
-.sheet {
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: rgba(6, 26, 54, 0.4);
+.root[data-dark] {
+  --page: oklch(from var(--hedge) 0.31 min(c, 0.05) h);
+  --ink: oklch(from var(--hedge) max(l, 0.8) c h);
 }
 
-.stage {
-  position: relative;
-  height: min(62dvh, 125vw);
-  min-height: 300px;
-}
-
-/* On laptops and desktops the page is exactly one screen tall: the maze
-   window fills it and the control panel stretches to the same height. */
-@media (min-width: 1024px) {
-  .maze {
-    grid-template-columns: minmax(0, 1fr) 300px;
-    grid-template-rows: minmax(0, 1fr);
-    gap: 24px;
-    height: 100dvh;
-    padding: 24px max(24px, calc((100% - 1232px) / 2));
-  }
-
-  .sheet {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-
-  .stage {
-    flex: 1;
-    height: auto;
-    min-height: 0;
-  }
-
-  .panel {
-    min-height: 0;
-    overflow-y: auto;
-  }
-
-  /* The readout settles at the bottom, so a tall panel still looks full. */
-  .readout {
-    margin-top: auto;
-  }
-}
-
-.canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  cursor: crosshair;
-  touch-action: none;
-}
-
-.escape {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: min(360px, calc(100% - 24px));
-  padding: 22px 20px 20px;
-  border: 1px solid rgba(255, 209, 102, 0.55);
-  border-radius: 14px;
-  background: rgba(8, 30, 60, 0.92);
-  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.85);
-  text-align: center;
-  font-size: 14px;
-  color: var(--ink);
-  transform: translate(-50%, -50%);
-  backdrop-filter: blur(6px);
-  animation: escape-in 0.5s var(--ease-out-back) both;
-}
-
-.escapeTitle {
-  margin-bottom: 6px;
-  font-size: 32px;
+.root h1 {
+  grid-area: title;
+  font-size: 2.25em;
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--gold);
-}
-
-.verdict {
-  margin-top: 4px;
-  color: var(--muted);
-}
-
-.escapeActions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 18px;
-}
-
-@keyframes escape-in {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -40%) scale(0.92);
-  }
-}
-
-/* ───────── Control panel ───────── */
-
-.panel {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  padding: 20px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: rgba(6, 26, 54, 0.62);
-}
-
-.panelHeader h1 {
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.panelHeader p {
-  margin-top: 6px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.dot,
-.diamond {
-  display: inline-block;
-  vertical-align: -1px;
-}
-
-.dot {
-  width: 11px;
-  height: 11px;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: #ff7a6e;
-}
-
-.diamond {
-  width: 9px;
-  height: 9px;
-  margin: 0 2px;
-  background: var(--gold);
-  transform: rotate(45deg);
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.fieldRow {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 16px;
-}
-
-.caption {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.segmented {
-  display: grid;
-  grid-auto-columns: 1fr;
-  grid-auto-flow: column;
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: rgba(0, 0, 0, 0.22);
-}
-
-.segmented button {
-  height: 34px;
-  padding: 0 6px;
-  border-radius: 6px;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    background-color 0.18s ease,
-    color 0.18s ease,
-    box-shadow 0.18s ease;
-}
-
-.segmented button:hover {
-  color: var(--ink);
-}
-
-.segmented button[aria-checked="true"] {
-  background: rgba(125, 211, 252, 0.16);
-  color: #fff;
-  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.5);
-}
-
-.switch {
-  position: relative;
-  width: 52px;
-  height: 42px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.22);
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.switch span {
-  position: absolute;
-  top: 50%;
-  left: 5px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--muted);
-  transform: translateY(-50%);
-  transition:
-    transform 0.25s var(--ease-out-back),
-    background-color 0.2s ease;
-}
-
-.switch[aria-checked="true"] {
-  background: rgba(125, 211, 252, 0.2);
-  border-color: rgba(125, 211, 252, 0.5);
-}
-
-.switch[aria-checked="true"] span {
-  background: var(--accent);
-  transform: translate(18px, -50%);
-}
-
-.actions {
-  display: grid;
-  gap: 10px;
-}
-
-.primary,
-.secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 14px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    transform 0.18s var(--ease-out-back),
-    filter 0.18s ease,
-    background-color 0.18s ease,
-    opacity 0.18s ease;
-}
-
-.primary svg,
-.secondary svg {
-  width: 17px;
-  height: 17px;
-  flex-shrink: 0;
-}
-
-.primary {
-  background: var(--gold);
-  color: #14243c;
-  box-shadow: 0 10px 24px -12px rgba(255, 209, 102, 0.8);
-}
-
-.primary:hover {
-  filter: brightness(1.06);
-}
-
-.secondary {
-  border: 1px solid rgba(125, 211, 252, 0.45);
-  background: rgba(125, 211, 252, 0.08);
-  color: var(--ink);
-}
-
-.secondary:hover:not(:disabled) {
-  background: rgba(125, 211, 252, 0.16);
-}
-
-.secondary:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.primary:active,
-.secondary:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-.readout {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-/* An engineering drawing's title block. */
-.titleBlock {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border: 1px solid var(--line);
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 12px;
-  text-transform: uppercase;
-}
-
-.titleBlock > div {
-  padding: 8px 10px;
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-
-.titleBlock > div:nth-child(even) {
-  border-right: 0;
-}
-
-.titleBlock dt {
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  color: var(--muted);
-}
-
-.titleBlock dd {
-  margin-top: 2px;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Status gets the whole bottom row. */
-.titleBlock .statusRow {
-  grid-column: 1 / -1;
-  border-right: 0;
-  border-bottom: 0;
-}
-
-.statusRow dd {
-  color: var(--gold);
-}
-
-/* A keyboard legend: key caps above each action. */
-.keys {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border: 1px solid var(--line);
-  background: rgba(0, 0, 0, 0.18);
-}
-
-.keys > div {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 6px 10px;
-}
-
-.keys > div + div {
-  border-left: 1px solid var(--line);
-}
-
-.keys dt {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  min-height: 42px;
-}
-
-.keys dd {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.keys kbd {
-  display: inline-grid;
-  place-items: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
-  border: 1px solid rgba(160, 200, 255, 0.35);
-  border-bottom-width: 2.5px;
-  border-radius: 5px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.09),
-    rgba(255, 255, 255, 0.02)
-  );
-  color: var(--ink);
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 11px;
   line-height: 1;
 }
 
-.arrowKeys {
-  display: grid;
-  grid-template-columns: repeat(3, 20px);
-  gap: 2px;
+.root h2 {
+  margin-bottom: 0.5em;
+  font-size: 1.25em;
+  font-weight: 800;
+  line-height: 2;
 }
 
-.arrowKeys kbd {
+.root button {
+  cursor: pointer;
+}
+
+.root button:disabled {
+  cursor: default;
+}
+
+.canvas {
+  display: block;
+  grid-area: board;
+  width: 100%;
+  aspect-ratio: 1;
+  cursor: grab;
+  touch-action: none;
+}
+
+.canvas:active {
+  cursor: grabbing;
+}
+
+.canvas[data-editing] {
+  cursor: crosshair;
+}
+
+/* Right below the maze, even when the columns next to it are longer. */
+.status {
+  display: flex;
+  height: 2.5em;
+  grid-area: 1 / board / -1;
+  align-items: center;
+  align-self: start;
+  justify-content: center;
+  gap: 0.75em;
+  margin-top: calc(var(--board) + 0.5em);
+  text-align: center;
+}
+
+.status button {
+  height: 2.5em;
+  flex-shrink: 0;
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+
+.make {
+  display: flex;
+  grid-area: make;
+  flex-direction: column;
+  gap: 1.25em;
+}
+
+.side {
+  display: flex;
+  grid-area: side;
+  flex-direction: column;
+}
+
+/* The name of a setting, and what it is set to. */
+.label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.5em;
+  font-weight: 800;
+}
+
+.label span {
+  color: var(--soft);
+  font-size: 0.875em;
+  font-weight: 500;
+}
+
+.shapes {
+  display: flex;
+  justify-content: space-between;
+  margin-inline: -0.25em;
+}
+
+.shapes button {
+  padding: 0.25em;
+  border-radius: 0.5em;
+}
+
+.shapes svg {
+  width: 2.5em;
+  height: 2.5em;
+  transition: scale 200ms var(--ease-out-expo);
+}
+
+.shapes [aria-pressed="false"] svg {
+  scale: 0.85;
+}
+
+.schemes [aria-pressed="true"] {
+  background: var(--floor);
+}
+
+.methods {
+  display: flex;
+  justify-content: space-between;
+  margin-inline: -0.5em;
+}
+
+.methods button {
+  height: 2em;
+  padding-inline: 0.5em;
+  border-radius: 0.5em;
+  font-weight: 800;
+}
+
+.methods [aria-pressed="true"] {
+  background: var(--floor);
+}
+
+.wells {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5em;
+  margin-top: 0.5em;
+}
+
+.wells label {
+  color: var(--soft);
+  font-size: 0.875em;
+}
+
+.wells input {
+  display: block;
+  width: 100%;
+  height: 2em;
+  margin-top: 0.25em;
+  padding: 0;
+  overflow: hidden;
+  border: var(--line) solid var(--hedge);
+  border-radius: 0.5em;
+  appearance: none;
+  background: var(--hedge);
+  cursor: pointer;
+}
+
+.wells input::-webkit-color-swatch-wrapper {
   padding: 0;
 }
 
-/* ↑ sits alone on top; ← ↓ → fill the row beneath it. */
-.arrowKeys .up {
-  grid-column: 2;
+.wells input::-webkit-color-swatch {
+  border: 0;
+  border-radius: 0;
 }
 
-.arrowKeys kbd:not(.up) {
-  grid-row: 2;
+.wells input::-moz-color-swatch {
+  border: 0;
+  border-radius: 0;
 }
 
-@media (hover: none) {
-  .keys {
+.rows {
+  display: grid;
+  gap: 0.25em;
+  margin-inline: -0.75em;
+}
+
+.rows button {
+  display: grid;
+  padding: 0.5em 0.75em 0.75em;
+  border-radius: 0.75em;
+  font-weight: 800;
+  text-align: left;
+}
+
+.rows span {
+  color: var(--soft);
+  font-size: 0.875em;
+  font-weight: 500;
+}
+
+.rows [aria-pressed="true"] {
+  background: var(--floor);
+}
+
+/* A path between two hedges, colored as far as someone went. */
+.path {
+  --end: 0px;
+
+  display: block;
+  height: 1em;
+  border: var(--line) solid var(--hedge);
+  border-radius: 0.5em;
+  background:
+    linear-gradient(
+      90deg,
+      transparent calc(var(--end) + (100% - 2 * var(--end)) * var(--share)),
+      var(--floor) 0
+    ),
+    var(--depths);
+}
+
+.rows .path {
+  margin-top: 0.5em;
+}
+
+.slider {
+  --thumb: calc(1.5em - 2 * var(--line));
+  --end: calc(var(--thumb) / 2);
+
+  width: 100%;
+  height: 1.5em;
+  appearance: none;
+  cursor: grab;
+}
+
+.slider:active {
+  cursor: grabbing;
+}
+
+.slider::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: var(--line) solid var(--hedge);
+  border-radius: 50%;
+  appearance: none;
+  background: var(--floor);
+}
+
+.slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--thumb);
+  height: var(--thumb);
+  border: var(--line) solid var(--hedge);
+  border-radius: 50%;
+  background: var(--floor);
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5em;
+}
+
+.make .buttons,
+.print {
+  margin-top: auto;
+}
+
+.buttons p {
+  grid-column: 1 / -1;
+}
+
+.buttons button {
+  height: 2.75em;
+  border: var(--line) solid var(--ink);
+  border-radius: 0.75em;
+  font-weight: 800;
+}
+
+.buttons [data-filled] {
+  background: var(--ink);
+  color: var(--floor);
+}
+
+.buttons [data-active] {
+  background: var(--floor);
+}
+
+.buttons button:disabled {
+  opacity: 0.4;
+}
+
+.clear {
+  grid-column: 1 / -1;
+  margin-top: 0.5em;
+}
+
+/* Black and white is a longer name than color. */
+.print .buttons {
+  grid-template-columns: 3fr 2fr;
+}
+
+.printout {
+  display: none;
+}
+
+@media (max-width: 62rem) {
+  .root {
+    --board: min(42rem, 100vw - 2rem, 100dvh - 6rem);
+
+    grid-template:
+      "title title" auto
+      "board board" auto
+      "status status" minmax(3rem, auto)
+      "make side" auto / minmax(0, 19rem) minmax(0, 19rem);
+    justify-items: stretch;
+    font-size: 1.125rem;
+    padding: calc(3.25rem + env(safe-area-inset-top, 0px)) 1rem
+      calc(3.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .root h1 {
+    margin-bottom: 1rem;
+    text-align: center;
+  }
+
+  .canvas {
+    width: var(--board);
+    justify-self: center;
+  }
+
+  .status {
+    height: auto;
+    min-height: 2.75rem;
+    grid-area: status;
+    align-self: center;
+    margin-top: 0;
+  }
+
+  .make,
+  .side {
+    margin-top: 1rem;
+  }
+
+  /* Below the buttons, so they don't move when it shows up. */
+  .buttons p {
+    order: 1;
+  }
+}
+
+@media (max-width: 38rem) {
+  .root {
+    grid-template:
+      "title" auto
+      "board" auto
+      "status" minmax(3rem, auto)
+      "make" auto
+      "side" auto / minmax(0, 1fr);
+  }
+
+  .side {
+    margin-top: 2rem;
+  }
+
+  .print {
+    margin-top: 1.5rem;
+  }
+}
+
+/* Keeps the maze in view while the controls scroll by under it. */
+@media (max-width: 38rem) and (min-height: 40rem) {
+  .root {
+    grid-template-rows: auto var(--board) minmax(3rem, auto) auto auto;
+  }
+
+  /* Above the backdrop of the maze. */
+  .root h1 {
+    z-index: 2;
+  }
+
+  .canvas {
+    --top: calc(2.75rem + env(safe-area-inset-top, 0px));
+
+    position: sticky;
+    top: var(--top);
+    z-index: 1;
+    grid-row: 2 / -1;
+    align-self: start;
+    background: var(--page);
+    box-shadow:
+      0 0 0 1rem var(--page),
+      0 calc(-1 * var(--top)) 0 1rem var(--page);
+  }
+
+  /* Below the backdrop. */
+  .status {
+    padding-top: 1rem;
+  }
+}
+
+@media (hover: hover) {
+  .rows [aria-pressed="false"]:hover:not(:disabled),
+  .methods [aria-pressed="false"]:hover,
+  .buttons button:not([data-filled], [data-active], :disabled):hover {
+    background: var(--hover);
+  }
+
+  .shapes button:hover svg {
+    scale: 1;
+  }
+
+  .buttons [data-filled]:hover {
+    background: color-mix(in oklab, var(--ink) 88%, var(--floor));
+  }
+}
+
+@media print {
+  .root {
     display: none;
   }
-}
 
-/* Shorter laptop screens: tighten the panel so it still fits beside the maze. */
-@media (min-width: 1024px) and (max-height: 860px) {
-  .panel,
-  .readout {
-    gap: 12px;
+  .printout {
+    display: grid;
+    height: 100vh;
+    place-items: center;
+    background: #fff;
+    print-color-adjust: exact;
   }
 
-  .panel {
-    padding: 16px;
-  }
-
-  .panelHeader h1 {
-    font-size: 24px;
-  }
-
-  .panelHeader p {
-    margin-top: 4px;
-    font-size: 13px;
-    line-height: 1.5;
-  }
-
-  .field {
-    gap: 6px;
-  }
-
-  .segmented button {
-    height: 30px;
-  }
-
-  .switch {
-    height: 38px;
-  }
-
-  .actions {
-    gap: 8px;
-  }
-
-  .primary,
-  .secondary {
-    height: 40px;
-  }
-
-  .titleBlock > div {
-    padding: 6px 10px;
-  }
-
-  .keys > div {
-    gap: 6px;
-    padding: 8px 6px;
-  }
-}
-
-/* Very short windows drop the key legend, the least essential piece. */
-@media (min-width: 1024px) and (max-height: 735px) {
-  .keys {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .escape {
-    animation: none;
+  .printout svg {
+    width: 100%;
+    max-height: 96vh;
   }
 }
