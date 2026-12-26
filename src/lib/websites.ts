@@ -476,7 +476,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/send-to-void",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-25",
     title: "Send to the Void",
     category: "visual",
     blurb: "Throw text away.",
@@ -484,7 +484,7 @@ export const WEBSITES: WebsiteEntry[] = [
     metadata: {
       title: "Send to the Void - Black Hole Message Shredder",
       description:
-        "Type a short message and watch every character shred into a black hole, surrounded by stars, and optional GIF export.",
+        "Type out your frustrations, or add a photo, and watch them get torn to shreds by a black hole that bends light around it. Save the moment as a GIF.",
     },
   },
   {

@@ -1,0 +1,324 @@
+.root {
+  --text: #ece6f5;
+  --dim: rgb(214 204 232 / 0.62);
+  --violet: #b98aff;
+
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  overflow: hidden;
+  background: #050409;
+  color: var(--text);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+.void {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  animation: open 1600ms ease-out;
+}
+
+.void:active {
+  cursor: grabbing;
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+  }
+}
+
+.space {
+  pointer-events: none;
+}
+
+.error {
+  place-self: center;
+}
+
+.header {
+  z-index: 1;
+  padding: calc(1.25rem + env(safe-area-inset-top, 0px)) 1rem 0;
+  filter: drop-shadow(0 0 0.75rem #050409);
+  pointer-events: none;
+  text-align: center;
+}
+
+.header h1 {
+  background: linear-gradient(to right, #fff, #b5aac8) text;
+  color: transparent;
+  /* Narrow enough to clear the home button on a phone. */
+  font-size: clamp(1.5rem, 8vw, 3.5rem);
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.header p {
+  margin-top: 0.5rem;
+  color: rgb(236 230 245 / 0.85);
+  font-size: 0.875rem;
+  text-wrap: balance;
+}
+
+.form {
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  padding: 0 1rem calc(1.75rem + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+}
+
+.form > * {
+  pointer-events: auto;
+}
+
+.message {
+  display: grid;
+  width: min(44rem, 100%);
+  justify-items: center;
+  gap: 0.75rem;
+}
+
+/* The scraps take over from here. */
+.message[data-falling] {
+  opacity: 0;
+}
+
+.message textarea {
+  width: 100%;
+  min-height: 2lh;
+  max-height: 11rem;
+  padding: 0;
+  background: none;
+  caret-color: var(--violet);
+  field-sizing: content;
+  color: var(--text);
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.4;
+  outline: none;
+  overflow-wrap: break-word;
+  resize: none;
+  scrollbar-width: none;
+  text-align: center;
+  text-shadow: 0 0 1.5rem #050409;
+}
+
+.message textarea::placeholder {
+  color: var(--dim);
+  text-transform: uppercase;
+}
+
+.photo + textarea {
+  min-height: 1lh;
+}
+
+.photo {
+  position: relative;
+}
+
+.photo img {
+  display: block;
+  max-width: min(18rem, 70vw);
+  max-height: 9rem;
+}
+
+.photo button {
+  position: absolute;
+  top: -1.125rem;
+  right: -1.125rem;
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #1b1626;
+  cursor: pointer;
+}
+
+.photo svg {
+  width: 1rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.actions label,
+.send {
+  height: 3rem;
+  border-radius: 2rem;
+  transition:
+    background 200ms,
+    box-shadow 400ms,
+    color 200ms,
+    opacity 200ms,
+    scale 200ms;
+}
+
+.actions label {
+  display: grid;
+  width: 3rem;
+  place-items: center;
+  background: rgb(32 26 46 / 0.8);
+  cursor: pointer;
+}
+
+.actions label:has(:focus-visible) {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+.actions input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.actions svg {
+  width: 1.25rem;
+}
+
+.send {
+  padding-inline: 2rem;
+  background: var(--text);
+  box-shadow: 0 0 2.5rem rgb(150 90 255 / 0.55);
+  color: #150d22;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.send:focus-visible {
+  outline-color: var(--text);
+}
+
+.send:active {
+  scale: 0.96;
+}
+
+.send:disabled {
+  background: rgb(32 26 46 / 0.8);
+  box-shadow: none;
+  color: var(--dim);
+  cursor: default;
+}
+
+.after {
+  display: flex;
+  min-height: 2.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 1rem;
+  color: var(--dim);
+  font-size: 0.8125rem;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.after button {
+  display: flex;
+  height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 1.25rem;
+  border: 1px solid var(--violet);
+  border-radius: 2rem;
+  background: rgb(76 44 128 / 0.75);
+  box-shadow: 0 0 1.5rem rgb(150 90 255 / 0.4);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 700;
+  transition: background 200ms;
+}
+
+.after button:disabled {
+  box-shadow: none;
+  cursor: default;
+}
+
+.after svg {
+  width: 1.125rem;
+}
+
+@media (max-width: 639px) {
+  .message textarea {
+    font-size: 1.25rem;
+  }
+
+  .form {
+    gap: 1rem;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Phones on their side: the hole on the left, the message on the right. */
+@media (max-height: 30em) and (min-width: 34em) {
+  .root {
+    grid-template: auto minmax(0, 1fr) / 1fr 1fr;
+    align-items: center;
+  }
+
+  .space {
+    grid-area: 1 / 1 / -1;
+    align-self: stretch;
+  }
+
+  .header,
+  .form {
+    grid-column: 2;
+  }
+
+  .header h1 {
+    font-size: clamp(1.25rem, 4vw, 2.25rem);
+  }
+
+  .form {
+    gap: 0.75rem;
+    padding: 0 1rem;
+  }
+
+  .message textarea {
+    max-height: 6rem;
+    font-size: 1.125rem;
+  }
+
+  .photo img {
+    max-height: 5rem;
+  }
+}
+
+@media (hover: hover) {
+  .actions label:hover {
+    background: rgb(58 46 84 / 0.9);
+  }
+
+  .after button:enabled:hover {
+    background: rgb(104 62 172 / 0.85);
+  }
+
+  .send:enabled:hover {
+    background: #fff;
+    box-shadow: 0 0 3.5rem rgb(150 90 255 / 0.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .void {
+    animation: none;
+  }
+}
