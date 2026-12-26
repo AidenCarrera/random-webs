@@ -533,15 +533,15 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/style-pet",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-26",
     title: "Style Pet",
     category: "games",
-    blurb: "Dress a digital pet.",
+    blurb: "Four games on a tiny handheld.",
     accent: "from-pink-200/80 via-rose-300/70 to-purple-400/70",
     metadata: {
-      title: "Style Pet - Virtual Pet Simulator",
+      title: "Style Pet - Virtual Handheld Console",
       description:
-        "Care for a handheld-style virtual pet by feeding, petting, cleaning, and managing sleep, then customize its skin, hats, and accessories as it grows.",
+        "Pick up a 3D handheld console, turn it over, and play its four small games. Raise and dress a pixel pet, then take it stacking, digging, and to the pinball table.",
     },
   },
   {
