@@ -46,7 +46,7 @@ const SITES: {
     path: "/solar-system",
     title: "Solar System",
     hashtag: "#SolarSystem",
-    openExport: clickButton("Download PNG"),
+    openExport: clickButton("Save picture"),
   },
   {
     path: "/zen-garden",

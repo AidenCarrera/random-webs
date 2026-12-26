@@ -1,0 +1,21 @@
+Planet maps, clouds, city lights, and Saturn's rings
+  Solar System Scope, https://www.solarsystemscope.com/textures/
+  CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Resized and converted to WebP.
+
+milky-way.webp, milky-way-small.webp
+  NASA/Goddard Space Flight Center Scientific Visualization Studio,
+  Deep Star Maps 2020, https://svs.gsfc.nasa.gov/4851
+  Gaia DR2: ESA/Gaia/DPAC. Public domain.
+  Denoised, and turned so that Earth's orbit lies flat.
+
+space-ambient.mp3
+  Pixabay, https://pixabay.com/music/
+  Pixabay Content License, https://pixabay.com/service/license-summary/
+
+stars.bin
+  Yale Bright Star Catalogue, 5th edition (Hoffleit and Warren, 1991),
+  http://tdc-www.harvard.edu/catalogs/bsc5.html
+  8 bytes for each star up to magnitude 6.5, little-endian: its direction as
+  three int16, its magnitude as a uint8 from -1.5 to 6.5, and its B-V color as
+  a uint8 from -0.4 to 2.0.

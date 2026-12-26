@@ -504,17 +504,16 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/solar-system",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-25",
     title: "Solar System",
     category: "simulations",
     blurb: "Orbital mechanics.",
     accent: "from-sky-200/80 via-indigo-300/70 to-violet-500/70",
     homeLink: "top-right",
-    homeLinkMobile: "bottom-left",
     metadata: {
       title: "Solar System - Custom Planet Sandbox",
       description:
-        "Build a custom solar system with textured planets and adjustable sizes, orbits, speeds, moons, rings, and starfield themes, then export a PNG snapshot.",
+        "Fly around the solar system as it is today, then make it yours. Drag planets to new orbits, invent worlds, throw comets, and swap the Sun for a black hole.",
     },
   },
   {
