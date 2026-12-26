@@ -1,0 +1,23 @@
+The portraits are photos with their backgrounds removed, cropped, and made
+gray. All of them are free to use without credit, but here it is anyway.
+
+owl.webp
+  Joselodos, "Eagle Owl Portrait", CC0
+  https://commons.wikimedia.org/wiki/File:Eagle_Owl_Portrait.jpg
+
+fox.webp
+  U.S. Fish & Wildlife Service, Alaska Region, "Red fox in the rain",
+  public domain
+  https://commons.wikimedia.org/wiki/File:Red_fox_in_the_rain_(51358996760).jpg
+
+cow.webp
+  James Frid, "Highland Cow", CC0
+  https://stocksnap.io/photo/highland-cow-BAXQWUHVKB
+
+cat.webp
+  rawpixel, "Close-up tiger-striped cat's face", CC0
+  https://www.rawpixel.com/image/3286686/free-photo-image-cat-tiger-cute
+
+duck.webp
+  rawpixel, CC0
+  https://www.rawpixel.com/image/6064123/free-public-domain-cc0-photo

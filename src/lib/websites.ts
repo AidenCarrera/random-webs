@@ -151,6 +151,19 @@ export const WEBSITES: WebsiteEntry[] = [
     },
   },
   {
+    path: "/currency-creator",
+    lastModified: "2026-12-25",
+    title: "Currency Creator",
+    category: "visual",
+    blurb: "Print your own banknote.",
+    accent: "from-yellow-300/85 via-lime-500/70 to-emerald-500/70",
+    metadata: {
+      title: "Currency Creator - Make Your Own Banknote",
+      description:
+        "Print a banknote for a bank, a currency, and a face of your choosing. Shape the pattern, tilt it to see the ink change color, and hide a message for the UV lamp.",
+    },
+  },
+  {
     path: "/dont-click-me",
     lastModified: "2026-12-24",
     title: "Don't Click Me",
