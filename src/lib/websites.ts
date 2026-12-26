@@ -98,7 +98,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/blackout",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-24",
     title: "Blackout",
     category: "games",
     blurb: "Scan the dark.",
@@ -108,7 +108,7 @@ export const WEBSITES: WebsiteEntry[] = [
     metadata: {
       title: "Blackout",
       description:
-        "Explore a pitch-black building with a scanner, revealing walls piece by piece as you search for signal beacons and a way out.",
+        "Explore a pitch-black museum with a scanner that paints everything it touches, as you search for signal beacons and a way out. You may not be alone.",
     },
   },
   {
