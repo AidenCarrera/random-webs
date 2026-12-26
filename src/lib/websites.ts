@@ -271,7 +271,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/lava-lamp",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-25",
     title: "Lava Lamp",
     category: "visual",
     blurb: "A simulated lava lamp.",
@@ -279,7 +279,7 @@ export const WEBSITES: WebsiteEntry[] = [
     metadata: {
       title: "Lava Lamp - Interactive Lava Simulation",
       description:
-        "Relax with a virtual lava lamp. Customize the colors of the bubbles and liquid to create your own calming combinations.",
+        "Relax with a glowing lava lamp in three shapes. Mix your own wax and liquid colors, turn up the heat, pull the wax around, and tip the lamp to stir it all up.",
     },
   },
   {
