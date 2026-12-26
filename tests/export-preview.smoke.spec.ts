@@ -88,7 +88,7 @@ test.describe("saving on a touch device", () => {
 
   const savePixelArt = async (page: Page) => {
     await page.goto("/pixel-art");
-    await clickButton("Save")(page);
+    await clickButton("Save PNG")(page);
     await page
       .getByRole("dialog")
       .getByRole("button", { name: "Download PNG" })

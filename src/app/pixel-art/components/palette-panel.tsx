@@ -1,53 +1,59 @@
-import { COLORS } from "../constants";
+import { Plus } from "lucide-react";
+import { useState } from "react";
+
+import { PALETTE_NAMES, PALETTES, type PaletteName } from "../lib/palettes";
+import styles from "../styles.module.css";
 
 type PalettePanelProps = {
-  onSelectColor: (color: string) => void;
-  selectedColor: string;
+  color: string;
+  onChange: (color: string) => void;
 };
 
-export function PalettePanel({
-  onSelectColor,
-  selectedColor,
-}: PalettePanelProps) {
+export function PalettePanel({ color, onChange }: PalettePanelProps) {
+  const [name, setName] = useState<PaletteName>("Classic");
+
   return (
-    <aside className="pixel-panel min-w-0 bg-white p-2 sm:p-4">
-      <div className="mb-2 flex items-center justify-between sm:mb-3">
-        <span className="pixel-font text-xs sm:text-sm">PALETTE</span>
-        <span className="pixel-label text-[#8f563b]">
-          {COLORS.length} colors
-        </span>
+    <section
+      aria-label="Palette"
+      className={`${styles.panel} ${styles.palette}`}
+    >
+      <div role="group" aria-label="Palettes" className={styles.tabs}>
+        {PALETTE_NAMES.map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={option === name}
+            onClick={() => setName(option)}
+          >
+            {option}
+          </button>
+        ))}
       </div>
 
-      <div className="grid grid-cols-8 gap-1 sm:gap-2 lg:grid-cols-[repeat(4,2.25rem)] lg:justify-between lg:gap-1.5">
-        {COLORS.map((color) => (
+      <div className={styles.swatches}>
+        {PALETTES[name].map((swatch) => (
           <button
-            key={color}
-            onClick={() => onSelectColor(color)}
+            key={swatch}
             type="button"
-            aria-label={`Select ${color}`}
-            aria-pressed={selectedColor === color}
-            className={`pixel-swatch aspect-square min-w-0 border-2 ${
-              selectedColor === color
-                ? "border-[#1d2b53] shadow-[2px_2px_0px_#1d2b53]"
-                : "border-[#847e87]"
-            }`}
-            style={{ backgroundColor: color }}
+            aria-label={swatch}
+            aria-pressed={swatch === color}
+            onClick={() => onChange(swatch)}
+            style={{ background: swatch }}
           />
         ))}
       </div>
 
-      <div className="mt-3 rounded-none border-2 border-[#1d2b53] bg-white p-2.5 sm:mt-4 sm:p-3">
-        <p className="pixel-label mb-1 text-[#8f563b]">Selected color</p>
-        <div className="flex items-center gap-3">
-          <div
-            className="h-10 w-10 shrink-0 border-2 border-[#1d2b53] shadow-[3px_3px_0_#1d2b53] transition-colors duration-150"
-            style={{ backgroundColor: selectedColor }}
-          />
-          <span className="pixel-font text-xs sm:text-sm lg:text-xs xl:text-sm">
-            {selectedColor}
-          </span>
-        </div>
-      </div>
-    </aside>
+      <label className={styles.color}>
+        <span style={{ background: color }} />
+        {color}
+        <Plus aria-hidden="true" />
+        <input
+          type="color"
+          aria-label="Mix your own color"
+          value={color}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      </label>
+    </section>
   );
 }

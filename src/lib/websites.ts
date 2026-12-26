@@ -434,16 +434,17 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/pixel-art",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-25",
     title: "Pixel Art",
     category: "visual",
     blurb: "A small canvas.",
     accent: "from-rose-200/80 via-orange-300/70 to-amber-500/70",
+    homeLink: "bottom-right",
     homeLinkMobile: "top-right",
     metadata: {
       title: "Pixel Art - Simple Sprite Maker",
       description:
-        "Draw pixel art on a resizable grid with a 32-color palette, pencil, eraser, fill, and eyedropper tools, undo/redo, and PNG export.",
+        "Draw pixel art and bring it to life frame by frame. Mirror your strokes, switch palettes, choose the paper, and save it as a PNG or GIF.",
     },
   },
   {

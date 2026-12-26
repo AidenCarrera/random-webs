@@ -7,7 +7,7 @@ const SPRITE = [
   "..yywe..",
   ".sryy...",
   "ssr.....",
-  "k.......",
+  "e.......",
 ];
 
 const COLORS: Record<string, string> = {
@@ -17,10 +17,9 @@ const COLORS: Record<string, string> = {
   y: "#ffa300",
   r: "#ab5236",
   s: "#ffccaa",
-  k: "#1d2b53",
 };
 
-export function PixelLogo({ className = "" }: { className?: string }) {
+export function PixelLogo({ className }: { className: string }) {
   return (
     <svg
       viewBox="0 0 8 8"

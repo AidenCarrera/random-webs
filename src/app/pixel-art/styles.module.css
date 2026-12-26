@@ -1,193 +1,706 @@
-.root :global(.pixel-font) {
-  font-family: var(--font-silkscreen), var(--font-geist-mono), monospace;
+.root {
+  --navy: #1d2b53;
+  --slate: #2b395e;
+  --gray: #c2c3c7;
+  --blue: #29adff;
+  --cream: #fff1e8;
+  --side: 22rem;
+  --lines: rgb(29 43 83 / 0.3);
+  /* Stands for clear paper. */
+  --checkers: repeating-conic-gradient(#fff 0 25%, #dfe1e8 0 50%) 0 0 / 12px
+    12px;
+
+  display: grid;
+  min-height: 100dvh;
+  grid-template:
+    "header header header" auto
+    "tools stage side" auto / 13.5rem minmax(0, 48rem) var(--side);
+  align-content: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 1.25rem 1.75rem 1.75rem 1.25rem;
+  /* The graph paper behind everything. */
+  background:
+    linear-gradient(rgb(29 43 83 / 0.07) 2px, transparent 2px) -1px -1px / 24px
+      24px,
+    linear-gradient(
+        90deg,
+        rgb(29 43 83 / 0.07) 2px,
+        transparent 2px
+      ) -1px -1px /
+      24px 24px,
+    var(--gray);
+  color: var(--navy);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  user-select: none;
+}
+
+.root h1,
+.root h2 {
+  font-family: var(--font-silkscreen), monospace;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
+  line-height: 1;
   text-transform: uppercase;
-  text-rendering: optimizeSpeed;
-  -webkit-font-smoothing: auto;
-  -moz-osx-font-smoothing: auto;
 }
 
-.root :global(.pixel-panel) {
-  border: 4px solid #1d2b53;
-  box-shadow: 8px 8px 0 #1d2b53;
+.root[data-dark] {
+  --lines: rgb(255 241 232 / 0.2);
 }
 
-.root :global(.pixel-label) {
-  font-family: var(--font-geist-mono), "Courier New", monospace;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  text-rendering: geometricPrecision;
-  -webkit-font-smoothing: none;
-  -moz-osx-font-smoothing: auto;
+.panel {
+  border: 4px solid var(--navy);
+  background: #fff;
+  box-shadow: 8px 8px 0 var(--navy);
 }
 
-.root :global(.pixel-chip) {
-  padding: 0.65rem 0.85rem;
-  border: 3px solid #1d2b53;
-  background: #c2c3c7;
-  color: #1d2b53;
-  box-shadow: 4px 4px 0 #1d2b53;
-  font-family: var(--font-geist-mono), "Courier New", monospace;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  transition:
-    transform 120ms ease,
-    box-shadow 120ms ease,
-    background 120ms ease;
-}
-
-.root :global(.pixel-chip):hover {
-  transform: translate(1px, 1px);
-  box-shadow: 3px 3px 0 #1d2b53;
-}
-
-.root :global(.pixel-chip-active) {
-  background: #29adff;
-  color: #fff7dd;
-}
-
-.root :global(.pixel-action) {
+.root button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
-  padding: 0.9rem 0.75rem;
-  border: 3px solid #1d2b53;
-  background: #c2c3c7;
-  box-shadow: 4px 4px 0 #1d2b53;
-  font-family: var(--font-geist-mono), "Courier New", monospace;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  gap: 0.5rem;
+  border: 3px solid var(--navy);
+  background: var(--gray);
+  box-shadow: 4px 4px 0 var(--navy);
+  cursor: pointer;
+  /* Moves in steps, like everything made of pixels. */
   transition:
-    transform 120ms ease,
-    box-shadow 120ms ease,
-    filter 120ms ease;
+    translate 90ms steps(2),
+    box-shadow 90ms steps(2);
 }
 
-.root :global(.pixel-action):hover:not(:disabled) {
-  transform: translate(1px, 1px);
-  box-shadow: 3px 3px 0 #1d2b53;
-  filter: brightness(1.03);
+.root button:active:not(:disabled),
+.root button[aria-pressed="true"] {
+  translate: 3px 3px;
+  box-shadow: 1px 1px 0 var(--navy);
 }
 
-.root :global(.pixel-action):disabled {
-  cursor: wait;
-  opacity: 0.7;
+.root button[aria-pressed="true"] {
+  background: var(--blue);
 }
 
-.root :global(.pixel-action-active) {
-  background: #29adff;
-  color: #fff7dd;
+.root button:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
-/* ───────── Tactile pixel refinements ───────── */
-
-.backdrop {
-  background-image:
-    linear-gradient(rgba(29, 43, 83, 0.07) 2px, transparent 2px),
-    linear-gradient(90deg, rgba(29, 43, 83, 0.07) 2px, transparent 2px);
-  background-size: 24px 24px;
-  background-position: -1px -1px;
+.root button:focus-visible {
+  outline: 3px solid #ff004d;
+  outline-offset: 2px;
 }
 
-.root :global(.pixel-chip):active,
-.root :global(.pixel-action):active:not(:disabled) {
-  transform: translate(4px, 4px);
-  box-shadow: 0 0 0 #1d2b53;
+.root button svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
 }
 
-.root :global(.pixel-tool) {
-  transition:
-    transform 90ms steps(2),
-    box-shadow 90ms steps(2),
-    background-color 120ms ease;
+.header {
+  display: flex;
+  grid-area: header;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem 0.75rem 1rem;
 }
 
-.root :global(.pixel-tool):not(:disabled):not([aria-pressed="true"]) {
-  box-shadow: 3px 3px 0 #1d2b53;
+.header h1 {
+  margin-right: auto;
+  font-size: 1.75rem;
 }
 
-.root :global(.pixel-tool):not(:disabled):not([aria-pressed="true"]):hover {
-  transform: translate(1px, 1px);
-  box-shadow: 2px 2px 0 #1d2b53;
+.logo {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  filter: drop-shadow(2px 2px 0 rgb(29 43 83 / 0.35));
 }
 
-.root :global(.pixel-tool):not(:disabled):active {
-  transform: translate(3px, 3px);
-  box-shadow: 0 0 0 #1d2b53;
+.sizes,
+.save {
+  display: flex;
+  gap: 0.625rem;
 }
 
-.root :global(.pixel-tool) svg {
-  transition: transform 160ms steps(3);
+.sizes button,
+.save button {
+  padding: 0.5rem 0.75rem;
 }
 
-.root :global(.pixel-tool)[aria-pressed="true"] svg {
-  transform: translateY(-1px) scale(1.15);
+.root .sizes button {
+  gap: 0;
 }
 
-.root :global(.pixel-swatch) {
+/* Its threes are easier to tell from eights. */
+.sizes button,
+.color {
+  font-family: var(--font-silkscreen), monospace;
+  font-size: 0.875rem;
+}
+
+.save {
+  margin-left: 0.75rem;
+}
+
+.root .save button {
+  background: #99e550;
+}
+
+/* The same for every canvas size, so switching doesn't move the page. */
+.stage {
+  --space: max(
+    18rem,
+    min(100vw - 21.25rem - var(--side), 100dvh - 11.5rem, 44rem)
+  );
+
+  display: grid;
+  grid-area: stage;
+  grid-template: var(--space) / var(--space);
+  place-content: center;
+  padding: 0.875rem;
+}
+
+.canvas {
   position: relative;
-  transition: transform 90ms steps(2);
+  width: 100%;
+  place-self: center;
+  aspect-ratio: 1;
+  background: var(--paper, var(--checkers));
+  /* The checkers line up with the pixels at every size. */
+  background-size: calc(100% / 32) calc(100% / 32);
+  outline: 3px solid #847e87;
+  cursor: crosshair;
+  touch-action: none;
 }
 
-.root :global(.pixel-swatch):hover {
-  transform: translate(-1px, -1px);
-}
-
-/* Stepped corner brackets mark the chosen color. */
-.root :global(.pixel-swatch)[aria-pressed="true"]::after {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  inset: -6px;
-  background:
-    linear-gradient(#1d2b53, #1d2b53) 0 0 / 8px 3px,
-    linear-gradient(#1d2b53, #1d2b53) 0 0 / 3px 8px,
-    linear-gradient(#1d2b53, #1d2b53) 100% 0 / 8px 3px,
-    linear-gradient(#1d2b53, #1d2b53) 100% 0 / 3px 8px,
-    linear-gradient(#1d2b53, #1d2b53) 0 100% / 8px 3px,
-    linear-gradient(#1d2b53, #1d2b53) 0 100% / 3px 8px,
-    linear-gradient(#1d2b53, #1d2b53) 100% 100% / 8px 3px,
-    linear-gradient(#1d2b53, #1d2b53) 100% 100% / 3px 8px;
-  background-repeat: no-repeat;
-  animation: swatch-blink 1s steps(1) infinite;
-}
-
-@keyframes swatch-blink {
-  50% {
-    opacity: 0.35;
+/* Whole pixels only, so they're all equally big and the lines stay sharp. */
+@supports (width: round(down, 1px, 1px)) {
+  .canvas {
+    width: round(down, 100%, max(32px, var(--size) * var(--step, 1px)));
   }
 }
 
-.root :global(.pixel-logo) {
-  filter: drop-shadow(2px 2px 0 rgba(29, 43, 83, 0.35));
+.canvas[data-lines]::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--lines) 1px, transparent 1px),
+    linear-gradient(90deg, var(--lines) 1px, transparent 1px);
+  background-size: calc(100% / var(--size)) calc(100% / var(--size));
+  pointer-events: none;
+  content: "";
+}
+
+.canvas[data-mirrored]::before {
+  position: absolute;
+  z-index: 2;
+  inset: 0 calc(50% - 1px);
+  background: repeating-linear-gradient(#ff004d 0 8px, transparent 8px 16px);
+  pointer-events: none;
+  content: "";
+}
+
+.sprite {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+}
+
+.canvas img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Above the picture to trace. */
+.canvas .sprite {
+  position: relative;
+}
+
+.cursor {
+  --pixel: calc(100% / var(--size));
+
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--y) * var(--pixel));
+  left: calc(var(--x) * var(--pixel));
+  width: var(--pixel);
+  height: var(--pixel);
+  outline: 2px solid var(--navy);
+  box-shadow: 0 0 0 4px #fff;
+  pointer-events: none;
+}
+
+.tools {
+  display: grid;
+  grid-area: tools;
+  align-content: start;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  padding: 1rem 1.125rem 1.25rem 1rem;
+  background: var(--slate);
+}
+
+.tools h2 {
+  grid-column: 1 / -1;
+  color: var(--cream);
+}
+
+.tools hr {
+  height: 4px;
+  grid-column: 1 / -1;
+  border: 0;
+  background: var(--navy);
+}
+
+.tools button {
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.5rem 0.25rem 0.375rem;
+  text-transform: capitalize;
+}
+
+.paper {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-column: 1 / -1;
+  gap: 0.75rem;
+}
+
+.paper p {
+  color: var(--cream);
+}
+
+.papers {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.375rem;
+}
+
+.root .papers :is(button, label) {
+  position: relative;
+  display: grid;
+  height: 1.75rem;
+  place-items: center;
+  padding: 0;
+  /* Night paper is as dark as the panel. */
+  border: 3px solid #8a93ae;
+  background: var(--paper, var(--checkers));
+  box-shadow: none;
+  translate: none;
+}
+
+.root .papers :is([aria-pressed="true"], [data-chosen]) {
+  border-color: #fff;
+  outline: 3px solid var(--blue);
+}
+
+.papers svg {
+  width: 1rem;
+}
+
+.root .papers label:has(:focus-visible) {
+  outline: 3px solid #ff004d;
+  outline-offset: 2px;
+}
+
+.paper .trace {
+  flex-direction: row;
+  gap: 0.5rem;
+  padding: 0.375rem;
+  text-transform: none;
+}
+
+.reference {
+  --track: var(--cream);
+
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--cream);
+}
+
+.reference svg {
+  width: 1.25rem;
+  flex-shrink: 0;
+}
+
+.root .reference button {
+  width: 2.125rem;
+  height: 2.125rem;
+  flex-shrink: 0;
+  padding: 0;
+  color: var(--navy);
+}
+
+.root .clear {
+  grid-column: span 2;
+  background: #ff6b81;
+}
+
+.side {
+  display: grid;
+  grid-area: side;
+  grid-template-rows: auto 1fr;
+  gap: inherit;
+}
+
+.palette {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  padding: 0.875rem 1rem 1rem;
+}
+
+.tabs {
+  display: flex;
+  justify-content: space-between;
+}
+
+.root .tabs button {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #5f6780;
+  translate: none;
+}
+
+.root .tabs [aria-pressed="true"] {
+  color: var(--navy);
+  text-decoration: underline 3px var(--blue);
+  text-underline-offset: 5px;
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 0.25rem;
+}
+
+.root .swatches button {
+  aspect-ratio: 1;
+  border: 2px solid rgb(29 43 83 / 0.4);
+  box-shadow: none;
+  translate: none;
+}
+
+.root .swatches [aria-pressed="true"] {
+  z-index: 1;
+  border-color: #fff;
+  outline: 3px solid var(--navy);
+}
+
+.color {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+}
+
+.color span {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 3px solid var(--navy);
+}
+
+.color svg {
+  width: 1.25rem;
+  margin-left: auto;
+}
+
+.color input,
+.papers input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.color:has(:focus-visible) {
+  outline: 3px solid #ff004d;
+  outline-offset: 3px;
+}
+
+.animation {
+  display: grid;
+  align-content: start;
+  grid-template-columns: 5.5rem 1fr;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem 1rem;
+}
+
+.animation h2 {
+  grid-column: 1 / -1;
+}
+
+.preview {
+  align-self: start;
+  border: 3px solid var(--navy);
+}
+
+/* Not on the sprites: Chrome doesn't repaint a canvas for a new background. */
+.preview,
+.root .frames .frame {
+  background: var(--paper, var(--checkers));
+}
+
+.frames {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-content: start;
+  gap: 0.375rem;
+}
+
+.root .frames button {
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-width: 2px;
+  box-shadow: none;
+  translate: none;
+}
+
+.root .frames [aria-pressed="true"] {
+  border-color: var(--blue);
+  outline: 2px solid var(--navy);
+}
+
+.speed {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 1rem;
+}
+
+.speed label {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.slider {
+  height: 1.75rem;
+  min-width: 0;
+  flex: 1;
+  appearance: none;
+  background: linear-gradient(var(--track, var(--navy)) 0 0) center / 100% 6px
+    no-repeat;
+  cursor: pointer;
+}
+
+.slider::-webkit-slider-thumb {
+  width: 16px;
+  height: 24px;
+  appearance: none;
+  border: 3px solid var(--navy);
+  background: var(--blue);
+}
+
+.slider::-moz-range-thumb {
+  width: 10px;
+  height: 18px;
+  border: 3px solid var(--navy);
+  border-radius: 0;
+  background: var(--blue);
+}
+
+.speed button {
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+}
+
+.choice {
+  grid-column: 1 / -1;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  margin-top: -0.375rem;
+}
+
+.choice span {
+  width: 3.5rem;
+}
+
+@media (hover: hover) {
+  .root
+    button:hover:not(
+      :disabled,
+      [aria-pressed="true"],
+      .tabs *,
+      .swatches *,
+      .papers *
+    ) {
+    translate: 1px 1px;
+    box-shadow: 3px 3px 0 var(--navy);
+  }
+
+  .swatches button:hover {
+    z-index: 1;
+    scale: 1.2;
+  }
+}
+
+@media (max-width: 1279px) {
+  .root {
+    --side: 16rem;
+  }
+
+  .swatches {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .sizes span {
+    display: none;
+  }
+}
+
+@media (max-height: 760px) {
+  .paper h2 {
+    display: none;
+  }
+
+  .animation {
+    row-gap: 0.5rem;
+  }
+}
+
+/* The canvas goes first, with the tools right below, in reach of a thumb. */
+@media (max-width: 1023px) {
+  .root {
+    grid-template: "header" "stage" "tools" "side" / minmax(0, 36rem);
+    gap: 1rem;
+    padding: 0.625rem 1rem 1.5rem 0.625rem;
+  }
+
+  .panel {
+    border-width: 3px;
+    box-shadow: 6px 6px 0 var(--navy);
+  }
+
+  .header {
+    flex-wrap: wrap;
+    padding: 0.75rem;
+  }
+
+  .header h1 {
+    width: calc(100% - 5rem);
+    font-size: 1.25rem;
+  }
+
+  .logo {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .sizes {
+    margin-right: auto;
+  }
+
+  .sizes button,
+  .save button {
+    padding: 0.375rem 0.5rem;
+  }
+
+  .save {
+    margin-left: 0;
+  }
+
+  .stage {
+    --space: min(100%, 100dvh - 8rem);
+    /* Still whole pixels on the sharp screens of phones. */
+    --step: 0.5px;
+
+    padding: 0.5rem;
+  }
+
+  /* Small pixels would drown in the lines. */
+  .canvas[data-lines]::after {
+    opacity: calc(40 / var(--size));
+  }
+
+  .tools {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.625rem;
+    padding: 0.75rem 0.875rem 0.875rem 0.75rem;
+    font-size: 0.9375rem;
+  }
+
+  .tools h2,
+  .tools hr {
+    display: none;
+  }
+
+  .swatches {
+    grid-template-columns: repeat(8, 1fr);
+  }
+
+  .swatches button {
+    max-height: 2.25rem;
+    width: 100%;
+  }
+}
+
+/* A phone on its side has room next to the canvas instead of below it. */
+@media (max-width: 1023px) and (max-height: 500px) {
+  .root {
+    grid-template:
+      "header header" auto
+      "stage tools" auto
+      "stage side" 1fr / calc(100dvh - 1.5rem) minmax(0, 28rem);
+  }
+
+  .header {
+    flex-wrap: nowrap;
+    padding: 0.375rem 0.75rem;
+  }
+
+  .header h1 {
+    width: auto;
+  }
+
+  .stage {
+    --space: calc(100dvh - 3rem);
+
+    position: sticky;
+    top: 0.5rem;
+    align-self: start;
+  }
+}
+
+@media (max-width: 479px) {
+  .save span {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .header h1 {
+    font-size: min(1.25rem, 4.5vw);
+  }
+
+  .sizes {
+    gap: 0.375rem;
+  }
+
+  .sizes button {
+    padding-inline: 0.375rem;
+    font-size: min(0.875rem, 3.4vw);
+  }
+
+  .tools {
+    font-size: min(0.9375rem, 3.8vw);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .root :global(.pixel-swatch)[aria-pressed="true"]::after {
-    animation: none;
-  }
-}
-
-/* The canvas is square, so on desktop its width is capped by the viewport
-   height minus the header and panel chrome to keep the studio on one screen. */
-.canvas {
-  width: min(calc(100vw - 2.5rem), 42rem);
-}
-
-@media (min-width: 1024px) {
-  .canvas {
-    width: min(42rem, max(18rem, calc(100dvh - 12rem)));
-  }
-}
-
-@media (min-width: 1024px) {
-  .root :global(.pixel-action) {
-    padding-block: 0.65rem;
+  .root button {
+    transition: none;
   }
 }
