@@ -449,16 +449,17 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/polyrhythm-visualizer",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-25",
     title: "Polyrhythm Visualizer",
     category: "audio",
     blurb: "Overlapping time signatures.",
     accent: "from-purple-200/80 via-indigo-300/70 to-cyan-500/70",
-    homeLinkMobile: "bottom-left",
+    homeLink: "bottom-left",
+    homeLinkMobile: "top-left",
     metadata: {
       title: "Polyrhythm Visualizer - Layered Rhythms",
       description:
-        "Hear layered rhythms at adjustable tempo while switching between circle, timeline, bloom, and 3D visualizations with playback controls.",
+        "Stack rhythms of up to 12 beats, each with its own shape, and see where they meet in circle, timeline, bloom, and 3D views. Tap any beat to silence it.",
     },
   },
   {

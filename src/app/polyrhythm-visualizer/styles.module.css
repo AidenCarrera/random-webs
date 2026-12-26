@@ -1,161 +1,539 @@
-.slider {
-  appearance: none;
-  height: 6px;
-  border-radius: 999px;
-  background: linear-gradient(
-    to right,
-    #55c991 0%,
-    #55c991 var(--fill, 0%),
-    rgba(250, 249, 246, 0.16) var(--fill, 0%),
-    rgba(250, 249, 246, 0.16) 100%
-  );
-  outline: none;
+.root {
+  --ink: #faf9f6;
+  --dim: rgb(250 249 246 / 0.6);
+  --line: rgb(250 249 246 / 0.16);
+
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  padding: 1.5rem 1.75rem 1.75rem;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 42%, #1b1823, #0d0c12 65%);
+  color: var(--ink);
+  user-select: none;
 }
 
-/* Vendor thumb pseudo-elements must stay in separate rules: an unrecognised
-   selector inside a list invalidates the whole declaration block. */
-.slider::-webkit-slider-thumb {
-  appearance: none;
-  width: 16px;
-  height: 16px;
-  border: 3px solid #141219;
-  border-radius: 999px;
-  background: #faf9f6;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+.root button {
   cursor: pointer;
-  transition: transform 120ms ease;
 }
 
-.slider::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  border: 3px solid #141219;
-  border-radius: 999px;
-  background: #faf9f6;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
-  cursor: pointer;
-  transition: transform 120ms ease;
+/* Only the controls catch the pointer, and the stage gets the rest. */
+.header,
+.dock {
+  z-index: 1;
+  pointer-events: none;
 }
 
-.slider:hover::-webkit-slider-thumb {
-  transform: scale(1.12);
+.header button,
+.dock :is(button, input, label) {
+  pointer-events: auto;
 }
 
-.slider:hover::-moz-range-thumb {
-  transform: scale(1.12);
+/* The stage reaches up between the title and the views. */
+.space {
+  grid-area: 1 / 1 / 3 / 1;
+  pointer-events: none;
 }
 
-.slider:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 3px rgba(85, 201, 145, 0.55);
-}
-
-.slider:focus-visible::-moz-range-thumb {
-  box-shadow: 0 0 0 3px rgba(85, 201, 145, 0.55);
-}
-
-.pad {
-  border-radius: 0.75rem;
-  border: 1px solid color-mix(in srgb, var(--pad-color) 40%, transparent);
-  background: color-mix(in srgb, var(--pad-color) 9%, #0f0d14);
-  color: var(--pad-color);
-  transition:
-    transform 140ms ease,
-    background 140ms ease,
-    border-color 140ms ease;
-}
-
-.pad:hover {
-  transform: translateY(-2px);
-  border-color: var(--pad-color);
-  background: color-mix(in srgb, var(--pad-color) 20%, #0f0d14);
-}
-
-.pad:focus-visible {
-  outline: 2px solid var(--pad-color);
-  outline-offset: 2px;
-}
-
-.padActive,
-.padActive:hover {
-  border-color: var(--pad-color);
-  background: var(--pad-color);
+.beat {
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  z-index: 1;
+  padding: 0.5rem 1rem;
+  border-radius: 2rem;
+  background: var(--ink);
   color: #14111a;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 10px 20px -12px var(--pad-color);
+  font-weight: 600;
+  translate: -50%;
 }
 
-.mode {
+.beat:not(:focus-visible) {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  padding: 0;
+  clip-path: inset(50%);
+}
+
+.beat[aria-pressed="false"] {
+  text-decoration: line-through;
+}
+
+.header {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.header h1 {
+  color: var(--dim);
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.ratio {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 20rem;
+  font-size: 4rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.ratio[data-long] {
+  font-size: 2.25rem;
+}
+
+.ratio span:not(:last-child)::after {
+  margin-inline: 0.12em;
+  color: var(--dim);
+  font-weight: 300;
+  content: ":";
+}
+
+.views,
+.sounds {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.views button,
+.sounds button {
+  display: flex;
+  height: 2.5rem;
+  align-items: center;
+  gap: 0.375rem;
+  padding-inline: 0.875rem;
+  border-radius: 2rem;
+  color: var(--dim);
+  font-weight: 500;
   transition:
-    transform 140ms ease,
-    background 140ms ease,
-    border-color 140ms ease,
-    color 140ms ease;
+    background 150ms,
+    color 150ms;
 }
 
-.mode:hover {
-  transform: translateY(-2px);
+.views [aria-pressed="true"],
+.sounds [aria-pressed="true"] {
+  background: rgb(250 249 246 / 0.12);
+  color: var(--ink);
 }
 
-.mode:focus-visible {
-  outline: 2px solid rgba(85, 201, 145, 0.75);
-  outline-offset: 2px;
+.views svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
 }
 
-.modeIdle {
-  border-color: rgba(250, 249, 246, 0.16);
-  background: #0f0d14;
-  color: rgba(250, 249, 246, 0.72);
+.dock {
+  grid-row: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 1.25rem;
 }
 
-.modeIdle:hover {
-  border-color: rgba(250, 249, 246, 0.4);
-  background: #1c1826;
-  color: #faf9f6;
+.hint {
+  display: flex;
+  align-items: center;
+  color: var(--dim);
+  text-wrap: balance;
 }
 
-.modeActive {
-  border-color: #faf9f6;
-  background: #faf9f6;
-  color: #17131a;
-  box-shadow: 0 10px 22px -14px rgba(250, 249, 246, 0.9);
+.hint button {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
 }
 
-.pad svg {
-  opacity: 0.7;
+.hint svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.shapes {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 4.25rem));
+  justify-content: center;
+  width: 100%;
+}
+
+.shapes button {
+  color: var(--color);
+}
+
+.shapes svg {
+  width: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  transition: scale 150ms var(--ease-out-back);
+}
+
+.shapes path {
+  stroke-width: 1.75;
+  opacity: 0.55;
   transition:
-    transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    opacity 140ms ease;
+    fill 150ms,
+    opacity 150ms;
 }
 
-.pad:hover svg,
-.padActive svg {
+.shapes text {
+  fill: currentColor;
+  stroke: none;
+  font-size: 1rem;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.shapes [aria-pressed="true"] svg {
+  scale: calc(1 + var(--flash, 0) * 0.14);
+  filter: drop-shadow(0 0 calc(var(--flash, 0) * 6px) var(--color));
+  transition: none;
+}
+
+.shapes [aria-pressed="true"] path {
+  fill: currentColor;
   opacity: 1;
-  transform: rotate(45deg);
 }
 
-/* Desktop layout: sidebar beside the stage. The stage height is sized to the
-   viewport, and the maximum width keeps the layout centered without excess
-   space beside the stage. */
-@media (min-width: 64rem) {
-  .shell {
-    --sidebar: clamp(18rem, min(50dvh, 30vw), 30rem);
-    --page-h: max(100dvh, 37.5rem);
-    grid-template-columns: var(--sidebar) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-    height: var(--page-h);
-    max-width: calc(var(--page-h) - 5.875rem + var(--sidebar) + 5rem);
+.shapes [aria-pressed="true"] text {
+  fill: #14111a;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 26rem) 1fr;
+  align-items: center;
+  gap: 2rem;
+  width: 100%;
+  max-width: 70rem;
+}
+
+.transport {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 0.5rem;
+}
+
+.transport button {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--dim);
+  transition:
+    color 150ms,
+    scale 150ms var(--ease-out-back);
+}
+
+.transport button:active {
+  scale: 0.92;
+}
+
+.transport svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.transport .play {
+  width: 4rem;
+  height: 4rem;
+  background: var(--ink);
+  color: #14111a;
+}
+
+.transport .play:focus-visible {
+  outline-color: var(--ink);
+}
+
+.play svg {
+  width: 1.625rem;
+  height: 1.625rem;
+  fill: currentColor;
+}
+
+.tempo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+}
+
+.tempo label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  color: var(--dim);
+  font-weight: 500;
+}
+
+.tempo label input {
+  width: 3ch;
+  border-bottom: 2px solid transparent;
+  color: var(--ink);
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1.1;
+  outline: none;
+  text-align: right;
+}
+
+.tempo label input:focus {
+  border-color: var(--ink);
+}
+
+.tempo button {
+  height: 2.5rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+  font-weight: 500;
+  transition:
+    background 100ms,
+    scale 100ms;
+}
+
+.tempo button:active {
+  background: var(--ink);
+  color: #14111a;
+  scale: 0.94;
+}
+
+.tempo [type="range"] {
+  --edge: calc(0.1875rem + (100% - 0.375rem) * var(--place));
+  --dots: radial-gradient(circle, #000 0.125rem, transparent 0.15rem) 0 50% /
+    var(--gap) 100%;
+
+  width: 100%;
+  height: 2.75rem;
+  appearance: none;
+  background: none;
+  cursor: ew-resize;
+}
+
+.tempo [type="range"]::-webkit-slider-runnable-track {
+  height: 1.75rem;
+  background: linear-gradient(
+    90deg,
+    var(--ink) var(--edge),
+    rgb(250 249 246 / 0.3) var(--edge)
+  );
+  mask:
+    linear-gradient(#000, #000) calc(var(--place) * 100%) 0 / 0.375rem 100%
+      no-repeat,
+    var(--dots);
+}
+
+.tempo [type="range"]::-moz-range-track {
+  height: 1.75rem;
+  background: linear-gradient(
+    90deg,
+    var(--ink) var(--edge),
+    rgb(250 249 246 / 0.3) var(--edge)
+  );
+  mask: var(--dots);
+}
+
+/* Looks like the playhead. */
+.tempo [type="range"]::-webkit-slider-thumb {
+  width: 0.375rem;
+  height: 1.75rem;
+  appearance: none;
+  border-radius: 1rem;
+  background: var(--ink);
+}
+
+.tempo [type="range"]::-moz-range-thumb {
+  width: 0.375rem;
+  height: 1.75rem;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--ink);
+}
+
+@media (max-width: 60em), (max-height: 34em) {
+  .space {
+    grid-row: 2;
   }
 
-  /* Keep pad rows within a landscape-friendly height and center the grid
-     vertically when there is unused space. */
-  .padGrid {
-    flex: 1;
-    min-height: 0;
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem 0;
+    max-width: 34rem;
+  }
+
+  .tempo {
+    order: -1;
+    width: 100%;
+  }
+}
+
+@media (max-width: 639px) and (min-height: 34.01em), (max-width: 33.99em) {
+  .root {
+    padding: 0.625rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .space {
+    grid-row: 2;
+  }
+
+  .header > div:first-child {
+    min-width: 0;
+  }
+
+  .header h1 {
+    overflow: hidden;
+    /* Beside the home link. */
+    padding-left: 2.25rem;
+    font-size: 0.9375rem;
+    line-height: 1.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ratio {
+    font-size: 2.75rem;
+  }
+
+  .ratio[data-long] {
+    font-size: 1.5rem;
+  }
+
+  .views {
+    gap: 0;
+  }
+
+  .views button {
+    gap: 0;
+    padding-inline: 0.375rem;
+    font-size: 0;
+  }
+
+  .dock {
+    gap: 0.75rem;
+  }
+
+  .hint {
+    font-size: 0.9375rem;
+  }
+
+  .shapes {
+    grid-template-columns: repeat(6, minmax(0, 3.75rem));
+  }
+
+  .transport {
+    gap: 0;
+  }
+
+  .transport .play {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+
+  .sounds {
+    gap: 0;
+  }
+
+  .sounds button {
+    padding-inline: 0.5rem;
+  }
+}
+
+/* Phones on their side. */
+@media (max-height: 34em) and (min-width: 34em) {
+  .root {
+    grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 0 1rem;
+    padding: 0.625rem 1rem;
+  }
+
+  .space {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+
+  .header {
+    grid-column: 1 / -1;
+  }
+
+  .ratio {
+    font-size: 2.25rem;
+  }
+
+  .dock {
+    grid-area: 2 / 2;
     align-content: center;
-    grid-template-rows: repeat(
-      4,
-      minmax(2.25rem, calc((var(--sidebar) - 3rem) * 0.24))
-    );
+    gap: 0.5rem;
+  }
+
+  .transport {
+    gap: 0;
+  }
+
+  .transport .play {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+
+  .sounds button {
+    padding-inline: 0.5rem;
+  }
+
+  .hint {
+    display: none;
+  }
+
+  .shapes {
+    grid-template-columns: repeat(6, minmax(0, 3.75rem));
+  }
+}
+
+/* Small phones on their side keep the title for screen readers only. */
+@media (max-height: 34em) and (min-width: 34em) and (max-width: 45em) {
+  .header h1 {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .ratio {
+    padding-left: 2rem;
+  }
+}
+
+@media (hover: hover) {
+  .views button:hover,
+  .sounds button:hover,
+  .hint button:hover,
+  .transport button:not(.play):hover {
+    color: var(--ink);
+  }
+
+  .shapes button:hover path {
+    opacity: 1;
+  }
+
+  .shapes button:not([aria-pressed="true"]):hover svg {
+    scale: 1.08;
+  }
+
+  .tempo button:not(:active):hover {
+    background: rgb(250 249 246 / 0.08);
+  }
+
+  .play:hover {
+    scale: 1.05;
   }
 }
