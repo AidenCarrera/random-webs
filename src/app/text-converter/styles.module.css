@@ -1,266 +1,470 @@
 .root {
+  --back: #06060f;
+
+  display: grid;
+  align-content: start;
+  gap: 1.75rem;
+  min-height: 100dvh;
+  padding: 3.25rem clamp(0.75rem, 2vw, 3rem) 4rem;
+  background: var(--back);
+  color: #d5d8ee;
   color-scheme: dark;
+  /* Everything inside is in em, so that it grows on big screens. */
+  font-size: clamp(0.9375rem, 0.4rem + 0.6vw, 1.5rem);
+  /* This font would draw != as one character. */
+  font-variant-ligatures: none;
+  line-height: 1.6;
 }
 
-.transformPanel,
-.outputPanel {
-  border: 1px solid color-mix(in srgb, var(--accent) 15%, transparent);
-  border-left: 4px solid var(--accent);
-  background: rgb(10 10 31 / 80%);
-  transition:
-    background-color 180ms ease,
-    border-color 180ms ease,
-    transform 120ms ease;
+.root h1 {
+  color: #ff5cf4;
+  font-size: clamp(1.75rem, 0.75rem + 2vw, 3.5rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
 }
 
-.transformPanel {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  justify-content: space-between;
-  padding: 1rem;
+.modes {
+  --color: #ff5cf4;
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 1rem;
+  border: 1px solid color-mix(in srgb, var(--color) 40%, var(--back));
 }
 
-.outputPanel {
-  padding: 1rem;
-}
-
-.transformPanel:hover,
-.outputPanel:hover {
-  background: rgb(21 21 48 / 92%);
-}
-
-.accentText {
-  color: var(--accent);
-  font-size: 0.75rem;
+.modes button {
+  padding-block: 0.5em;
+  color: #b4b8d6;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-shadow: 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent);
-}
-
-.copyButton {
-  flex-shrink: 0;
   cursor: pointer;
-  border: 1px solid rgb(55 65 81);
-  padding: 0.125rem 0.625rem;
-  color: rgb(156 163 175);
-  font-size: 0.625rem;
+}
+
+.modes [aria-pressed="true"] {
+  background: var(--color);
+  color: var(--back);
+}
+
+/* Lets the text stick to the top of the whole page on small screens. */
+.side {
+  display: contents;
+}
+
+.panels {
+  display: grid;
+  gap: 1.75rem;
+}
+
+/* Like the windows of a text-mode program, whose borders hold their titles. */
+.panel {
+  position: relative;
+  display: flex;
+  border: 1px solid color-mix(in srgb, var(--color) 40%, var(--back));
+  color: var(--color);
+  transition: border-color 150ms;
+}
+
+.panel:focus-within,
+.panel[data-active] {
+  border-color: var(--color);
+}
+
+.title,
+.actions,
+.footer {
+  position: absolute;
+  background: var(--back);
+}
+
+.title {
+  top: -0.8em;
+  left: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding-inline: 0.5rem;
   font-weight: 700;
-  transition:
-    color 150ms ease,
-    border-color 150ms ease,
-    background-color 150ms ease,
-    transform 120ms ease;
 }
 
-.copyButton:hover:not(:disabled),
-.copyButton:focus-visible {
-  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-  color: var(--accent);
+.help {
+  position: relative;
+  display: flex;
 }
 
-.copyButton:focus-visible {
-  outline: 2px solid var(--accent);
+.help button {
+  width: 1.5em;
+  border: 1px solid color-mix(in srgb, var(--color) 50%, var(--back));
+  border-radius: 50%;
+  color: color-mix(in srgb, var(--color) 80%, var(--back));
+  font-size: 0.75em;
+  line-height: calc(1.5em - 2px);
+  cursor: help;
+}
+
+.help [role="tooltip"] {
+  position: absolute;
+  top: calc(100% + 0.5em);
+  left: -2em;
+  z-index: 2;
+  width: 19em;
+  border: 1px solid var(--color);
+  background: #12132a;
+  padding: 0.625em 0.875em;
+  color: #e9ebf8;
+  font-size: 0.875em;
+  font-weight: 400;
+  line-height: 1.5;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 120ms;
+}
+
+/* Keeps it open on the way from the button to the text. */
+.help [role="tooltip"]::before {
+  content: "";
+  position: absolute;
+  inset: -0.75em 0 100%;
+}
+
+/* A tap counts as hovering, which is how it opens on touch screens. */
+.help:is(:hover, :focus-within) [role="tooltip"] {
+  visibility: visible;
+  opacity: 1;
+}
+
+.actions {
+  top: -0.8em;
+  right: 0.5rem;
+  display: flex;
+  gap: 0.125rem;
+  padding-inline: 0.25rem;
+  font-size: 0.875em;
+  line-height: 1.85;
+}
+
+.actions button {
+  padding-inline: 0.5rem;
+  color: color-mix(in srgb, var(--color) 75%, var(--back));
+  cursor: pointer;
+}
+
+/* Leaves no gap in the border either when there's nothing to do. */
+.actions button:disabled,
+.actions:not(:has(:enabled)) {
+  display: none;
+}
+
+.actions svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+.actions [aria-pressed="true"] {
+  background: var(--color);
+  color: var(--back);
+}
+
+.actions label {
+  display: flex;
+  gap: 0.5rem;
+  padding-inline: 0.5rem;
+}
+
+.actions input {
+  min-width: 9ch;
+  max-width: 15ch;
+  field-sizing: content;
+  background: color-mix(in srgb, var(--color) 18%, var(--back));
+  padding-inline: 0.375rem;
+  text-transform: uppercase;
+}
+
+.footer {
+  right: 0.75rem;
+  bottom: -0.8em;
+  padding-inline: 0.5rem;
+  color: color-mix(in srgb, var(--color) 60%, #b4b8d6);
+  font-size: 0.8125em;
+}
+
+.panel textarea {
+  display: block;
+  width: 100%;
+  min-height: 5.5rem;
+  max-height: 14rem;
+  /* Margins, so that nothing scrolls into the title. */
+  margin-block: 0.875rem;
+  padding: 0.25rem 1.25rem;
+  field-sizing: content;
+  resize: none;
+  outline: none;
+  overflow-wrap: anywhere;
+  /* Mostly white, since long lines of bright color are hard to read. */
+  color: color-mix(in srgb, var(--color) 35%, #fff);
+}
+
+.panel textarea::placeholder {
+  color: #7f83a6;
+}
+
+/* Fades out the ones that couldn't have made this secret. */
+.panel:has(textarea:read-only:placeholder-shown) {
+  border-color: color-mix(in srgb, var(--color) 20%, var(--back));
+}
+
+.root :is(button, input):focus-visible {
+  outline: 2px solid var(--color);
   outline-offset: 2px;
 }
 
-.copyButton:active:not(:disabled) {
-  transform: translateY(1px);
+.large textarea {
+  color: #fff;
+  font-size: 1.375em;
 }
 
-.copyButton:disabled {
-  cursor: not-allowed;
-  opacity: 0.4;
+.bytes {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 0.75em 1.25em;
+  width: 100%;
+  min-height: 5.5rem;
+  max-height: 16rem;
+  margin-block: 0.875rem;
+  padding: 0.25rem 1.25rem;
+  overflow-y: auto;
 }
 
-.copySuccess {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #050510;
+.bytes > div {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  justify-items: center;
+  height: fit-content;
 }
 
-.copyError {
-  border-color: #f87171;
-  color: #f87171;
-}
-
-.range {
-  border-radius: 0;
-  background: color-mix(in srgb, var(--accent) 20%, transparent);
-}
-
-.range::-webkit-slider-thumb {
-  width: 16px;
-  height: 16px;
-  appearance: none;
+.bytes button {
+  width: 0.8em;
+  color: color-mix(in srgb, var(--color) 60%, var(--back));
+  line-height: 1.375em;
   cursor: pointer;
-  border: 1px solid var(--accent);
-  border-radius: 0;
-  background: var(--accent);
-  transition: transform 100ms ease;
 }
 
-.range::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  cursor: pointer;
-  border: 1px solid var(--accent);
-  border-radius: 0;
-  background: var(--accent);
-  transition: transform 100ms ease;
+.bytes [aria-pressed="true"] {
+  color: color-mix(in srgb, var(--color) 35%, #fff);
+  font-weight: 700;
 }
 
-.range:hover::-webkit-slider-thumb {
-  transform: scale(1.15);
+.bytes span {
+  grid-column: 1 / -1;
+  color: #b4b8d6;
+  font-size: 0.875em;
+  line-height: 1.2;
 }
 
-.range:hover::-moz-range-thumb {
-  transform: scale(1.15);
+.wheel {
+  flex: none;
+  align-self: center;
+  width: 13.5rem;
+  padding: 1.125rem;
+  user-select: none;
 }
 
-.range:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
+.wheel svg {
+  display: block;
+  width: 100%;
+  touch-action: none;
+  cursor: grab;
 }
 
-@media (min-width: 640px) {
-  .transformPanel {
-    flex-direction: row;
-    align-items: center;
+.wheel svg:active {
+  cursor: grabbing;
+}
+
+.wheel circle {
+  fill: color-mix(in srgb, var(--color) 7%, var(--back));
+}
+
+.wheel g circle {
+  fill: color-mix(in srgb, var(--color) 20%, var(--back));
+}
+
+.wheel text {
+  fill: #d5d8ee;
+  font-size: 11.5px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.wheel g {
+  transition: rotate 160ms var(--ease-out-expo);
+}
+
+.wheel g text {
+  fill: var(--color);
+  font-weight: 700;
+}
+
+.wheel svg > text {
+  pointer-events: none;
+}
+
+.wheel svg > text:nth-last-child(2) {
+  fill: var(--color);
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.wheel:has(:focus-visible) svg {
+  border-radius: 50%;
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* Touch screens would keep showing these after a tap. */
+@media (hover: hover) {
+  .actions button:hover,
+  .bytes button:hover,
+  .help button:hover {
+    background: var(--color);
+    color: var(--back);
+  }
+
+  .modes [aria-pressed="false"]:hover {
+    color: var(--color);
+  }
+
+  .actions [aria-pressed="true"]:hover {
+    opacity: 0.8;
+  }
+}
+
+/* Fills the screen, with the text on the left and everything else next to it. */
+@media (min-width: 1024px) {
+  .root {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 2.1fr);
+    gap: 2em 1.75em;
+    height: max(100dvh, 46rem);
+    padding-block: 3.25rem 2rem;
+  }
+
+  .side {
+    display: grid;
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 2em;
+  }
+
+  .panels {
+    grid-area: 1 / 2 / -1;
+    grid-auto-flow: column;
+    grid-template: minmax(0, 1.9fr) repeat(3, minmax(0, 1fr)) / repeat(
+        2,
+        minmax(0, 1fr)
+      );
+    gap: 2em 1.75em;
+  }
+
+  .panel textarea,
+  .bytes {
+    min-height: 0;
+    max-height: none;
+  }
+
+  /* As big as its row allows, but the text needs room too. */
+  .wheel {
+    display: grid;
+    align-content: center;
+    width: auto;
+    max-width: max(42%, 11rem);
+    height: 100%;
+    aspect-ratio: 1;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .actions input {
+    min-width: 0;
+    width: 6ch;
+    field-sizing: fixed;
+  }
+}
+
+/* The result stays in view while playing with any of the boxes. */
+@media (max-width: 1023px) {
+  .large:only-child {
+    position: sticky;
+    top: 0.875rem;
+    z-index: 1;
+    background: var(--back);
+    /* Covers what scrolls past right above and below. */
+    box-shadow:
+      0 -0.875rem 0 var(--back),
+      0 0.875rem 0 var(--back);
+  }
+
+  .large textarea {
+    max-height: 7.5rem;
+  }
+
+  .panels textarea:read-only:placeholder-shown {
+    min-height: 0;
+  }
+
+  /* Keeps whatever gets focused out from behind it. */
+  .panels :is(button, input, textarea) {
+    scroll-margin-top: 11rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .actions input {
+    min-width: 6ch;
+    max-width: 9ch;
+  }
+
+  /* As wide as the panel, wherever the question mark is. */
+  .help {
+    position: static;
+  }
+
+  .help [role="tooltip"] {
+    left: 0;
+    width: calc(100vw - 3rem);
+  }
+
+  .withWheel {
+    flex-direction: column;
+  }
+
+  .withWheel textarea {
+    min-height: 0;
+    padding-bottom: 0;
+  }
+
+  .wheel {
+    width: 16rem;
+    margin-inline: auto;
+  }
+}
+
+@media (pointer: coarse) {
+  /* iPhones zoom in on fields with any smaller text. */
+  :where(.panel) textarea,
+  .actions input {
+    font-size: 1rem;
+  }
+
+  .actions button {
+    padding-inline: 0.625rem;
+  }
+
+  .bytes button {
+    width: 1.1875rem;
+    line-height: 2.25rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .transformPanel,
-  .outputPanel,
-  .copyButton,
-  .range::-webkit-slider-thumb,
-  .range::-moz-range-thumb {
+  .wheel g {
     transition: none;
-  }
-}
-
-/* ───────── HUD refinements ───────── */
-
-.range {
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--accent) 70%, transparent) 0 var(--fill, 0%),
-    color-mix(in srgb, var(--accent) 20%, transparent) var(--fill, 0%) 100%
-  );
-}
-
-.outputPanel {
-  position: relative;
-  overflow: hidden;
-}
-
-/* Corner brackets lock onto a panel while it is hovered. */
-.outputPanel::before {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  inset: 6px;
-  background:
-    linear-gradient(var(--accent), var(--accent)) right top / 10px 1px,
-    linear-gradient(var(--accent), var(--accent)) right top / 1px 10px,
-    linear-gradient(var(--accent), var(--accent)) right bottom / 10px 1px,
-    linear-gradient(var(--accent), var(--accent)) right bottom / 1px 10px;
-  background-repeat: no-repeat;
-  opacity: 0;
-  transform: scale(1.03);
-  transition:
-    opacity 200ms ease,
-    transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.outputPanel:hover::before {
-  opacity: 0.9;
-  transform: scale(1);
-}
-
-/* Fresh output flashes like an incoming signal. */
-.signal {
-  animation: signal-in 420ms ease-out;
-}
-
-@keyframes signal-in {
-  from {
-    text-shadow: 0 0 10px currentColor;
-    filter: brightness(1.6);
-  }
-  to {
-    text-shadow: 0 0 0 transparent;
-    filter: none;
-  }
-}
-
-.grid {
-  animation: grid-drift 24s linear infinite;
-}
-
-@keyframes grid-drift {
-  to {
-    background-position:
-      0 50px,
-      50px 0;
-  }
-}
-
-.glitch {
-  position: relative;
-}
-
-.glitch::before,
-.glitch::after {
-  content: attr(data-text);
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-}
-
-.glitch::before {
-  color: #00ffff;
-  transform: translateX(-2px);
-  clip-path: inset(10% 0 55% 0);
-}
-
-.glitch::after {
-  color: #ffff00;
-  transform: translateX(2px);
-  clip-path: inset(60% 0 8% 0);
-}
-
-.glitch:hover::before,
-.glitch:hover::after {
-  opacity: 0.8;
-  animation: glitch 900ms steps(2) infinite;
-}
-
-@keyframes glitch {
-  0% {
-    clip-path: inset(10% 0 55% 0);
-  }
-  25% {
-    clip-path: inset(70% 0 5% 0);
-  }
-  50% {
-    clip-path: inset(30% 0 40% 0);
-  }
-  75% {
-    clip-path: inset(5% 0 80% 0);
-  }
-  100% {
-    clip-path: inset(50% 0 20% 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .signal,
-  .grid,
-  .glitch:hover::before,
-  .glitch:hover::after {
-    animation: none;
   }
 }

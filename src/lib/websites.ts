@@ -544,15 +544,16 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/text-converter",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-24",
     title: "Text Converter",
     category: "utilities",
     blurb: "Convert text formats.",
     accent: "from-teal-200/80 via-emerald-300/70 to-cyan-500/70",
+    homeLinkMobile: "bottom-left",
     metadata: {
       title: "Text Converter - Create secret messages",
       description:
-        "Convert text between common encodings and explore classic ciphers. Designed for learning and experimentation.",
+        "Encode and decode text as binary, hex, Base64, or emoji, and explore classic ciphers. Paste a secret message and let it try to crack the code.",
     },
   },
   {
