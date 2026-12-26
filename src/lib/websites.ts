@@ -126,7 +126,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/click-speed-test",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-25",
     title: "Click Speed Test",
     category: "games",
     blurb: "A clicks per second test.",
@@ -134,7 +134,7 @@ export const WEBSITES: WebsiteEntry[] = [
     metadata: {
       title: "Click Speed Test - Measure CPS",
       description:
-        "How fast can you click? Test your CPS (clicks per second) with different time limits, track your scores, and improve your clicking speed.",
+        "How fast can you click? Measure your clicks per second over 5, 10, or 30 seconds, race the pace of your own record, or keep the ring alive in survival.",
     },
   },
   {
