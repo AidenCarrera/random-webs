@@ -113,7 +113,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/boids-simulator",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-25",
     title: "Boids Simulator",
     category: "simulations",
     blurb: "Emergent boid movement.",
@@ -121,7 +121,7 @@ export const WEBSITES: WebsiteEntry[] = [
     metadata: {
       title: "Boids Simulator - Interactive Flocking Lab",
       description:
-        "Shape a living field of boids with your pointer, then tune vision, movement accuracy, forces, speed, drag, and population in real time.",
+        "Steer a living flock with your pointer, draw walls for it to fly around, and let a hawk loose. Tune vision, forces, and speed in real time, with glowing trails and three ways to color it.",
     },
   },
   {
