@@ -31,15 +31,15 @@ export type WebsiteEntry = {
 export const WEBSITES: WebsiteEntry[] = [
   {
     path: "/2048",
-    lastModified: "2026-10-07",
+    lastModified: "2026-12-26",
     title: "2048",
     category: "games",
-    blurb: "Slide and merge tiles.",
+    blurb: "The computer plays. You ruin it.",
     accent: "from-amber-100/90 via-orange-300/75 to-yellow-500/70",
     metadata: {
-      title: "2048 - Classic Sliding Tile Puzzle",
+      title: "2048 - The Computer Plays, You Ruin It",
       description:
-        "Slide and merge numbered tiles to reach 2048 in a faithful take on the original, with keyboard and swipe controls, best-score tracking, and a saved game.",
+        "2048 with the roles swapped. The computer slides the tiles, and you decide where every new one lands. Get it stuck as early as you can, and watch it panic.",
     },
   },
   {
