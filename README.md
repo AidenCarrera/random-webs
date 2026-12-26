@@ -68,10 +68,12 @@ For local metadata and origin settings, copy `.env.example` to `.env.local`.
 | `pnpm normalize:lofi`        | Normalizes top-level Lofi Pixel Study audio files with FFmpeg.    |
 | `pnpm render:telegraph`      | Renders the Morse Code telegraph images.                          |
 | `pnpm render:signs`          | Renders the signs of the Typing Racer city.                       |
+| `pnpm generate:demo-log`     | Rebuilds the Repo Visualizer demo from this repository's history. |
+| `pnpm update:last-modified`  | Updates each site's `lastModified` date. Runs with `pnpm build`.  |
 
 ## Testing
 
-`pnpm test` runs the unit tests in `tests/unit/`. They cover the logic behind 2048, Maze Generator, Conway Multiverse, Falling Sand, Algo Race, Text Converter, and Morse Code, and need no browser or server. Use `pnpm exec vitest` to rerun them as files change. They live outside `src/app/` so that editing a test doesn't update a site's `lastModified` date.
+`pnpm test` runs the unit tests in `tests/unit/`. They cover the logic behind the games, simulations, and tools, and need no browser or server. Use `pnpm exec vitest` to rerun them as files change. They live outside `src/app/` so that editing a test doesn't update a site's `lastModified` date.
 
 For the smoke tests, install Playwright's Chromium browser after installing dependencies:
 
@@ -79,7 +81,7 @@ For the smoke tests, install Playwright's Chromium browser after installing depe
 pnpm exec playwright install chromium
 ```
 
-`pnpm test:smoke` reuses a running development server or starts one on port 3100. It checks every registered site for a successful response, a document title, console errors, and uncaught page errors. There are also interaction tests for 2048, Algo Race, Boids Simulator, Conway Multiverse, Falling Sand, Fluid Simulation, Fractal Explorer, Lofi Pixel Study, Maze Generator, Olo Terminal, Repository Visualizer, Solar System, and Zen Garden, plus checks for the home page server render, the not-found route, and sharing and saving from the export preview.
+`pnpm test:smoke` reuses a running development server or starts one on port 3100. It checks every registered site for a successful response, a document title, console errors, and uncaught page errors. Most sites also have interaction tests of their own, and there are checks for the home page server render, the not-found route, and sharing and saving from the export preview.
 
 ```bash
 # Limit the registry-wide route checks to sites changed since HEAD
