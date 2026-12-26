@@ -1,91 +1,54 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-test.describe("fractal explorer interactions", () => {
-  test.describe.configure({ mode: "serial" });
+// Without a GPU every pixel counts.
+test.use({ viewport: { width: 720, height: 600 } });
 
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/fractal-explorer", { waitUntil: "domcontentloaded" });
-    await expect(
-      page.getByRole("heading", { name: "Fractal Audio" }),
-    ).toBeVisible();
-    await page.getByRole("button", { name: "Explore Silently" }).click();
-    await expect(
-      page.getByRole("heading", { name: "Fractal Audio" }),
-    ).toBeHidden();
-  });
+const getDepth = async (page: Page) =>
+  Number(await page.getByRole("slider", { name: "Depth" }).inputValue());
 
-  test("updates rendering controls and switches fractal modes", async ({
-    page,
-  }) => {
-    await page.getByRole("button", { name: "Settings", exact: true }).click();
+test("zooms toward the pointer and dives by itself", async ({ page }) => {
+  await page.goto("/fractal-explorer");
+  expect(await getDepth(page)).toBe(0);
+  await page.mouse.move(300, 200);
+  await page.mouse.wheel(0, -600);
+  await expect.poll(() => getDepth(page)).toBeGreaterThan(0.4);
+  // The address follows along, so the spot can be shared.
+  await expect(page).toHaveURL(/#-?[\d.]+,-?[\d.]+,3\.\d+$/);
 
-    const depthSlider = page.locator('input[type="range"]').first();
-    await depthSlider.fill("400");
-    await expect(depthSlider).toHaveValue("400");
+  const before = await getDepth(page);
+  await page.getByRole("button", { name: "Dive" }).click();
+  await expect.poll(() => getDepth(page)).toBeGreaterThan(before + 0.2);
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("button", { name: "Dive" })).toBeVisible();
+});
 
-    const palette = page.locator("select");
-    await palette.selectOption("Ocean");
-    await expect(palette).toHaveValue("Ocean");
+test("swaps the Mandelbrot set for a Julia set and back", async ({ page }) => {
+  await page.goto("/fractal-explorer");
+  await page.getByRole("button", { name: "Julia set" }).click();
+  await expect(page).toHaveURL(/#0\.0000,0\.0000,0\.800,-0\.8/);
 
-    await page.getByRole("button", { name: "Julia Set", exact: true }).click();
-    await expect(
-      page.getByText("Seed Constants", { exact: true }),
-    ).toBeVisible();
+  const map = page.getByRole("img", { name: "Drag across it" });
+  await map.click({ position: { x: 60, y: 60 } });
+  await expect(page).not.toHaveURL(/,-0\.8/);
 
-    await page
-      .getByRole("button", { name: "Back to Mandelbrot Overview" })
-      .click();
-    await expect(
-      page.getByText("Julia Seed Finder", { exact: true }),
-    ).toBeVisible();
-  });
+  await page.getByRole("button", { name: "Mandelbrot" }).click();
+  await expect(page.getByRole("button", { name: "Julia set" })).toBeVisible();
+});
 
-  test("toggles coordinate visibility and locks a Julia seed", async ({
-    page,
-  }) => {
-    await expect(page.getByText("Coordinates", { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Settings", exact: true }).click();
+test("opens links, visits places, and shares the picture", async ({ page }) => {
+  await page.goto("/fractal-explorer#-0.1597,1.0338,110");
+  await expect(page.getByText("110×")).toBeVisible();
 
-    const coordinatesPreference = page
-      .getByText("Show Coordinates", { exact: true })
-      .locator("..");
-    await coordinatesPreference.getByRole("button").click();
-    await expect(page.getByText("Coordinates", { exact: true })).toBeHidden();
+  await page.getByRole("button", { name: "Places" }).click();
+  await page.getByRole("button", { name: "Rabbit Julia" }).click();
+  await expect(page.getByRole("button", { name: "Mandelbrot" })).toBeVisible();
 
-    await page.getByTitle("Close Settings").click();
-    await expect(page.getByTitle("Close Settings")).toBeHidden();
-    await page
-      .locator("canvas")
-      .first()
-      .click({ position: { x: 80, y: 80 } });
-    await page.getByRole("button", { name: "Settings", exact: true }).click();
-    await expect(
-      page.getByRole("button", { name: "Seed Locked" }),
-    ).toBeVisible();
-  });
-
-  test("previews a fractal before downloading it", async ({ page }) => {
-    let downloadCount = 0;
-    page.on("download", () => {
-      downloadCount += 1;
-    });
-
-    await page.getByRole("button", { name: "Settings", exact: true }).click();
-    await page.getByRole("button", { name: "Export Fractal PNG" }).click();
-
-    await expect(
-      page.getByRole("heading", { name: "Fractal snapshot" }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("img", { name: "Fractal Explorer export preview" }),
-    ).toBeVisible();
-    expect(downloadCount).toBe(0);
-
-    const downloadPromise = page.waitForEvent("download");
-    await page.getByRole("link", { name: "Download PNG" }).click();
-    const download = await downloadPromise;
-    expect(download.suggestedFilename()).toMatch(
-      /^fractal-mandelbrot-Neon-\d+\.png$/,
-    );
-  });
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Ocean" }).click();
+  await page.getByRole("slider", { name: "Relief" }).fill("20");
+  await page.getByRole("button", { name: "Download PNG" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(
+    dialog.getByRole("link", { name: "Download PNG" }),
+  ).toHaveAttribute("download", "fractal-ocean.png");
 });

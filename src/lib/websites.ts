@@ -239,7 +239,7 @@ export const WEBSITES: WebsiteEntry[] = [
     metadata: {
       title: "Fractal Explorer - Mandelbrot Viewer",
       description:
-        "Explore the Mandelbrot set with smooth zooming, customizable colors, and an optional audio-reactive mode that brings fractals to life.",
+        "Zoom into the Mandelbrot set until it is wider than the observable universe. Dive in on autopilot, turn any spot into its own Julia set, hear the edge, and share where you end up.",
     },
   },
   {
