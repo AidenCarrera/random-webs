@@ -165,7 +165,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/emoji-rain",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-25",
     title: "Emoji Rain",
     category: "visual",
     blurb: "Falling icons.",
@@ -173,7 +173,7 @@ export const WEBSITES: WebsiteEntry[] = [
     metadata: {
       title: "Emoji Rain - Falling Emoji Animation",
       description:
-        "Fill your screen with falling emojis. Mix categories, adjust the look and behavior, and create colorful animated emoji showers.",
+        "Make it rain emojis, or any word you type. Set the weather from a drizzle to a monsoon, let it pile up, and hold up an umbrella to stay dry.",
     },
   },
   {
