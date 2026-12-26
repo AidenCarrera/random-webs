@@ -67,6 +67,7 @@ For local metadata and origin settings, copy `.env.example` to `.env.local`.
 | `pnpm open:websites`         | Opens registered websites alphabetically in the default browser.  |
 | `pnpm normalize:lofi`        | Normalizes top-level Lofi Pixel Study audio files with FFmpeg.    |
 | `pnpm render:telegraph`      | Renders the Morse Code telegraph images.                          |
+| `pnpm render:signs`          | Renders the signs of the Typing Racer city.                       |
 
 ## Testing
 

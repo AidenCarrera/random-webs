@@ -26,6 +26,7 @@
     "open:websites": "node scripts/open-websites.ts",
     "normalize:lofi": "node scripts/normalize-audio-lufs.ts",
     "render:telegraph": "node scripts/telegraph/render.ts",
+    "render:signs": "node scripts/typing-racer-signs/render.ts",
     "validate:websites": "node scripts/validate-websites.ts"
   },
   "dependencies": {

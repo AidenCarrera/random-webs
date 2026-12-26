@@ -1,0 +1,597 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Signs of the Typing Racer city</title>
+<style>
+  @font-face {
+    font-family: Shoulders;
+    src: url(fonts/big-shoulders-variable-latin.woff2);
+    font-weight: 100 900;
+  }
+  @font-face {
+    font-family: Dela;
+    src: url(fonts/dela-gothic-one-400-latin.woff2);
+  }
+  @font-face {
+    font-family: Titan;
+    src: url(fonts/titan-one-400-latin.woff2);
+  }
+  @font-face {
+    font-family: Barlow;
+    src: url(fonts/barlow-condensed-600-normal-latin.woff2);
+  }
+  @font-face {
+    font-family: Pixel;
+    src: url(fonts/silkscreen-700-latin.woff2);
+  }
+  @font-face {
+    font-family: Terminal;
+    src: url(fonts/vt323-400-latin.woff2);
+  }
+  @font-face {
+    font-family: Rubik;
+    src: url(fonts/rubik-variable-latin.woff2);
+    font-weight: 300 900;
+  }
+  @font-face {
+    font-family: Hand;
+    src: url(fonts/kalam-700-latin.woff2);
+  }
+  @font-face {
+    font-family: Mona;
+    src: url(fonts/mona-sans-variable-latin.woff2);
+    font-weight: 200 900;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+  }
+
+  /* Eight by eight squares of 256 pixels. */
+  body {
+    position: relative;
+    width: 2048px;
+    height: 2048px;
+    overflow: hidden;
+    background: #000;
+    --red: #ff3a1c;
+    --amber: #ffab1f;
+    --bone: #fff1d6;
+    --mint: #7dffb0;
+    --teal: #2fd6c4;
+  }
+
+  body > div {
+    position: absolute;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    overflow: hidden;
+    left: calc(var(--x) * 256px + 6px);
+    top: calc(var(--y) * 256px + 6px);
+    width: calc(var(--w) * 256px - 12px);
+    height: calc(var(--h) * 256px - 12px);
+    text-align: center;
+    line-height: 0.95;
+    text-transform: uppercase;
+  }
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--line, 9);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    overflow: visible;
+  }
+
+  /* Glass tubes in front of a dark board. */
+  .tubes {
+    background: radial-gradient(#1c1310, #0b0908 80%);
+    border: 7px solid #221a16;
+  }
+  .tube {
+    color: color-mix(in oklab, var(--c) 42%, #fff);
+    text-shadow:
+      0 0 6px var(--c),
+      0 0 14px var(--c),
+      0 0 34px var(--c),
+      0 0 70px var(--c);
+  }
+  svg.tube,
+  svg .tube {
+    stroke: color-mix(in oklab, var(--c) 42%, #fff);
+  }
+  svg.tube {
+    filter: drop-shadow(0 0 3px var(--c)) drop-shadow(0 0 9px var(--c))
+      drop-shadow(0 0 26px var(--c));
+  }
+
+  /* Printed plastic with lamps behind it, a little darker towards the edges. */
+  .box {
+    border: 9px solid #191412;
+    background: var(--c);
+  }
+  .box::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(transparent 45%, rgb(30 5 0 / 0.5));
+  }
+
+  /* Rows of small lamps. */
+  .lamps {
+    border: 9px solid #15110f;
+    background: #0d0805;
+  }
+  .lamps::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, transparent 38%, #0a0604 72%) 0 0 / 8px
+      8px;
+  }
+
+  .stack {
+    display: grid;
+    justify-items: center;
+  }
+  i {
+    font-style: normal;
+  }
+
+  .flag {
+    width: 224px;
+    height: 168px;
+    background: conic-gradient(
+        var(--red) 25%,
+        transparent 0 50%,
+        var(--red) 0 75%,
+        transparent 0
+      )
+      0 0 / 112px 112px;
+  }
+</style>
+
+<!-- Tall ones -->
+<div
+  class="box"
+  style="
+    --x: 0;
+    --y: 0;
+    --w: 1;
+    --h: 4;
+    --c: var(--red);
+    color: var(--bone);
+    font-family: Shoulders;
+    font-weight: 900;
+    align-content: space-evenly;
+  "
+>
+  <span style="font-size: 52px; letter-spacing: 0.06em">Hotel</span>
+  <span class="stack" style="font-size: 262px; line-height: 0.9"
+    ><i>E</i><i>s</i><i>c</i></span
+  >
+  <span
+    style="
+      font-size: 44px;
+      background: var(--bone);
+      color: #c81f08;
+      padding: 0.15em 0.4em;
+    "
+    >Vacancy</span
+  >
+</div>
+<div
+  class="tubes"
+  style="
+    --x: 1;
+    --y: 0;
+    --w: 1;
+    --h: 4;
+    --c: var(--amber);
+    font-family: Shoulders;
+    font-weight: 700;
+    align-content: space-evenly;
+  "
+>
+  <svg
+    class="tube"
+    width="150"
+    height="150"
+    viewBox="0 0 100 100"
+    style="--line: 5"
+  >
+    <path d="M50 8 92 50H69V90H31V50H8Z" />
+  </svg>
+  <span
+    class="tube stack"
+    style="font-size: 176px; line-height: 0.86; --c: var(--red)"
+    ><i>S</i><i>h</i><i>i</i><i>f</i><i>t</i></span
+  >
+  <span class="tube" style="font-size: 60px">Nights</span>
+</div>
+<div
+  class="box"
+  style="
+    --x: 2;
+    --y: 0;
+    --w: 1;
+    --h: 4;
+    --c: var(--bone);
+    color: #141110;
+    font-family: Dela;
+    align-content: space-evenly;
+  "
+>
+  <span class="stack" style="font-size: 158px; line-height: 0.98"
+    ><i>P</i><i>a</i><i>g</i><i>e</i></span
+  >
+  <svg
+    width="130"
+    height="150"
+    viewBox="0 0 100 115"
+    style="--line: 16; color: var(--red)"
+  >
+    <path d="M50 8V104M12 66 50 104 88 66" />
+  </svg>
+  <span style="font-size: 42px">Books</span>
+</div>
+<div
+  class="tubes"
+  style="
+    --x: 3;
+    --y: 0;
+    --w: 1;
+    --h: 4;
+    --c: var(--mint);
+    font-family: Titan;
+    align-content: space-evenly;
+  "
+>
+  <span class="tube stack" style="font-size: 250px; line-height: 0.92"
+    ><i>T</i><i>a</i><i>b</i></span
+  >
+  <span
+    class="tube"
+    style="font-size: 36px; line-height: 1.15; --c: var(--amber)"
+    >Pay it<br />tomorrow</span
+  >
+</div>
+
+<!-- The big one -->
+<div
+  class="tubes"
+  style="
+    --x: 4;
+    --y: 0;
+    --w: 4;
+    --h: 2;
+    --c: var(--red);
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: 34px;
+  "
+>
+  <span
+    class="tube"
+    style="
+      font-family: Shoulders;
+      font-weight: 800;
+      font-size: 232px;
+      line-height: 0.84;
+      text-align: left;
+    "
+    >Space<br /><b style="--c: var(--amber); font-weight: 800" class="tube"
+      >Bar</b
+    ></span
+  >
+  <svg
+    class="tube"
+    width="270"
+    height="380"
+    viewBox="0 0 135 190"
+    style="--line: 5; --c: var(--mint)"
+  >
+    <path d="M10 20H125L68 92ZM68 92V172M34 176H102M31 46H104" />
+    <g style="--c: var(--red)" class="tube">
+      <circle cx="86" cy="36" r="11" />
+      <path d="M93 27 116 2" />
+    </g>
+  </svg>
+</div>
+
+<!-- Square ones -->
+<div
+  class="box"
+  style="
+    --x: 4;
+    --y: 2;
+    --w: 2;
+    --h: 2;
+    --c: var(--amber);
+    color: #2a0b02;
+    font-family: Dela;
+    gap: 14px;
+  "
+>
+  <svg
+    width="270"
+    height="190"
+    viewBox="0 0 270 190"
+    style="--line: 14; color: #c22405"
+  >
+    <path d="M18 92H252C250 142 206 178 135 178S20 142 18 92Z" fill="#c22405" />
+    <path
+      d="M150 84 232 8M118 84 206 2M62 66q-16-18 0-34t0-32M100 66q-16-18 0-34"
+    />
+  </svg>
+  <span style="font-size: 80px">Home Row</span
+  ><span style="font-size: 58px; letter-spacing: 0.09em">Noodles</span>
+</div>
+<div
+  class="tubes"
+  style="
+    --x: 6;
+    --y: 2;
+    --w: 2;
+    --h: 2;
+    --c: var(--mint);
+    font-family: Rubik;
+    font-weight: 700;
+    gap: 10px;
+  "
+>
+  <span class="tube" style="font-size: 112px">Alt</span>
+  <svg
+    width="180"
+    height="180"
+    viewBox="0 0 100 100"
+    stroke="none"
+    style="filter: drop-shadow(0 0 22px var(--mint))"
+  >
+    <path
+      d="M34 4H66V34H96V66H66V96H34V66H4V34H34Z"
+      fill="#c9ffe0"
+      stroke="#4dff9a"
+      stroke-width="5"
+    />
+  </svg>
+  <span class="tube" style="font-size: 72px">Medicine</span>
+</div>
+<div
+  class="tubes"
+  style="
+    --x: 0;
+    --y: 4;
+    --w: 2;
+    --h: 2;
+    --c: var(--amber);
+    font-family: Titan;
+    gap: 4px;
+  "
+>
+  <svg
+    class="tube"
+    width="260"
+    height="210"
+    viewBox="0 0 130 105"
+    style="--line: 5"
+  >
+    <path d="M18 34H92V66Q92 98 55 98T18 66ZM92 44h12q14 0 14 14t-14 14H91" />
+    <path
+      style="--c: var(--red)"
+      class="tube"
+      d="M38 24q-9-9 0-18M56 24q-9-9 0-18M74 24q-9-9 0-18"
+    />
+  </svg>
+  <span class="tube" style="font-size: 164px; --c: var(--red)">F5</span
+  ><span class="tube" style="font-size: 64px">Coffee</span>
+</div>
+<div
+  class="box"
+  style="
+    --x: 2;
+    --y: 4;
+    --w: 2;
+    --h: 2;
+    --c: #f7f3e8;
+    color: #0c5a4d;
+    font-family: Mona;
+    font-weight: 900;
+    gap: 16px;
+  "
+>
+  <span style="font-size: 128px; letter-spacing: -0.05em">Ctrl Z</span>
+  <span
+    style="
+      font-size: 74px;
+      background: #0c5a4d;
+      color: #f7f3e8;
+      padding: 0.12em 0.4em;
+    "
+    >Clinic</span
+  >
+  <span style="font-size: 37px; font-weight: 700; text-transform: none"
+    >We undo anything</span
+  >
+</div>
+<div
+  class="tubes"
+  style="
+    --x: 4;
+    --y: 4;
+    --w: 2;
+    --h: 2;
+    --c: var(--red);
+    font-family: Hand;
+    text-transform: none;
+    gap: 8px;
+  "
+>
+  <span class="tube" style="font-size: 118px; rotate: -5deg">Pause</span>
+  <span
+    class="tube"
+    style="
+      font-size: 118px;
+      rotate: -5deg;
+      --c: var(--amber);
+      margin-top: -22px;
+    "
+    >Break</span
+  >
+  <span
+    class="tube"
+    style="
+      font-family: Shoulders;
+      font-weight: 600;
+      font-size: 104px;
+      letter-spacing: 0.14em;
+      --c: var(--teal);
+    "
+    >MOTEL</span
+  >
+</div>
+<div
+  class="box"
+  style="
+    --x: 6;
+    --y: 4;
+    --w: 2;
+    --h: 2;
+    --c: #120f0e;
+    color: var(--bone);
+    font-family: Mona;
+    font-weight: 800;
+    gap: 30px;
+  "
+>
+  <svg
+    width="230"
+    height="190"
+    viewBox="0 0 230 190"
+    style="stroke: none; fill: var(--red)"
+  >
+    <path
+      d="M0 0H62V54H0ZM84 0H146V54H84ZM168 0H230V54H168ZM28 68H90V122H28ZM112 68H174V122H112ZM56 136H230V190H56Z"
+    />
+  </svg>
+  <span style="font-size: 104px; letter-spacing: -0.03em">Qwerty</span>
+  <span style="font-size: 30px; letter-spacing: 0.13em">Heavy industries</span>
+</div>
+
+<!-- Wide ones -->
+<div
+  class="lamps"
+  style="
+    --x: 0;
+    --y: 6;
+    --w: 2;
+    --h: 1;
+    color: var(--amber);
+    font-family: Pixel;
+    font-size: 88px;
+    line-height: 1.02;
+  "
+>
+  <span>Insert</span><span style="color: var(--red)">Coin</span>
+</div>
+<div
+  class="box"
+  style="
+    --x: 2;
+    --y: 6;
+    --w: 2;
+    --h: 1;
+    --c: var(--red);
+    color: var(--bone);
+    font-family: Barlow;
+    gap: 6px;
+  "
+>
+  <span style="font-size: 90px; white-space: nowrap">Print Screen</span
+  ><span style="font-size: 44px; letter-spacing: 0.1em">Photo in 1 second</span>
+</div>
+<div
+  class="box"
+  style="
+    --x: 4;
+    --y: 6;
+    --w: 2;
+    --h: 1;
+    --c: #e8a413;
+    color: #120d06;
+    font-family: Shoulders;
+    font-weight: 900;
+    gap: 8px;
+  "
+>
+  <span style="font-size: 88px; display: flex; align-items: center; gap: 18px"
+    ><svg width="66" height="55" viewBox="0 0 84 70" style="--line: 15">
+      <path d="M78 35H10M36 8 9 35 36 62" /></svg
+    >Backspace</span
+  ><span style="font-size: 56px; letter-spacing: 0.14em">Self storage</span>
+</div>
+<div
+  class="tubes"
+  style="
+    --x: 6;
+    --y: 6;
+    --w: 2;
+    --h: 1;
+    --c: var(--teal);
+    font-family: Shoulders;
+    font-weight: 800;
+  "
+>
+  <span class="tube" style="font-size: 128px">Caps</span
+  ><span class="tube" style="font-size: 78px; --c: var(--red)">Locksmith</span>
+</div>
+
+<!-- Above the road -->
+<div
+  style="
+    --x: 0;
+    --y: 7;
+    --w: 4;
+    --h: 1;
+    background: #0b4a38;
+    color: #f3fff8;
+    border: 8px solid #dff5ea;
+    border-radius: 22px;
+    font-family: Barlow;
+    grid-template-columns: auto auto auto;
+    align-items: center;
+    gap: 60px;
+    font-size: 120px;
+  "
+>
+  <span style="display: flex; align-items: center; gap: 26px"
+    ><svg width="72" height="110" viewBox="0 0 72 110" style="--line: 17">
+      <path d="M36 102V12M9 40 36 11 63 40" /></svg
+    >Home</span
+  ><i style="width: 7px; height: 150px; background: #dff5ea"></i
+  ><span style="display: flex; align-items: center; gap: 26px"
+    >End<svg width="90" height="110" viewBox="0 0 90 110" style="--line: 17">
+      <path d="M12 100 78 24M34 20H80V66" /></svg
+  ></span>
+</div>
+<div
+  class="lamps"
+  style="
+    --x: 4;
+    --y: 7;
+    --w: 4;
+    --h: 1;
+    color: #ffd9a0;
+    font-family: Shoulders;
+    font-weight: 900;
+    font-size: 216px;
+    grid-template-columns: repeat(3, auto);
+    align-items: center;
+    gap: 64px;
+    letter-spacing: 0.06em;
+  "
+>
+  <span class="flag"></span><span>End</span><span class="flag"></span>
+</div>

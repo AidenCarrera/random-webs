@@ -560,15 +560,15 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/typing-racer",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-25",
     title: "Typing Racer",
     category: "games",
     blurb: "A typing speed test.",
-    accent: "from-orange-200/80 via-red-300/70 to-pink-500/70",
+    accent: "from-orange-200/80 via-orange-400/70 to-red-600/70",
     metadata: {
       title: "Typing Racer - Typing WPM Race",
       description:
-        "Race CPU opponents through neon typing passages in Rookie, Pro, or Cyber mode while tracking live WPM, accuracy, time, rank, and your high score.",
+        "Type to race through a rainy neon city at night. Chase two rivals over one to three laps, keep a clean streak for a boost, or take on your own record in words per minute.",
     },
   },
   {
