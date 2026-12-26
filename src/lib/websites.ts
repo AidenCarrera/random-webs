@@ -44,7 +44,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/algo-race",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-25",
     title: "Algo Race",
     category: "simulations",
     blurb: "Algorithms race to the finish.",
@@ -54,7 +54,7 @@ export const WEBSITES: WebsiteEntry[] = [
     metadata: {
       title: "Algo Race - Sorting Algorithm Visualizer",
       description:
-        "Watch sorting algorithms compete side by side while comparing speed and overall efficiency.",
+        "Pick a winner, then watch six sorting algorithms race in slow motion at their real measured speeds. Change the size and starting order to turn the results upside down.",
     },
   },
   {

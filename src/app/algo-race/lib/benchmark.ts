@@ -1,64 +1,47 @@
-import {
-  BATCH_SAMPLES,
-  BATCH_TARGET_MS,
-  MAX_BATCH_ITERATIONS,
-  MEASURE_BUDGET_MS,
-  MIN_BATCH_SAMPLES,
-  WARMUP_BUDGET_MS,
-  WARMUP_RUNS,
-} from "../config";
-import type { SortRunner } from "../types";
+import type { Sort } from "./sorts";
 
-// Prevents JIT dead-code elimination during timing benchmarks.
-let timingSink = 0;
+const WARMUP_MS = 25;
+const MIN_BATCH_MS = 12;
+const BATCHES = 5;
+const MAX_MS = 120;
 
-const runBatch = (run: SortRunner, data: number[], iterations: number) => {
+/** Browsers blur their clocks, some of them down to a tenth of a second. */
+function getClockStep() {
   const start = performance.now();
-  for (let i = 0; i < iterations; i++) timingSink += run(data)[0];
+  let first = start;
+  while (first === start) first = performance.now();
+  let second = first;
+  while (second === first) second = performance.now();
+  return second - first;
+}
+
+let sink = 0;
+
+function timeBatch(sort: Sort, data: number[], count: number) {
+  const start = performance.now();
+  // Using the results keeps the compiler from skipping the work.
+  for (let i = 0; i < count; i++) sink += sort(data)[0] ?? 0;
   return performance.now() - start;
-};
+}
 
-const calibrateBatch = (run: SortRunner, data: number[]) => {
-  let iterations = 1;
-  for (;;) {
-    const elapsed = runBatch(run, data, iterations);
-    if (elapsed >= BATCH_TARGET_MS || iterations >= MAX_BATCH_ITERATIONS) {
-      return iterations;
-    }
-    // Exponential fallback ensures batch growth when initial time measures as zero.
-    const growth = elapsed > 0 ? (BATCH_TARGET_MS / elapsed) * 1.2 : 8;
-    iterations = Math.min(
-      MAX_BATCH_ITERATIONS,
-      Math.ceil(iterations * Math.max(2, growth)),
-    );
-  }
-};
+/** Milliseconds one run takes, going by the fastest of a few batches. */
+export function measure(sort: Sort, data: number[]) {
+  // Quick sorts are timed many at once, for long enough to trust the clock.
+  const batchMs = Math.max(MIN_BATCH_MS, getClockStep() * 5);
+  const start = performance.now();
+  const isWithin = (limit: number) => performance.now() - start < limit;
 
-export const measureExecutionMs = (run: SortRunner, data: number[]) => {
-  const measureStart = performance.now();
-
-  for (let i = 0; i < WARMUP_RUNS; i++) {
-    timingSink += run(data)[0];
-    if (performance.now() - measureStart >= WARMUP_BUDGET_MS) break;
+  let count = 1;
+  let elapsed = timeBatch(sort, data, count);
+  while (elapsed < batchMs || isWithin(WARMUP_MS)) {
+    if (elapsed < batchMs) count *= 2;
+    elapsed = timeBatch(sort, data, count);
   }
 
-  const iterations = calibrateBatch(run, data);
-
-  let fastest = Number.POSITIVE_INFINITY;
-  for (let sample = 0; sample < BATCH_SAMPLES; sample++) {
-    fastest = Math.min(fastest, runBatch(run, data, iterations) / iterations);
-    if (
-      sample + 1 >= MIN_BATCH_SAMPLES &&
-      performance.now() - measureStart >= MEASURE_BUDGET_MS
-    ) {
-      break;
-    }
+  let fastest = elapsed / count;
+  for (let batch = 0; batch < BATCHES && isWithin(MAX_MS); batch++) {
+    fastest = Math.min(fastest, timeBatch(sort, data, count) / count);
   }
-
-  // The only read of timingSink: keeps the timed calls observable to the
-  // optimizer, and stops the accumulator drifting. Do not remove.
-  if (!Number.isFinite(timingSink)) timingSink = 0;
-
-  // Prevents zero return values when clock resolution cannot capture batch time.
-  return Math.max(fastest, Number.EPSILON);
-};
+  if (!Number.isFinite(sink)) sink = 0;
+  return fastest;
+}

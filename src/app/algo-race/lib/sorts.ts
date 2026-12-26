@@ -1,168 +1,127 @@
-import type { SortRunner } from "../types";
+/** Sorts a copy, and calls back with the live array after every change. */
+export type Sort = (
+  input: number[],
+  onChange?: (values: number[]) => void,
+) => number[];
 
-// Sort implementations. Optional `record` parameter captures state without overhead during unrecorded timing passes.
-export const bubbleSort: SortRunner = (input, record) => {
+export const bubbleSort: Sort = (input, onChange) => {
   const a = [...input];
-  for (let i = 0; i < a.length; i++) {
-    for (let j = 0; j < a.length - i - 1; j++) {
-      if (a[j] > a[j + 1]) {
-        [a[j], a[j + 1]] = [a[j + 1], a[j]];
-        record?.(a);
-      }
+  let isSorted = false;
+  for (let end = a.length - 1; !isSorted; end--) {
+    isSorted = true;
+    for (let i = 0; i < end; i++) {
+      if (a[i] <= a[i + 1]) continue;
+      [a[i], a[i + 1]] = [a[i + 1], a[i]];
+      isSorted = false;
+      onChange?.(a);
     }
   }
   return a;
 };
 
-export const selectionSort: SortRunner = (input, record) => {
+export const selectionSort: Sort = (input, onChange) => {
   const a = [...input];
   for (let i = 0; i < a.length; i++) {
-    let min = i;
+    let smallest = i;
     for (let j = i + 1; j < a.length; j++) {
-      if (a[j] < a[min]) {
-        min = j;
-      }
+      if (a[j] < a[smallest]) smallest = j;
     }
-    if (min !== i) {
-      [a[i], a[min]] = [a[min], a[i]];
-      record?.(a);
-    }
+    if (smallest === i) continue;
+    [a[i], a[smallest]] = [a[smallest], a[i]];
+    onChange?.(a);
   }
   return a;
 };
 
-export const insertionSort: SortRunner = (input, record) => {
+export const insertionSort: Sort = (input, onChange) => {
   const a = [...input];
   for (let i = 1; i < a.length; i++) {
-    const key = a[i];
-    let j = i - 1;
-    while (j >= 0 && a[j] > key) {
-      a[j + 1] = a[j];
-      j = j - 1;
-      record?.(a);
+    const value = a[i];
+    let j = i;
+    for (; j > 0 && a[j - 1] > value; j--) {
+      a[j] = a[j - 1];
+      onChange?.(a);
     }
-    a[j + 1] = key;
-    record?.(a);
+    if (j === i) continue;
+    a[j] = value;
+    onChange?.(a);
   }
   return a;
 };
 
-export const quickSort: SortRunner = (input, record) => {
+export const quickSort: Sort = (input, onChange) => {
   const a = [...input];
 
-  const partition = (low: number, high: number) => {
-    const pivot = a[high];
-    let i = low - 1;
-    for (let j = low; j < high; j++) {
-      if (a[j] < pivot) {
-        i++;
-        [a[i], a[j]] = [a[j], a[i]];
-        record?.(a);
-      }
-    }
-    [a[i + 1], a[high]] = [a[high], a[i + 1]];
-    record?.(a);
-    return i + 1;
+  const swap = (i: number, j: number) => {
+    if (i === j) return;
+    [a[i], a[j]] = [a[j], a[i]];
+    onChange?.(a);
   };
 
   const sort = (low: number, high: number) => {
-    if (low < high) {
-      const pi = partition(low, high);
-      sort(low, pi - 1);
-      sort(pi + 1, high);
+    if (low >= high) return;
+    const pivot = a[high];
+    let middle = low;
+    for (let i = low; i < high; i++) {
+      if (a[i] < pivot) swap(i, middle++);
     }
+    swap(middle, high);
+    sort(low, middle - 1);
+    sort(middle + 1, high);
   };
 
   sort(0, a.length - 1);
   return a;
 };
 
-export const mergeSort: SortRunner = (input, record) => {
+export const mergeSort: Sort = (input, onChange) => {
   const a = [...input];
 
-  const merge = (left: number, mid: number, right: number) => {
-    const n1 = mid - left + 1;
-    const n2 = right - mid;
-    // Preallocated on purpose: this code is what the race measures.
-    // oxlint-disable-next-line unicorn/no-new-array
-    const leftChunk = new Array(n1);
-    // oxlint-disable-next-line unicorn/no-new-array
-    const rightChunk = new Array(n2);
+  const sort = (start: number, end: number) => {
+    if (end - start < 2) return;
+    const middle = (start + end) >> 1;
+    sort(start, middle);
+    sort(middle, end);
 
-    for (let i = 0; i < n1; i++) leftChunk[i] = a[left + i];
-    for (let j = 0; j < n2; j++) rightChunk[j] = a[mid + 1 + j];
-
+    const left = a.slice(start, middle);
+    const right = a.slice(middle, end);
     let i = 0;
     let j = 0;
-    let k = left;
-
-    while (i < n1 && j < n2) {
-      if (leftChunk[i] <= rightChunk[j]) {
-        a[k] = leftChunk[i];
-        i++;
-      } else {
-        a[k] = rightChunk[j];
-        j++;
-      }
-      k++;
-      record?.(a);
-    }
-
-    while (i < n1) {
-      a[k] = leftChunk[i];
-      i++;
-      k++;
-      record?.(a);
-    }
-
-    while (j < n2) {
-      a[k] = rightChunk[j];
-      j++;
-      k++;
-      record?.(a);
+    for (let k = start; k < end; k++) {
+      const takesLeft =
+        j === right.length || (i < left.length && left[i] <= right[j]);
+      a[k] = takesLeft ? left[i++] : right[j++];
+      onChange?.(a);
     }
   };
 
-  const sort = (left: number, right: number) => {
-    if (left >= right) return;
-    const mid = left + Math.floor((right - left) / 2);
-    sort(left, mid);
-    sort(mid + 1, right);
-    merge(left, mid, right);
-  };
-
-  sort(0, a.length - 1);
+  sort(0, a.length);
   return a;
 };
 
-export const heapSort: SortRunner = (input, record) => {
+export const heapSort: Sort = (input, onChange) => {
   const a = [...input];
-  const n = a.length;
 
-  const heapify = (heapSize: number, rootIndex: number) => {
-    let largest = rootIndex;
-    const left = 2 * rootIndex + 1;
-    const right = 2 * rootIndex + 2;
-
-    if (left < heapSize && a[left] > a[largest]) largest = left;
-    if (right < heapSize && a[right] > a[largest]) largest = right;
-
-    if (largest !== rootIndex) {
-      [a[rootIndex], a[largest]] = [a[largest], a[rootIndex]];
-      record?.(a);
-      heapify(heapSize, largest);
-    }
+  const swap = (i: number, j: number) => {
+    [a[i], a[j]] = [a[j], a[i]];
+    onChange?.(a);
   };
 
-  for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
-    heapify(n, i);
-  }
+  const sink = (root: number, end: number) => {
+    const left = root * 2 + 1;
+    const right = left + 1;
+    let largest = root;
+    if (left < end && a[left] > a[largest]) largest = left;
+    if (right < end && a[right] > a[largest]) largest = right;
+    if (largest === root) return;
+    swap(root, largest);
+    sink(largest, end);
+  };
 
-  for (let i = n - 1; i > 0; i--) {
-    [a[0], a[i]] = [a[i], a[0]];
-    record?.(a);
-    heapify(i, 0);
+  for (let i = (a.length >> 1) - 1; i >= 0; i--) sink(i, a.length);
+  for (let end = a.length - 1; end > 0; end--) {
+    swap(0, end);
+    sink(0, end);
   }
-
   return a;
 };
