@@ -1,0 +1,127 @@
+/* The studio itself has no color. All of it comes from the tracks. */
+.root {
+  --ground: #121113;
+  --panel: #1b1a1d;
+  --well: #262529;
+  --raised: #323136;
+  --line: #403e45;
+  --ink: #f4f1ec;
+  --ink-soft: #a9a5ac;
+  --record: #ff4f44;
+  --gap: 0.375rem;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--ground);
+  color: var(--ink);
+  color-scheme: dark;
+  font-size: 0.8125rem;
+  font-stretch: 92%;
+  line-height: 1.3;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.root button {
+  cursor: pointer;
+}
+
+.root button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.root
+  :is(
+    button,
+    select,
+    input,
+    [role="slider"],
+    [role="application"]
+  ):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+/* Lucide's own size is too big for a studio full of buttons. */
+.root button svg:not([viewBox="0 0 1 1"]) {
+  flex: none;
+}
+
+.studio {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: var(--gap);
+  height: 100%;
+  padding: var(--gap);
+  padding-top: max(var(--gap), env(safe-area-inset-top));
+  padding-right: max(var(--gap), env(safe-area-inset-right));
+  padding-bottom: max(var(--gap), env(safe-area-inset-bottom));
+  padding-left: max(var(--gap), env(safe-area-inset-left));
+}
+
+.studio > :first-child + header {
+  grid-column: 1 / -1;
+}
+
+.notice {
+  position: fixed;
+  z-index: 40;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border-radius: 0.625rem;
+  background: var(--ink);
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.5);
+  color: var(--ground);
+  font-weight: 550;
+  transform: translateX(-50%);
+  animation: rise 0.35s var(--ease-out-expo);
+}
+
+.notice button {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.375rem;
+}
+
+.notice svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 1rem);
+  }
+}
+
+@media (min-width: 48rem) and (min-height: 30.01rem) {
+  .studio[data-browsing] {
+    grid-template-columns: 15.5rem minmax(0, 1fr);
+  }
+
+  .studio[data-browsing] > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A phone on its side: rows on the left, pads on the right. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .studio {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notice {
+    animation: none;
+  }
+}

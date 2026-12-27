@@ -1,214 +1,643 @@
-@keyframes gradient-cycle {
-  from {
-    background-position: 0% 0%;
-  }
-  to {
-    background-position: -300% 0%;
-  }
+.root {
+  --red: #ff3a1c;
+  --bone: #f6ecd8;
+  --dim: #b5ad9c;
+  --night: #070a0a;
+
+  position: relative;
+  display: grid;
+  min-height: 100dvh;
+  justify-items: center;
+  overflow: hidden;
+  padding: 1.25rem 1rem;
+  isolation: isolate;
+  background: linear-gradient(#0a1011 20%, #4a1c0c 48%, #0b0d0d 52%);
+  color: var(--bone);
+  touch-action: manipulation;
 }
 
-.root :global(.rolling-grid) {
-  background-position: 0 0;
+.root button:not(:disabled) {
+  cursor: pointer;
 }
 
-.root :global(.liquid-gradient-btn) {
-  background: linear-gradient(
-    90deg,
-    #9333ea,
-    #ec4899,
-    #06b6d4,
-    #ec4899,
-    #9333ea
-  );
-  background-size: 300% 100%;
-  animation: gradient-cycle 10s linear infinite;
+.root button:focus-visible {
+  outline: 2px solid var(--bone);
+  outline-offset: 3px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .root,
-  .root * {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-  }
-
-  .root :global(.rolling-grid) {
-    animation: none !important;
-  }
+.city {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
 }
 
-/* ───────── Synthwave horizon ───────── */
+.city canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: appear 900ms;
+}
 
-.horizon {
-  pointer-events: none;
+/* Keeps the title and the keys readable in front of any sign. */
+.city::after {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-}
-
-.sun {
-  position: absolute;
-  left: 50%;
-  bottom: 38%;
-  width: min(62vmin, 520px);
-  aspect-ratio: 1;
-  border-radius: 9999px;
-  background: linear-gradient(180deg, #fde047 0%, #fb7185 45%, #c026d3 100%);
-  opacity: 0.34;
-  filter: drop-shadow(0 0 60px rgba(236, 72, 153, 0.6));
-  transform: translateX(-50%);
-  -webkit-mask-image: linear-gradient(
-    180deg,
-    #000 0 52%,
-    transparent 52% 56%,
-    #000 56% 64%,
-    transparent 64% 69%,
-    #000 69% 76%,
-    transparent 76% 82%,
-    #000 82% 88%,
-    transparent 88% 95%,
-    #000 95%
-  );
-  mask-image: linear-gradient(
-    180deg,
-    #000 0 52%,
-    transparent 52% 56%,
-    #000 56% 64%,
-    transparent 64% 69%,
-    #000 69% 76%,
-    transparent 76% 82%,
-    #000 82% 88%,
-    transparent 88% 95%,
-    #000 95%
-  );
-}
-
-.floor {
-  position: absolute;
-  left: -50%;
-  right: -50%;
-  bottom: -10%;
-  height: 52%;
-  background-image:
-    linear-gradient(rgba(236, 72, 153, 0.55) 2px, transparent 2px),
-    linear-gradient(90deg, rgba(168, 85, 247, 0.5) 2px, transparent 2px);
-  background-size: 80px 80px;
-  transform: perspective(360px) rotateX(62deg);
-  transform-origin: 50% 0;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 60%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 60%);
-  opacity: 0.35;
-  animation: floor-run 2.4s linear infinite;
-}
-
-@keyframes floor-run {
-  to {
-    background-position:
-      0 80px,
-      0 80px;
-  }
-}
-
-.horizonGlow {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 41%;
-  height: 2px;
   background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(236, 72, 153, 0.7),
-    rgba(34, 211, 238, 0.7),
-    rgba(236, 72, 153, 0.7),
-    transparent
+    rgb(5 8 8 / 0.82),
+    transparent 34% 62%,
+    rgb(5 8 8 / 0.8)
   );
-  box-shadow: 0 0 24px rgba(236, 72, 153, 0.6);
-  opacity: 0.5;
-}
-
-.neonTitle {
-  filter: drop-shadow(0 0 18px rgba(236, 72, 153, 0.35));
-}
-
-/* ───────── Track ───────── */
-
-.gridScroll {
-  animation: grid-scroll 0.8s linear infinite;
-}
-
-@keyframes grid-scroll {
-  to {
-    background-position:
-      -60px 0,
-      -60px 0;
-  }
-}
-
-.lane::before {
   content: "";
-  pointer-events: none;
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 2px;
-  background: repeating-linear-gradient(
-    90deg,
-    rgba(250, 250, 250, 0.16) 0 18px,
-    transparent 18px 36px
+}
+
+/* No title in a race, so more of the skyline shows. */
+.root[data-driving] .city::after {
+  background: linear-gradient(
+    rgb(5 8 8 / 0.35),
+    transparent 20% 62%,
+    rgb(5 8 8 / 0.8)
   );
-  transform: translateY(-50%);
 }
 
-.laneRunning::before {
-  animation: lane-dash 0.5s linear infinite;
-}
-
-@keyframes lane-dash {
-  to {
-    background-position: -36px 0;
+@keyframes appear {
+  from {
+    opacity: 0;
   }
 }
 
-.finish {
+/* A keycap: the button is its base, and ::before the face you press. */
+.key {
+  position: relative;
+  display: grid;
+  padding: 0.75rem 1rem 1.125rem;
+  border-radius: 0.625rem;
+  background: linear-gradient(#1d2121, #0c0f0f);
+  box-shadow:
+    0 0 0 1px #000,
+    0 0.3rem 0 #030404,
+    0 0.6rem 1.25rem rgb(0 0 0 / 0.6);
+  color: var(--bone);
+  isolation: isolate;
+  text-align: left;
+  transition:
+    translate 90ms,
+    box-shadow 90ms,
+    color 150ms;
+}
+
+.key::before {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 0;
-  width: 10px;
-  background: conic-gradient(
-      #f5f5f5 25%,
-      #1e1b2e 0 50%,
-      #f5f5f5 0 75%,
-      #1e1b2e 0
-    )
-    0 0 / 10px 10px;
-  opacity: 0.75;
-  border-radius: 0 0.75rem 0.75rem 0;
+  z-index: -1;
+  inset: 0.1875rem 0.375rem 0.5rem;
+  border-radius: 0.4375rem;
+  background: linear-gradient(#2c3131, #232828);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09);
+  content: "";
+  transition: background 150ms;
 }
 
-.car {
-  filter: drop-shadow(0 0 3px var(--car-glow))
-    drop-shadow(4px 0 5px var(--car-glow));
+.key b {
+  font-weight: 700;
+  line-height: 1.2;
 }
 
-.caret {
-  animation: caret-blink 1s steps(1) infinite;
+.key small {
+  color: var(--dim);
+  font-size: 0.8125rem;
+  font-weight: 500;
 }
 
-@keyframes caret-blink {
-  50% {
-    background-color: transparent;
+/* The chosen key stays down, with its lamp on. */
+.key[aria-pressed="true"],
+.key:active:not(:disabled) {
+  box-shadow:
+    0 0 0 1px #000,
+    0 0.0625rem 0 #030404,
+    0 0 1.5rem rgb(255 58 28 / 0.55);
+  translate: 0 0.25rem;
+}
+
+.key[aria-pressed="true"] {
+  color: var(--red);
+  text-shadow: 0 0 0.75rem rgb(255 58 28 / 0.7);
+}
+
+.key[aria-pressed="true"]::before {
+  background: linear-gradient(#1c1f1f, #171a1a);
+}
+
+.key[aria-pressed="true"] small {
+  color: #ff9c7f;
+}
+
+.key:disabled {
+  color: #7d7a72;
+}
+
+.key:disabled small {
+  color: #8d897f;
+}
+
+.enter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-inline: 1.25rem;
+  background: linear-gradient(#b3200a, #6d1004);
+  color: #fff8ec;
+}
+
+.enter::before {
+  background: linear-gradient(#f4391b, #dd2b0f);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3);
+}
+
+.enter b {
+  font-size: 1.375rem;
+}
+
+.enter svg {
+  width: 1.5rem;
+  stroke-width: 2.5;
+}
+
+.music {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.75rem;
+  padding: 0.4375rem 0.8125rem 0.75rem;
+}
+
+.music svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.menu {
+  display: grid;
+  width: 100%;
+  grid-template-rows: auto minmax(9rem, 1fr) auto auto;
+  justify-items: center;
+  gap: 1rem;
+}
+
+.logo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 1.75rem;
+  padding-top: clamp(1.5rem, 5dvh, 3.5rem);
+  filter: drop-shadow(0 0 1.5rem rgb(0 0 0 / 0.7));
+}
+
+.logo svg {
+  height: clamp(2rem, min(9.5dvh, 8.4vw), 6rem);
+  fill: var(--bone);
+}
+
+.logo svg:first-child path:nth-child(4) {
+  fill: var(--red);
+  filter: drop-shadow(0 0 0.5rem var(--red));
+  animation: blink 1.4s steps(1) infinite;
+}
+
+@keyframes blink {
+  65% {
+    opacity: 0.35;
+  }
+}
+
+.keyboard {
+  display: grid;
+  width: min(100%, 47rem);
+  gap: 0.625rem;
+}
+
+.modes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+
+.modes b {
+  font-size: 1.25rem;
+}
+
+.lastRow {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem;
+}
+
+.laps {
+  display: grid;
+  grid-template-columns: repeat(3, 4.5rem);
+  gap: 0.5rem;
+}
+
+.laps b {
+  font-size: 1.25rem;
+}
+
+.best {
+  padding-block: 0.25rem;
+  color: var(--bone);
+  font-weight: 500;
+}
+
+.race {
+  display: grid;
+  width: min(100%, 60rem);
+  grid-template-rows: minmax(8rem, 1fr) auto auto;
+  gap: 0.75rem;
+}
+
+.track,
+.textPanel,
+.results {
+  border-radius: 0.75rem;
+  background: rgb(7 10 10 / 0.9);
+}
+
+.track {
+  display: grid;
+  padding: 0.375rem 1rem;
+}
+
+.lane {
+  display: grid;
+  grid-template-columns: 4.25rem 1fr;
+  align-items: center;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+/* The checkered line is at the end of every lane. */
+.lane > div {
+  --car: 3.25rem;
+
+  height: 1.5rem;
+  background:
+    conic-gradient(var(--bone) 25%, #16191a 0 50%, var(--bone) 0 75%, #16191a 0)
+      100% 0 / 0.75rem 0.75rem repeat-y,
+    linear-gradient(rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.13)) 0
+      1.3125rem / 100% 1px no-repeat;
+  container-type: inline-size;
+}
+
+.lane > div > div {
+  display: grid;
+  width: var(--car);
+  height: 100%;
+  align-items: center;
+  translate: calc(var(--progress) * (100cqw - var(--car))) 0;
+  transition: translate 150ms linear;
+}
+
+.view {
+  display: grid;
+  place-items: center;
+}
+
+.countdown {
+  font-size: clamp(6rem, 22dvh, 12rem);
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 0 3rem rgb(255 58 28 / 0.9);
+  transform: skewX(-12deg);
+  animation: count 1s var(--ease-out-expo);
+}
+
+@keyframes count {
+  from {
+    opacity: 0;
+    scale: 1.8;
+  }
+}
+
+.stats {
+  display: flex;
+  align-items: end;
+  padding: 0 0.5rem 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  text-shadow: 0 0 0.5rem #000;
+}
+
+.stats > div {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(1rem, 4vw, 2.25rem);
+}
+
+.stats span > b {
+  font-size: 2.25rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.stats .key {
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+  margin-left: auto;
+  padding: 0.375rem 1rem 0.75rem;
+}
+
+.textPanel {
+  position: relative;
+  overflow: hidden;
+  padding: 1.25rem 1.5rem;
+}
+
+.text {
+  position: relative;
+  max-height: 4lh;
+  overflow: hidden;
+  color: #cfc7b6;
+  font-family: var(--font-text), monospace;
+  font-size: 1.3125rem;
+  font-stretch: 87.5%;
+  line-height: 1.8;
+  /* Gives the space at the end of a line a width, so it can be marked. */
+  white-space: break-spaces;
+  transition: opacity 300ms;
+}
+
+.textPanel[data-waiting] .text {
+  opacity: 0.6;
+}
+
+.text > :first-child {
+  color: #ff8a5c;
+}
+
+.text > :nth-child(2) {
+  border-radius: 0.2em;
+  background: var(--red);
+  box-shadow:
+    0 0 0 0.12em var(--red),
+    0 0 1rem rgb(255 58 28 / 0.8);
+  color: #190400;
+}
+
+.text > [data-wrong] {
+  animation: wrong 500ms;
+}
+
+@keyframes wrong {
+  from {
+    background: #fff;
+    box-shadow: 0 0 0 0.3em #fff;
+  }
+}
+
+/* Covers the text, so a tap on it brings up the keyboard. */
+.textPanel input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  font-size: 1rem;
+  opacity: 0;
+}
+
+.textPanel:not(:focus-within)::after {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(7 10 10 / 0.88);
+  content: "Click here to keep typing";
+  font-size: 1.25rem;
+  pointer-events: none;
+}
+
+.results {
+  display: grid;
+  justify-items: center;
+  justify-self: center;
+  width: min(100%, 32rem);
+  gap: 0.875rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+  animation: count 500ms var(--ease-out-expo);
+}
+
+.results h2 {
+  color: var(--red);
+  font-size: 2.75rem;
+  font-weight: 900;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.results h2:focus {
+  outline: none;
+}
+
+.results h2 small {
+  display: block;
+  color: var(--bone);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.results ol {
+  width: 100%;
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.results li {
+  display: grid;
+  grid-template-columns: 1fr 6rem 5rem;
+  padding: 0.375rem 0.75rem;
+  color: #cfc7b6;
+  text-align: right;
+}
+
+.results li > :first-child {
+  text-align: left;
+}
+
+.results [data-you] {
+  border-radius: 0.375rem;
+  background: rgb(255 58 28 / 0.18);
+  color: #ff8a6b;
+  font-weight: 800;
+}
+
+.results > div {
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem;
+}
+
+@media (hover: hover) {
+  .key:hover:not(:disabled, [aria-pressed="true"])::before {
+    background: linear-gradient(#3a4040, #2d3333);
+  }
+
+  .enter:hover:not(:disabled)::before {
+    background: linear-gradient(#ff5030, #ef3517);
+  }
+}
+
+@media (max-width: 639px) {
+  .root {
+    padding: 1rem 0.75rem;
+  }
+
+  .logo {
+    padding-top: 2.75rem;
+  }
+
+  .logo svg {
+    height: 4.25rem;
+  }
+
+  .modes {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .laps {
+    grid-template-columns: repeat(3, 3.5rem);
+  }
+
+  .enter b {
+    font-size: 1.125rem;
+  }
+
+  .enter {
+    padding-inline: 1rem;
+    gap: 0.5rem;
+  }
+
+  /* Everything has to fit above the phone's own keyboard. */
+  .race {
+    grid-template-rows: 9.5rem auto auto;
+    align-content: start;
+    gap: 0.375rem;
+  }
+
+  .track {
+    padding: 0.25rem 0.75rem;
+  }
+
+  .lane {
+    grid-template-columns: 3.5rem 1fr;
+    font-size: 0.75rem;
+  }
+
+  .lane > div {
+    --car: 2.25rem;
+
+    height: 1.125rem;
+    background-position:
+      100% 0,
+      0 1rem;
+    background-size:
+      0.5625rem 0.5625rem,
+      100% 1px;
+  }
+
+  .stats > div {
+    gap: 0.875rem;
+  }
+
+  .stats span > b {
+    font-size: 1.5rem;
+  }
+
+  .textPanel {
+    padding: 0.625rem 0.875rem;
+  }
+
+  .text {
+    max-height: 3lh;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+
+  .countdown {
+    font-size: 6rem;
+  }
+}
+
+/* The stats become a tab on the text, and the car drives right beside it. */
+@media (min-width: 960px), (min-width: 640px) and (max-height: 460px) {
+  .stats {
+    --height: 3.125rem;
+
+    height: var(--height);
+    margin-top: calc(-1 * var(--height) - 0.75rem);
+    padding: 0;
+  }
+
+  .stats > div {
+    gap: 1.25rem;
+    padding: 0.625rem 1.25rem 0 1.5rem;
+    border-radius: 0.75rem 0.75rem 0 0;
+    background: rgb(7 10 10 / 0.9);
+  }
+
+  .stats span > b {
+    font-size: 1.875rem;
+  }
+
+  .stats .key {
+    margin-bottom: 0.875rem;
+  }
+
+  .stats + .textPanel {
+    border-top-left-radius: 0;
+  }
+}
+
+/* Phones on their side. */
+@media (max-height: 460px) {
+  .root {
+    padding-block: 0.5rem;
+  }
+
+  .menu,
+  .race {
+    gap: 0.375rem;
+  }
+
+  .menu {
+    grid-template-rows: auto minmax(5rem, 1fr) auto auto;
+  }
+
+  .logo {
+    padding-top: 0;
+  }
+
+  .logo svg {
+    height: 2.25rem;
+  }
+
+  .race {
+    grid-template-rows: minmax(5rem, 1fr) auto auto;
+  }
+
+  .track {
+    padding-block: 0.125rem;
+  }
+
+  .text {
+    max-height: 2lh;
+  }
+
+  .countdown {
+    font-size: 5rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .floor,
-  .gridScroll,
-  .laneRunning::before,
-  .caret {
-    animation: none;
+  .root *:not([data-wrong]) {
+    animation: none !important;
   }
 }

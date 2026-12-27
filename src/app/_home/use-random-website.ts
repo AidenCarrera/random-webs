@@ -1,34 +1,36 @@
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-import {
-  markWebsiteRevealed,
-  readRevealedWebsites,
-} from "@/lib/revealed-websites";
-import { WEBSITES } from "@/lib/websites";
+import { readRevealedWebsites } from "@/lib/revealed-websites";
+import type { WebsiteEntry } from "@/lib/websites";
+
+type Destination = Pick<WebsiteEntry, "path" | "title">;
+
+// Long enough to see where you are going.
+const DEPARTURE_MS = 900;
 
 // Prefers undiscovered websites, so nothing repeats until everything is found.
-function pickRandomWebsitePath() {
+function pickRandomWebsite(websites: Destination[]) {
   const revealed = readRevealedWebsites();
-  const undiscovered = WEBSITES.filter(({ path }) => !revealed.includes(path));
-  const candidates = undiscovered.length > 0 ? undiscovered : WEBSITES;
+  const undiscovered = websites.filter(({ path }) => !revealed.includes(path));
+  const candidates = undiscovered.length > 0 ? undiscovered : websites;
 
-  return candidates[Math.floor(Math.random() * candidates.length)].path;
+  return candidates[Math.floor(Math.random() * candidates.length)];
 }
 
-export function useRandomWebsite() {
+export function useRandomWebsite(websites: Destination[]) {
   const router = useRouter();
-  const [destination, setDestination] = useState<string | null>(null);
+  const [destination, setDestination] = useState<Destination | null>(null);
 
-  const visitRandomWebsite = () => {
-    const path = pickRandomWebsitePath();
-    markWebsiteRevealed(path);
-    setDestination(path);
-    router.prefetch(path);
+  useEffect(() => {
+    if (!destination) return;
+    router.prefetch(destination.path);
+    const timer = setTimeout(() => router.push(destination.path), DEPARTURE_MS);
+    return () => clearTimeout(timer);
+  }, [destination, router]);
 
-    // Hold briefly so the loading state is visible.
-    window.setTimeout(() => router.push(path), 500);
+  return {
+    destination,
+    visitRandom: () => setDestination(pickRandomWebsite(websites)),
   };
-
-  return { destination, visitRandomWebsite };
 }

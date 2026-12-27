@@ -1,139 +1,191 @@
 import { describe, expect, test } from "vitest";
 
+import { Labyrinth } from "../../src/app/maze-generator/lib/labyrinth";
 import {
   createMaze,
-  DIRECTIONS,
-  E,
-  generateMaze,
-  neighbor,
-  passage,
-  solveMaze,
-  W,
-  type Algorithm,
+  findDoor,
+  getDoors,
   type Maze,
-  type Solver,
 } from "../../src/app/maze-generator/lib/maze";
+import {
+  draftMaze,
+  METHODS,
+  type Draft,
+  type Method,
+} from "../../src/app/maze-generator/lib/methods";
+import {
+  createPlan,
+  SHAPES,
+  type Shape,
+} from "../../src/app/maze-generator/lib/plans";
+import {
+  measureDepths,
+  SOLVERS,
+  startSearch,
+} from "../../src/app/maze-generator/lib/solvers";
 import { seedRandom } from "./seeded-random";
 
-const COLS = 13;
-const ROWS = 9;
-const LAST = COLS * ROWS - 1;
-const ALGORITHMS: Algorithm[] = ["backtracker", "prim", "kruskal"];
-const SOLVERS: Solver[] = ["dfs", "bfs", "astar"];
-const SEEDS = [1, 2, 3, 4, 5];
+const SEEDS = [1, 2, 3];
 
-function generate(algorithm: Algorithm, loops: boolean, seed: number) {
+function draft(shape: Shape, method: Method, loops: number, seed: number) {
   seedRandom(seed);
-  const maze = createMaze(COLS, ROWS);
-  for (const _ of generateMaze(maze, algorithm, loops));
-  return maze;
+  const maze = createMaze(createPlan(shape, 12));
+  const progress: Draft = { dug: new Set(), waiting: new Set(), head: 0 };
+  for (const _ of draftMaze(maze, progress, method, loops));
+  return { maze, progress };
 }
-
-function solve(maze: Maze, solver: Solver, source: number, target: number) {
-  const search = solveMaze(maze, solver, source, target);
-  let distance = -1;
-  let step = search.next();
-  while (!step.done) {
-    distance = step.value.distance;
-    step = search.next();
-  }
-  return { path: step.value, distance };
-}
-
-const openNeighbors = (maze: Maze, cell: number) =>
-  [0, 1, 2, 3]
-    .map((direction) => passage(maze, cell, direction))
-    .filter((next) => next >= 0);
-
-const countPassages = (maze: Maze) =>
-  Array.from(maze.walls.keys()).reduce(
-    (sum, cell) => sum + openNeighbors(maze, cell).length,
-    0,
-  ) / 2;
 
 /** Distances by plain relaxation, to check the solvers against. */
-function distancesFrom(maze: Maze, source: number) {
-  const distances = Array<number>(maze.walls.length).fill(Infinity);
-  distances[source] = 0;
-  for (let changed = true; changed;) {
-    changed = false;
-    for (let cell = 0; cell < distances.length; cell += 1) {
-      for (const next of openNeighbors(maze, cell)) {
-        if (distances[cell] + 1 < distances[next]) {
-          distances[next] = distances[cell] + 1;
-          changed = true;
-        }
+function measure(maze: Maze, from: number, getNext = getDoors) {
+  const distances = maze.rooms.map(() => Infinity);
+  distances[from] = 0;
+  for (let hasChanged = true; hasChanged;) {
+    hasChanged = false;
+    distances.forEach((distance, room) => {
+      for (const next of getNext(maze, room)) {
+        if (distance + 1 >= distances[next]) continue;
+        distances[next] = distance + 1;
+        hasChanged = true;
       }
-    }
+    });
   }
   return distances;
 }
 
-describe.each(ALGORITHMS)("%s", (algorithm) => {
-  test.each(SEEDS)("carves one route between any two cells (%i)", (seed) => {
-    const maze = generate(algorithm, false, seed);
+const countDoors = (maze: Maze) =>
+  maze.rooms.reduce((sum, _, room) => sum + getDoors(maze, room).length, 0) / 2;
 
-    // Connected with one passage fewer than cells: a tree, so no loops.
-    expect(Math.max(...distancesFrom(maze, 0))).toBeLessThan(Infinity);
-    expect(countPassages(maze)).toBe(LAST);
-    expect([...maze.order].sort((a, b) => a - b)).toEqual([
-      ...maze.order.keys(),
-    ]);
-  });
-
-  test.each(SEEDS)("adds loops without breaking walls (%i)", (seed) => {
-    const maze = generate(algorithm, true, seed);
-    expect(countPassages(maze)).toBeGreaterThan(LAST);
-
-    for (let cell = 0; cell <= LAST; cell += 1) {
-      DIRECTIONS.forEach(({ bit, opposite }, direction) => {
-        const next = neighbor(maze, cell, direction);
-        const open = (maze.walls[cell] & bit) === 0;
-        if (next >= 0) {
-          expect((maze.walls[next] & opposite) === 0).toBe(open);
-        } else {
-          // Only the entrance and exit open to the outside.
-          const isGate =
-            (cell === 0 && bit === W) || (cell === LAST && bit === E);
-          expect(open).toBe(isGate);
-        }
-      });
-    }
-  });
-});
-
-describe.each(SOLVERS)("%s", (solver) => {
-  test.each(SEEDS)("finds a walkable route (%i)", (seed) => {
-    const maze = generate("prim", true, seed);
-    const { path, distance } = solve(maze, solver, 0, LAST);
-
-    expect(path[0]).toBe(0);
-    expect(path.at(-1)).toBe(LAST);
-    expect(new Set(path).size).toBe(path.length);
-    expect(distance).toBe(path.length - 1);
-    for (let i = 1; i < path.length; i += 1) {
-      expect(openNeighbors(maze, path[i - 1])).toContain(path[i]);
-    }
-  });
-
-  test("gives up when the target is walled off", () => {
-    expect(solve(createMaze(4, 4), solver, 0, 15).path).toEqual([]);
-  });
-});
-
-test.each(["bfs", "astar"] as const)(
-  "%s finds the shortest route",
-  (solver) => {
-    for (const algorithm of ALGORITHMS) {
-      for (const seed of SEEDS) {
-        const maze = generate(algorithm, true, seed);
-        const source = 5 * COLS + 6;
-        const distances = distancesFrom(maze, source);
-        const lengths = distances.map(
-          (_, target) => solve(maze, solver, source, target).path.length - 1,
-        );
-        expect(lengths).toEqual(distances);
+describe.each(SHAPES)("%s", (shape) => {
+  test("has no rooms that are cut off, at any size", () => {
+    for (let size = 8; size <= 32; size++) {
+      const maze = createMaze(createPlan(shape, size));
+      const distances = measure(maze, 0, ({ rooms }, room) =>
+        rooms[room].neighbors.map((next) => next.room),
+      );
+      expect(Math.max(...distances), `size ${size}`).toBeLessThan(Infinity);
+      // Rooms that only touch at a corner, or overlap, would break this.
+      for (const { rooms } of maze.walls) {
+        expect(rooms.length).toBeLessThanOrEqual(2);
       }
     }
-  },
-);
+  });
+
+  test.each(METHODS)("has one way between any two rooms by $name", (method) => {
+    for (const seed of SEEDS) {
+      const { maze, progress } = draft(shape, method, 0, seed);
+      expect(Math.max(...measure(maze, 0))).toBeLessThan(Infinity);
+      // One door less than there are rooms, so there are no loops.
+      expect(countDoors(maze)).toBe(maze.rooms.length - 1);
+      expect(progress.dug.size).toBe(maze.rooms.length);
+      expect(progress.waiting.size).toBe(0);
+    }
+  });
+
+  test("gets more ways around with loops", () => {
+    const { maze } = draft(shape, METHODS[0], 1, 4);
+    expect(countDoors(maze)).toBeGreaterThan(maze.rooms.length + 3);
+  });
+
+  test("is solved by every solver, and the shortest way by two", () => {
+    for (const seed of SEEDS) {
+      const { maze } = draft(shape, METHODS[1], 0.6, seed);
+      const from = Math.floor(maze.rooms.length / 3);
+      const distances = measure(maze, from);
+      for (let to = 0; to < maze.rooms.length; to += 7) {
+        SOLVERS.forEach(({ order }, solver) => {
+          const steps = startSearch(maze, solver, from, to);
+          let last = 0;
+          let step = steps.next();
+          while (!step.done) {
+            last = step.value.distance;
+            step = steps.next();
+          }
+          const route = step.value;
+          expect(route[0]).toBe(from);
+          expect(route.at(-1)).toBe(to);
+          expect(last).toBe(route.length - 1);
+          route.slice(1).forEach((room, index) => {
+            expect(getDoors(maze, route[index])).toContain(room);
+          });
+          if (order !== "last") expect(route.length - 1).toBe(distances[to]);
+        });
+      }
+    }
+  });
+});
+
+test("solvers give up when there is no way", () => {
+  const maze = createMaze(createPlan("Hexagon", 8));
+  const steps = startSearch(maze, 1, maze.start, maze.exit);
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  expect(step.value).toEqual([]);
+});
+
+test("the best guess searches less than a flood", () => {
+  const count = (solver: number) => {
+    const { maze } = draft("Square", METHODS[1], 1, 9);
+    return [...startSearch(maze, solver, maze.start, maze.exit)].length;
+  };
+  expect(count(2)).toBeLessThan(count(1));
+});
+
+test("depths are the fewest steps to every room", () => {
+  const { maze } = draft("Round", METHODS[0], 0.5, 5);
+  const depths = measureDepths(maze, maze.start);
+  measure(maze, maze.start).forEach((distance, room) => {
+    expect(depths.get(room)).toBe(distance);
+  });
+});
+
+test("walks out along a route, and only keeps the way without detours", () => {
+  seedRandom(6);
+  const labyrinth = new Labyrinth(createPlan("Square", 8), METHODS[0], 0);
+  labyrinth.finishDraft();
+  const { maze } = labyrinth;
+  const getCenter = (room: number) => maze.rooms[room].center;
+  const walkTo = (room: number) => {
+    const from = getCenter(labyrinth.explorer.room);
+    const to = getCenter(room);
+    const heading = { x: (to.x - from.x) * 99, y: (to.y - from.y) * 99 };
+    // One room takes a seventh of a second.
+    labyrinth.update(0.08, heading);
+    labyrinth.update(0.08, null);
+    expect(labyrinth.explorer.room).toBe(room);
+  };
+
+  labyrinth.solve(1);
+  labyrinth.update(9, null);
+  const route = labyrinth.search!.route!;
+  // Goes one step back on the way, which shouldn't stay on the path.
+  walkTo(route[1]);
+  walkTo(route[2]);
+  walkTo(route[1]);
+  expect(labyrinth.path).toEqual(new Set(route.slice(0, 2)));
+  expect(labyrinth.visited).toEqual(new Set(route.slice(0, 3)));
+  route.slice(2).forEach(walkTo);
+
+  expect(labyrinth.path).toEqual(new Set(route));
+  const best = route.length - 1;
+  expect(labyrinth.status).toMatchObject({
+    phase: "escaped",
+    steps: best + 2,
+    best,
+  });
+  labyrinth.restart();
+  expect(labyrinth.status).toMatchObject({ phase: "open", steps: 0 });
+});
+
+describe("findDoor", () => {
+  test("takes the door that fits best, but never a wall", () => {
+    const maze = createMaze(createPlan("Square", 8));
+    const right = { x: 9, y: 1 };
+    expect(findDoor(maze, 0, right)).toBeNull();
+    for (const wall of maze.walls) wall.isStanding = false;
+    expect(findDoor(maze, 0, right)).toBe(1);
+    expect(findDoor(maze, 0, { x: 1, y: 9 })).toBe(8);
+    expect(findDoor(maze, 0, { x: -5, y: -5 })).toBeNull();
+    // Already closer than the next room is.
+    expect(findDoor(maze, 0, { x: 0.3, y: 0 })).toBeNull();
+  });
+});

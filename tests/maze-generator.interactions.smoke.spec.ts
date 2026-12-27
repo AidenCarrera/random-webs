@@ -1,32 +1,19 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("maze generator interactions", () => {
-  test("drafts a maze and solves it with each solver", async ({ page }) => {
-    await page.goto("/maze-generator", { waitUntil: "domcontentloaded" });
-    await expect(
-      page.getByRole("heading", { name: "Labyrinth" }),
-    ).toBeVisible();
-    await page.waitForTimeout(500);
+test("builds a maze and solves it", async ({ page }) => {
+  await page.goto("/maze-generator");
+  await page.getByRole("button", { name: "Skip ahead" }).click();
+  await page.getByRole("button", { name: "A*" }).click();
+  await expect(page.getByText(/The way out takes \d+ steps/)).toBeVisible();
+});
 
-    await page.getByRole("radio", { name: "Small" }).click();
-    await page.getByRole("button", { name: "Finish drafting" }).click();
-    await expect(page.getByText("Ready to explore")).toBeVisible();
+test("keeps custom colors after a reload", async ({ page }) => {
+  await page.goto("/maze-generator");
+  const walls = page.getByLabel("Wall color");
+  await walls.fill("#ffd700");
+  // Light walls turn the page dark.
+  await expect(page.locator("main")).toHaveAttribute("data-dark");
 
-    await page.getByRole("button", { name: "Solve with BFS" }).click();
-    await expect(page.getByText(/Solved in \d+ steps/)).toBeVisible({
-      timeout: 10_000,
-    });
-
-    // Picking another solver redraws the search that is on the sheet.
-    for (const [label, name] of [
-      ["Depth-first search", "DFS"],
-      ["A-star search", "A*"],
-    ]) {
-      await page.getByRole("radio", { name: label }).click();
-      await expect(page.getByText(`${name} searching…`)).toBeVisible();
-      await expect(page.getByText(/Solved in \d+ steps/)).toBeVisible({
-        timeout: 10_000,
-      });
-    }
-  });
+  await page.reload();
+  await expect(walls).toHaveValue("#ffd700");
 });

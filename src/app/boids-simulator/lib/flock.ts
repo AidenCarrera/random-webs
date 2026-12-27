@@ -1,433 +1,375 @@
-import { BASE_FRAME_DURATION, MAX_SEPARATION_FORCE } from "../constants";
-import type { BoidsSettings, Flock, PointerState } from "../types";
-import { pickBoidColor } from "./palette";
-import { SORTED_STRIDE, type SpatialGrid } from "./spatial-grid";
-import { clampSpeed, createVector, steerToward } from "./steering";
+import { Grid, STRIDE } from "./grid";
+import type { Rules } from "./rules";
+import type { Settings } from "./settings";
+import { WALL_REACH, Walls } from "./walls";
 
-/** Trail points kept per boid; sizes the ring buffer on every boid. */
-export const TRAIL_CAPACITY = 22;
+export const COLOR_COUNT = 6;
 
-const VELOCITY_RETENTION = 0.996;
-const WANDER_LIMIT = 0.7;
-const WANDER_JITTER = 0.09;
-const WANDER_WEIGHT = 0.22;
-/** Floor on how much a distant neighbor still counts toward a rule. */
-const MINIMUM_VISION_WEIGHT = 0.02;
-const POINTER_RADIUS = 280;
-const POINTER_STRENGTH = 0.19;
-/** How far past an edge a boid travels before wrapping to the other side. */
+/** Boids leave the screen completely before they come back on the other side. */
 const WRAP_MARGIN = 10;
-/** Inset of the reflecting walls so a bouncing boid stays fully on screen. */
 const BOUNCE_MARGIN = 6;
-const SCATTER_MIN_SPEED = 3;
-const SCATTER_SPEED_RANGE = 4;
 
-/** Neighbor cell offsets per axis, deduplicated when grid spans are narrower than 3 cells. */
-const WRAP_OFFSETS = [[-1], [-1, 0], [-1, 0, 1]] as const;
+const WANDER_LIMIT = 0.7;
+const WANDER_CHANGE = 0.09;
+const WANDER_FORCE = 0.22;
+const SPEED_KEPT = 0.996;
+const MIN_WEIGHT = 0.02;
 
-// Scratch vectors shared by the hot loop; `stepFlock` runs synchronously.
-const alignment = createVector();
-const cohesion = createVector();
-const separation = createVector();
-const velocity = createVector();
+const POINTER_REACH = 280;
+const POINTER_FORCE = 0.19;
+const WALL_FORCE = 0.5;
+const WALL_MARGIN = 9;
 
-const wrapOffsets = (span: number) => WRAP_OFFSETS[Math.min(span, 3) - 1];
+const HAWK_SIGHT = 320;
+const HAWK_REACH = 120;
+const HAWK_FORCE = 0.55;
+const HAWK_AGILITY = 0.05;
 
-/** Scales a frame's elapsed time to 60 Hz steps so motion is refresh-rate independent. */
-export function getFrameScale(elapsedMilliseconds: number) {
-  return Math.min(1.8, Math.max(0, elapsedMilliseconds / BASE_FRAME_DURATION));
-}
-
-/** Separation only pushes within a fraction of the vision radius, scaled by its force. */
-export function getSeparationRadius(
-  boidVision: number,
-  separationForce: number,
-) {
-  if (boidVision <= 0 || separationForce <= 0) return 0;
-  const forceProgress = Math.min(1, separationForce / MAX_SEPARATION_FORCE);
-  return boidVision * forceProgress * 0.9;
-}
-
-function allocate(capacity: number): Flock {
-  return {
-    count: 0,
-    capacity,
-    x: new Float32Array(capacity),
-    y: new Float32Array(capacity),
-    vx: new Float32Array(capacity),
-    vy: new Float32Array(capacity),
-    phase: new Float32Array(capacity),
-    size: new Float32Array(capacity),
-    wander: new Float32Array(capacity),
-    color: new Uint16Array(capacity),
-    trail: new Float32Array(capacity * TRAIL_CAPACITY * 2),
-    trailStart: new Uint8Array(capacity),
-    trailLength: new Uint8Array(capacity),
-  };
-}
-
-/** Moves the live boids into wider buffers, doubling so growth stays amortized. */
-function grow(flock: Flock, capacity: number) {
-  const next = allocate(Math.max(capacity, flock.capacity * 2));
-  next.count = flock.count;
-  next.x.set(flock.x);
-  next.y.set(flock.y);
-  next.vx.set(flock.vx);
-  next.vy.set(flock.vy);
-  next.phase.set(flock.phase);
-  next.size.set(flock.size);
-  next.wander.set(flock.wander);
-  next.color.set(flock.color);
-  next.trail.set(flock.trail);
-  next.trailStart.set(flock.trailStart);
-  next.trailLength.set(flock.trailLength);
-  Object.assign(flock, next);
-}
-
-function spawnBoid(
-  flock: Flock,
-  index: number,
-  width: number,
-  height: number,
-  settings: BoidsSettings,
-) {
-  const angle = Math.random() * Math.PI * 2;
-  const radius = Math.min(width, height) * (0.08 + Math.random() * 0.28);
-  const x = width / 2 + Math.cos(angle) * radius;
-  const y = height / 2 + Math.sin(angle) * radius;
-  const heading = angle + Math.PI / 2 + (Math.random() - 0.5) * 1.4;
-  const speed =
-    settings.minSpeed +
-    Math.random() * Math.max(0, settings.maxSpeed - settings.minSpeed);
-
-  flock.x[index] = x;
-  flock.y[index] = y;
-  flock.vx[index] = Math.cos(heading) * speed;
-  flock.vy[index] = Math.sin(heading) * speed;
-  flock.phase[index] = Math.random() * Math.PI * 2;
-  flock.size[index] = 5.2 + Math.random() * 3.2;
-  flock.color[index] = pickBoidColor();
-  flock.wander[index] = (Math.random() - 0.5) * 0.4;
-  flock.trail[index * TRAIL_CAPACITY * 2] = x;
-  flock.trail[index * TRAIL_CAPACITY * 2 + 1] = y;
-  flock.trailStart[index] = 0;
-  flock.trailLength[index] = 1;
-}
-
-export function resizeFlock(
-  flock: Flock,
-  count: number,
-  width: number,
-  height: number,
-  settings: BoidsSettings,
-) {
-  if (count > flock.capacity) grow(flock, count);
-  for (let index = flock.count; index < count; index += 1) {
-    spawnBoid(flock, index, width, height, settings);
-  }
-  flock.count = count;
-}
-
-export function createFlock(
-  count: number,
-  width: number,
-  height: number,
-  settings: BoidsSettings,
-) {
-  const flock = allocate(Math.max(1, count));
-  resizeFlock(flock, count, width, height, settings);
-  return flock;
-}
-
-/** Placeholder flock for before the canvas has been measured. */
-export const createEmptyFlock = () => allocate(1);
-
-/** Keeps the flock in frame after the canvas changes size. */
-export function scaleFlock(flock: Flock, scaleX: number, scaleY: number) {
-  const { trail, trailLength, trailStart, x, y } = flock;
-  for (let index = 0; index < flock.count; index += 1) {
-    x[index] *= scaleX;
-    y[index] *= scaleY;
-    const base = index * TRAIL_CAPACITY * 2;
-    for (let point = 0; point < trailLength[index]; point += 1) {
-      const slot = base + (((trailStart[index] + point) % TRAIL_CAPACITY) << 1);
-      trail[slot] *= scaleX;
-      trail[slot + 1] *= scaleY;
-    }
-  }
-}
-
-export function scatterFlock(flock: Flock) {
-  const { vx, vy } = flock;
-  for (let index = 0; index < flock.count; index += 1) {
-    const angle = Math.random() * Math.PI * 2;
-    const speed = SCATTER_MIN_SPEED + Math.random() * SCATTER_SPEED_RANGE;
-    vx[index] = Math.cos(angle) * speed;
-    vy[index] = Math.sin(angle) * speed;
-  }
-}
-
-export type FlockStep = {
-  flock: Flock;
-  /** Reflects boids off the canvas edges instead of wrapping them around it. */
-  bounceEdges: boolean;
-  /** Frame length in 60 Hz steps, from `getFrameScale`. */
-  delta: number;
-  grid: SpatialGrid;
-  height: number;
-  pointer: PointerState;
-  settings: BoidsSettings;
-  width: number;
+export type Pointer = {
+  x: number;
+  y: number;
+  /** 1 draws boids in, -1 drives them off, and 0 leaves them alone. */
+  pull: number;
 };
 
-/**
- * Advances the flock by one frame using spatial grid double-buffering for index-independent behavior.
- * Returns total neighbor count for performance metrics.
- */
-export function stepFlock(step: FlockStep) {
-  const { bounceEdges, delta, flock, grid, height, pointer, settings, width } =
-    step;
-  const count = flock.count;
-  const { phase, trail, trailLength, trailStart, vx, vy, wander, x, y } = flock;
+/** Which rows or columns to search, without going around to one twice. */
+function getOffsets(cells: number, hasBounce: boolean) {
+  if (hasBounce || cells >= 3) return [-1, 0, 1];
+  return cells === 2 ? [0, 1] : [0];
+}
 
-  // Cache settings in local variables for tight loop performance.
-  const vision = settings.boidVision;
-  const accuracy = settings.movementAccuracy;
-  const maxSpeed = settings.maxSpeed;
-  const minSpeed = settings.minSpeed;
-  const steeringForce = settings.steeringForce;
-  const alignmentForce = settings.alignmentForce;
-  const cohesionForce = settings.cohesionForce;
-  const separationForce = settings.separationForce;
-  const perceptionSquared = vision * vision;
-  const inverseVision = vision > 0 ? 1 / vision : 0;
-  const separationRadius = getSeparationRadius(vision, separationForce);
-  const separationRadiusSquared = separationRadius * separationRadius;
-  const inverseSeparationRadius =
-    separationRadius > 0 ? 1 / separationRadius : 0;
-  // Bouncing has no seam to measure across, so no separation ever beats these.
-  const halfWidth = bounceEdges ? Infinity : width / 2;
-  const halfHeight = bounceEdges ? Infinity : height / 2;
-  const wrapWidth = width + WRAP_MARGIN;
-  const wrapHeight = height + WRAP_MARGIN;
-  const minBounceX = Math.min(BOUNCE_MARGIN, width / 2);
-  const minBounceY = Math.min(BOUNCE_MARGIN, height / 2);
-  const maxBounceX = width - minBounceX;
-  const maxBounceY = height - minBounceY;
-  const pointerActive = pointer.active && pointer.pressed;
-  const pointerDirection = pointer.mode === "attract" ? 1 : -1;
+/** Craig Reynolds' boids. Speeds are in pixels per sixtieth of a second. */
+export class Flock {
+  count = 0;
+  x = new Float32Array(0);
+  y = new Float32Array(0);
+  vx = new Float32Array(0);
+  vy = new Float32Array(0);
+  /** Where each boid was a step ago. */
+  lastX = new Float32Array(0);
+  lastY = new Float32Array(0);
+  size = new Float32Array(0);
+  color = new Uint8Array(0);
+  private wander = new Float32Array(0);
 
-  grid.build(flock, width, height, vision);
-  const { cellOfBoid, cellStart, columns, rows, sorted } = grid;
-  const columnOffsets = wrapOffsets(columns);
-  const rowOffsets = wrapOffsets(rows);
-  const columnSpan = columnOffsets.length;
-  const rowSpan = rowOffsets.length;
-  let totalNeighbors = 0;
+  readonly walls = new Walls();
+  hawk = { x: -100, y: -100, vx: 2, vy: 1, lastX: -100, lastY: -100 };
+  /** How many others a boid saw in the last step, on average. */
+  neighbors = 0;
+  private steps = 0;
+  private grid = new Grid();
 
-  for (let index = 0; index < count; index += 1) {
-    const boidX = x[index];
-    const boidY = y[index];
-    let boidVx = vx[index];
-    let boidVy = vy[index];
-    const cell = cellOfBoid[index];
-    const column = cell % columns;
-    const row = (cell - column) / columns;
-    let alignmentX = 0;
-    let alignmentY = 0;
-    let cohesionX = 0;
-    let cohesionY = 0;
-    let separationX = 0;
-    let separationY = 0;
-    let neighbors = 0;
-    let neighborWeight = 0;
-    let separationNeighbors = 0;
-
-    neighborSearch: for (let r = 0; r < rowSpan; r += 1) {
-      const offsetRow = row + rowOffsets[r];
-      // Off-grid cells only hold neighbors when the world wraps onto itself.
-      if (bounceEdges && (offsetRow < 0 || offsetRow >= rows)) continue;
-      const rowBase = ((offsetRow + rows) % rows) * columns;
-      for (let c = 0; c < columnSpan; c += 1) {
-        const offsetColumn = column + columnOffsets[c];
-        if (bounceEdges && (offsetColumn < 0 || offsetColumn >= columns))
-          continue;
-        const neighborCell = rowBase + ((offsetColumn + columns) % columns);
-        const cellEnd = cellStart[neighborCell + 1] * SORTED_STRIDE;
-
-        for (
-          let slot = cellStart[neighborCell] * SORTED_STRIDE;
-          slot < cellEnd;
-          slot += SORTED_STRIDE
-        ) {
-          let dx = sorted[slot] - boidX;
-          let dy = sorted[slot + 1] - boidY;
-
-          // Measure across the wrap seam whenever that is the shorter way.
-          if (dx > halfWidth) dx -= width;
-          else if (dx < -halfWidth) dx += width;
-          if (dy > halfHeight) dy -= height;
-          else if (dy < -halfHeight) dy += height;
-
-          const distanceSquared = dx * dx + dy * dy;
-          // A zero distance is the boid meeting itself in its own cell.
-          if (distanceSquared === 0 || distanceSquared > perceptionSquared) {
-            continue;
-          }
-
-          const distance = Math.sqrt(distanceSquared);
-          const visionWeight = Math.max(
-            MINIMUM_VISION_WEIGHT,
-            1 - distance * inverseVision,
-          );
-          alignmentX += sorted[slot + 2] * visionWeight;
-          alignmentY += sorted[slot + 3] * visionWeight;
-          cohesionX += dx * visionWeight;
-          cohesionY += dy * visionWeight;
-          neighborWeight += visionWeight;
-
-          if (distanceSquared < separationRadiusSquared) {
-            const proximity = 1 - distance * inverseSeparationRadius;
-            const separationWeight = (proximity * proximity) / distance;
-            separationX -= dx * separationWeight;
-            separationY -= dy * separationWeight;
-            separationNeighbors += 1;
-          }
-
-          neighbors += 1;
-          if (neighbors >= accuracy) break neighborSearch;
-        }
-      }
-    }
-
-    totalNeighbors += neighbors;
-    const nextWander = Math.max(
-      -WANDER_LIMIT,
-      Math.min(
-        WANDER_LIMIT,
-        wander[index] + (Math.random() - 0.5) * WANDER_JITTER,
-      ),
-    );
-    wander[index] = nextWander;
-    const wanderHeading = Math.atan2(boidVy, boidVx) + nextWander;
-    let accelerationX = Math.cos(wanderHeading) * steeringForce * WANDER_WEIGHT;
-    let accelerationY = Math.sin(wanderHeading) * steeringForce * WANDER_WEIGHT;
-
-    if (neighbors > 0 && neighborWeight > 0) {
-      const inverseWeight = 1 / neighborWeight;
-      steerToward(
-        alignmentX * inverseWeight,
-        alignmentY * inverseWeight,
-        boidVx,
-        boidVy,
-        maxSpeed,
-        steeringForce,
-        alignment,
-      );
-      steerToward(
-        cohesionX * inverseWeight,
-        cohesionY * inverseWeight,
-        boidVx,
-        boidVy,
-        maxSpeed,
-        steeringForce,
-        cohesion,
-      );
-      if (separationNeighbors > 0) {
-        steerToward(
-          separationX,
-          separationY,
-          boidVx,
-          boidVy,
-          maxSpeed,
-          steeringForce,
-          separation,
-        );
-      } else {
-        separation.x = 0;
-        separation.y = 0;
-      }
-
-      accelerationX +=
-        alignment.x * alignmentForce +
-        cohesion.x * cohesionForce +
-        separation.x * separationForce;
-      accelerationY +=
-        alignment.y * alignmentForce +
-        cohesion.y * cohesionForce +
-        separation.y * separationForce;
-    }
-
-    if (pointerActive) {
-      const dx = pointer.x - boidX;
-      const dy = pointer.y - boidY;
-      const distance = Math.sqrt(dx * dx + dy * dy);
-      if (distance > 1 && distance < POINTER_RADIUS) {
-        const influence =
-          ((1 - distance / POINTER_RADIUS) * POINTER_STRENGTH) / distance;
-        accelerationX += dx * influence * pointerDirection;
-        accelerationY += dy * influence * pointerDirection;
-      }
-    }
-
-    boidVx = (boidVx + accelerationX * delta) * VELOCITY_RETENTION;
-    boidVy = (boidVy + accelerationY * delta) * VELOCITY_RETENTION;
-    clampSpeed(boidVx, boidVy, minSpeed, maxSpeed, phase[index], velocity);
-    boidVx = velocity.x;
-    boidVy = velocity.y;
-
-    let nextX = boidX + boidVx * delta;
-    let nextY = boidY + boidVy * delta;
-    let wrapped = false;
-    if (bounceEdges) {
-      // Reflect back across the wall it overshot, clamped for a step wider than the canvas.
-      if (nextX < minBounceX) {
-        nextX = Math.min(maxBounceX, minBounceX + (minBounceX - nextX));
-        boidVx = -boidVx;
-      } else if (nextX > maxBounceX) {
-        nextX = Math.max(minBounceX, maxBounceX - (nextX - maxBounceX));
-        boidVx = -boidVx;
-      }
-      if (nextY < minBounceY) {
-        nextY = Math.min(maxBounceY, minBounceY + (minBounceY - nextY));
-        boidVy = -boidVy;
-      } else if (nextY > maxBounceY) {
-        nextY = Math.max(minBounceY, maxBounceY - (nextY - maxBounceY));
-        boidVy = -boidVy;
-      }
-    } else {
-      if (nextX < -WRAP_MARGIN) {
-        nextX = wrapWidth;
-        wrapped = true;
-      } else if (nextX > wrapWidth) {
-        nextX = -WRAP_MARGIN;
-        wrapped = true;
-      }
-      if (nextY < -WRAP_MARGIN) {
-        nextY = wrapHeight;
-        wrapped = true;
-      } else if (nextY > wrapHeight) {
-        nextY = -WRAP_MARGIN;
-        wrapped = true;
-      }
-    }
-    vx[index] = boidVx;
-    vy[index] = boidVy;
-    x[index] = nextX;
-    y[index] = nextY;
-
-    // A wrapped boid drops its trail so no segment stretches across the seam.
-    let start = wrapped ? 0 : trailStart[index];
-    let length = wrapped ? 0 : trailLength[index];
-    const base = index * TRAIL_CAPACITY * 2;
-    const point = base + (((start + length) % TRAIL_CAPACITY) << 1);
-    trail[point] = nextX;
-    trail[point + 1] = nextY;
-    if (length < TRAIL_CAPACITY) length += 1;
-    else start = (start + 1) % TRAIL_CAPACITY;
-    trailStart[index] = start;
-    trailLength[index] = length;
+  constructor(
+    private width: number,
+    private height: number,
+  ) {
+    this.walls.resize(width, height, 1, 1);
   }
 
-  return totalNeighbors;
+  /** Keeps everything on screen when the window changes. */
+  resize(width: number, height: number) {
+    const scaleX = width / this.width;
+    const scaleY = height / this.height;
+    for (let i = 0; i < this.count; i++) {
+      this.lastX[i] = this.x[i] *= scaleX;
+      this.lastY[i] = this.y[i] *= scaleY;
+    }
+    this.walls.resize(width, height, scaleX, scaleY);
+    this.width = width;
+    this.height = height;
+  }
+
+  restart() {
+    this.count = 0;
+  }
+
+  scatter() {
+    for (let i = 0; i < this.count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 3 + Math.random() * 4;
+      this.vx[i] = Math.cos(angle) * speed;
+      this.vy[i] = Math.sin(angle) * speed;
+    }
+  }
+
+  /** Adds or removes boids to match. */
+  populate({ count, minSpeed, maxSpeed }: Rules) {
+    const speed = (minSpeed + maxSpeed) / 2;
+    if (count > this.x.length) this.grow(count);
+    for (let i = this.count; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      this.lastX[i] = this.x[i] = Math.random() * this.width;
+      this.lastY[i] = this.y[i] = Math.random() * this.height;
+      this.vx[i] = Math.cos(angle) * speed;
+      this.vy[i] = Math.sin(angle) * speed;
+      this.size[i] = 5.2 + Math.random() * 3.2;
+      this.color[i] = Math.floor(Math.random() * COLOR_COUNT);
+      this.wander[i] = (Math.random() - 0.5) * 0.4;
+    }
+    this.count = count;
+  }
+
+  /** `time` is in sixtieths of a second. */
+  step(time: number, settings: Settings, pointer: Pointer) {
+    const { rules, hasBounce, hasHawk, isSplitByColor } = settings;
+    const { vision, attention, steering, minSpeed, maxSpeed } = rules;
+    const { alignment, cohesion, separation } = rules;
+    this.populate(rules);
+    this.steps++;
+    const { count, width, height, grid, walls, hawk } = this;
+    const { x, y, vx, vy, lastX, lastY, color, wander } = this;
+
+    grid.fill(count, [x, y, vx, vy], color, width, height, vision);
+    const { sorted, starts, cells, columns, rows } = grid;
+    const columnOffsets = getOffsets(columns, hasBounce);
+    const rowOffsets = getOffsets(rows, hasBounce);
+    // A boid stops looking once it has seen enough, so always starting from
+    // the same corner would pull the whole flock that way.
+    const searches = [
+      { rowOffsets, columnOffsets },
+      { rowOffsets: rowOffsets.toReversed(), columnOffsets },
+      { rowOffsets, columnOffsets: columnOffsets.toReversed() },
+      {
+        rowOffsets: rowOffsets.toReversed(),
+        columnOffsets: columnOffsets.toReversed(),
+      },
+    ];
+    const visionSquared = vision * vision;
+    const personal = getPersonalSpace(vision, separation);
+    const personalSquared = personal * personal;
+    // Multiplying is quicker than dividing, and this runs for every pair.
+    const perVision = 1 / vision;
+    const perPersonal = personal > 0 ? 1 / personal : 0;
+    // With solid edges there is nothing to see across them.
+    const halfWidth = hasBounce ? Infinity : width / 2;
+    const halfHeight = hasBounce ? Infinity : height / 2;
+    let seen = 0;
+
+    /** The force that turns a velocity toward a direction, at full speed. */
+    let forceX = 0;
+    let forceY = 0;
+    const steer = (dx: number, dy: number, i: number, weight: number) => {
+      const length = Math.sqrt(dx * dx + dy * dy);
+      if (length < 0.0001) return;
+      const turnX = (dx / length) * maxSpeed - vx[i];
+      const turnY = (dy / length) * maxSpeed - vy[i];
+      const turn = Math.sqrt(turnX * turnX + turnY * turnY);
+      const scale = turn > steering ? (steering / turn) * weight : weight;
+      forceX += turnX * scale;
+      forceY += turnY * scale;
+    };
+
+    /** Pushes a boid toward a spot, or away from it when negative. */
+    const pushTo = (
+      spot: { x: number; y: number },
+      i: number,
+      reach: number,
+      strength: number,
+    ) => {
+      const dx = spot.x - x[i];
+      const dy = spot.y - y[i];
+      const distance = Math.sqrt(dx * dx + dy * dy);
+      if (distance < 1 || distance > reach) return;
+      const force = ((1 - distance / reach) * strength) / distance;
+      forceX += dx * force;
+      forceY += dy * force;
+    };
+
+    for (let i = 0; i < count; i++) {
+      const boidX = x[i];
+      const boidY = y[i];
+      const boidColor = color[i];
+      const column = cells[i] % columns;
+      const row = (cells[i] - column) / columns;
+      let headingX = 0;
+      let headingY = 0;
+      let centerX = 0;
+      let centerY = 0;
+      let awayX = 0;
+      let awayY = 0;
+      let weights = 0;
+      let neighbors = 0;
+
+      const order = searches[(i + this.steps) % searches.length];
+      search: for (const rowOffset of order.rowOffsets) {
+        const otherRow = row + rowOffset;
+        if (hasBounce && (otherRow < 0 || otherRow >= rows)) continue;
+        for (const columnOffset of order.columnOffsets) {
+          const otherColumn = column + columnOffset;
+          if (hasBounce && (otherColumn < 0 || otherColumn >= columns)) {
+            continue;
+          }
+          const cell =
+            ((otherRow + rows) % rows) * columns +
+            ((otherColumn + columns) % columns);
+          const end = starts[cell + 1] * STRIDE;
+          for (let slot = starts[cell] * STRIDE; slot < end; slot += STRIDE) {
+            let dx = sorted[slot] - boidX;
+            let dy = sorted[slot + 1] - boidY;
+            // The way around the edge may be shorter.
+            if (dx > halfWidth) dx -= width;
+            else if (dx < -halfWidth) dx += width;
+            if (dy > halfHeight) dy -= height;
+            else if (dy < -halfHeight) dy += height;
+            const squared = dx * dx + dy * dy;
+            // Zero is most likely the boid itself.
+            if (squared === 0 || squared > visionSquared) continue;
+
+            const distance = Math.sqrt(squared);
+            if (squared < personalSquared) {
+              const nearness = 1 - distance * perPersonal;
+              const weight = (nearness * nearness) / distance;
+              awayX -= dx * weight;
+              awayY -= dy * weight;
+            }
+            if (!isSplitByColor || sorted[slot + 4] === boidColor) {
+              const closeness = 1 - distance * perVision;
+              const weight = closeness > MIN_WEIGHT ? closeness : MIN_WEIGHT;
+              headingX += sorted[slot + 2] * weight;
+              headingY += sorted[slot + 3] * weight;
+              centerX += dx * weight;
+              centerY += dy * weight;
+              weights += weight;
+            }
+            if (++neighbors >= attention) break search;
+          }
+        }
+      }
+      seen += neighbors;
+
+      const change = (Math.random() - 0.5) * WANDER_CHANGE;
+      wander[i] = clamp(wander[i] + change, -WANDER_LIMIT, WANDER_LIMIT);
+      const angle = Math.atan2(vy[i], vx[i]) + wander[i];
+      forceX = Math.cos(angle) * steering * WANDER_FORCE;
+      forceY = Math.sin(angle) * steering * WANDER_FORCE;
+
+      if (weights > 0) {
+        steer(headingX, headingY, i, alignment);
+        steer(centerX, centerY, i, cohesion);
+      }
+      steer(awayX, awayY, i, separation);
+
+      if (pointer.pull !== 0) {
+        pushTo(pointer, i, POINTER_REACH, POINTER_FORCE * pointer.pull);
+      }
+      if (hasHawk) pushTo(hawk, i, HAWK_REACH, -HAWK_FORCE);
+
+      let nextVx = (vx[i] + forceX * time) * SPEED_KEPT;
+      let nextVy = (vy[i] + forceY * time) * SPEED_KEPT;
+
+      const wall = walls.find(boidX, boidY);
+      if (wall) {
+        const force = wall.closeness ** 2 * WALL_FORCE * maxSpeed * time;
+        nextVx += wall.awayX * force;
+        nextVy += wall.awayY * force;
+      }
+      const speed = Math.sqrt(nextVx * nextVx + nextVy * nextVy) || 0.0001;
+      const scale = clamp(speed, minSpeed, maxSpeed) / speed;
+      vx[i] = nextVx * scale;
+      vy[i] = nextVy * scale;
+      if (wall) {
+        const { closeness, awayX: outX, awayY: outY } = wall;
+        // Nothing gets to the wall itself, however fast it comes in.
+        const room = (1 - closeness) * WALL_REACH - WALL_MARGIN;
+        const speedIn = -(vx[i] * outX + vy[i] * outY);
+        const excess = Math.max(0, speedIn - Math.max(0, room) / time);
+        vx[i] += outX * excess;
+        vy[i] += outY * excess;
+      }
+      lastX[i] = boidX;
+      lastY[i] = boidY;
+      x[i] = boidX + vx[i] * time;
+      y[i] = boidY + vy[i] * time;
+      if (hasBounce) this.bounce(i);
+      else this.wrap(i);
+    }
+
+    this.neighbors = count > 0 ? seen / count : 0;
+    if (hasHawk) this.hunt(time, maxSpeed);
+  }
+
+  /** Chases the middle of whatever the hawk can see. */
+  private hunt(time: number, maxSpeed: number) {
+    const { hawk, x, y, count, width, height } = this;
+    let targetX = 0;
+    let targetY = 0;
+    let weights = 0;
+    for (let i = 0; i < count; i++) {
+      const dx = x[i] - hawk.x;
+      const dy = y[i] - hawk.y;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+      const isAhead = dx * hawk.vx + dy * hawk.vy > 0;
+      if (distance > HAWK_SIGHT || !isAhead) continue;
+      const weight = 1 - distance / HAWK_SIGHT;
+      targetX += dx * weight;
+      targetY += dy * weight;
+      weights += weight;
+    }
+    if (weights === 0) {
+      targetX = width / 2 - hawk.x;
+      targetY = height / 2 - hawk.y;
+    }
+    const length = Math.hypot(targetX, targetY) || 1;
+    const speed = maxSpeed * 1.25;
+    const turn = 1 - (1 - HAWK_AGILITY) ** time;
+    hawk.vx += ((targetX / length) * speed - hawk.vx) * turn;
+    hawk.vy += ((targetY / length) * speed - hawk.vy) * turn;
+    hawk.lastX = hawk.x;
+    hawk.lastY = hawk.y;
+    hawk.x += hawk.vx * time;
+    hawk.y += hawk.vy * time;
+  }
+
+  private wrap(i: number) {
+    const { x, y, lastX, lastY, width, height } = this;
+    const nextX = wrapAround(x[i], width);
+    const nextY = wrapAround(y[i], height);
+    if (nextX === x[i] && nextY === y[i]) return;
+    // No trail across the whole screen.
+    lastX[i] = x[i] = nextX;
+    lastY[i] = y[i] = nextY;
+  }
+
+  private bounce(i: number) {
+    const { x, y, vx, vy, width, height } = this;
+    const right = width - BOUNCE_MARGIN;
+    const bottom = height - BOUNCE_MARGIN;
+    if (x[i] < BOUNCE_MARGIN) vx[i] = Math.abs(vx[i]);
+    else if (x[i] > right) vx[i] = -Math.abs(vx[i]);
+    if (y[i] < BOUNCE_MARGIN) vy[i] = Math.abs(vy[i]);
+    else if (y[i] > bottom) vy[i] = -Math.abs(vy[i]);
+    x[i] = clamp(x[i], BOUNCE_MARGIN, right);
+    y[i] = clamp(y[i], BOUNCE_MARGIN, bottom);
+  }
+
+  private grow(count: number) {
+    const enlarge = (old: Float32Array<ArrayBuffer>) => {
+      const next = new Float32Array(count);
+      next.set(old);
+      return next;
+    };
+    this.x = enlarge(this.x);
+    this.y = enlarge(this.y);
+    this.vx = enlarge(this.vx);
+    this.vy = enlarge(this.vy);
+    this.lastX = enlarge(this.lastX);
+    this.lastY = enlarge(this.lastY);
+    this.size = enlarge(this.size);
+    this.wander = enlarge(this.wander);
+    const color = new Uint8Array(count);
+    color.set(this.color);
+    this.color = color;
+  }
 }
+
+/** How close is too close. */
+export const getPersonalSpace = (vision: number, separation: number) =>
+  vision * separation * 0.3;
+
+const clamp = (value: number, min: number, max: number) =>
+  value < min ? min : value > max ? max : value;
+
+const wrapAround = (value: number, size: number) => {
+  if (value < -WRAP_MARGIN) return size + WRAP_MARGIN;
+  return value > size + WRAP_MARGIN ? -WRAP_MARGIN : value;
+};

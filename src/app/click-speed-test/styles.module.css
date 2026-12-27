@@ -1,0 +1,291 @@
+/* Registered, so colors and rings ease from one value to the next. */
+@property --heat {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --fill {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* From the deep blue of the site to an electric cyan. */
+.button,
+.chart > span,
+.sparks > span {
+  --hue: calc(263 - 45 * var(--heat));
+  --hot: oklch(
+    calc(0.52 + 0.15 * var(--heat)) calc(0.225 - 0.08 * var(--heat)) var(--hue)
+  );
+}
+
+.button {
+  position: relative;
+  display: grid;
+  width: min(19rem, 68vw, 38dvh);
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: #1e293b;
+  color: #f1f5f9;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  transition:
+    --heat 400ms,
+    background 150ms,
+    box-shadow 300ms,
+    scale 80ms;
+}
+
+.button[data-running] {
+  background: var(--hot);
+  box-shadow: 0 0 calc(2.5rem + 3rem * var(--heat))
+    oklch(0.72 0.15 var(--hue) / 0.5);
+  transition:
+    --heat 400ms,
+    scale 80ms;
+}
+
+.button:active {
+  scale: 0.97;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+}
+
+.ring circle {
+  fill: none;
+  stroke: rgb(0 0 0 / 0.25);
+  stroke-width: 3.5;
+}
+
+/* Fills back up after a run, which is how long the button needs to rest. */
+.ring circle:last-child {
+  stroke: #475569;
+  /* A little over the full circle, so the ends meet without a gap. */
+  stroke-dasharray: calc(1.01 * var(--ring)) 2;
+  transition:
+    stroke 200ms,
+    stroke-dasharray var(--rest) linear;
+}
+
+@media (hover: hover) {
+  .button:hover:not([data-running]) .ring circle:last-child {
+    stroke: #64748b;
+  }
+}
+
+.button[data-running] .ring circle:last-child {
+  stroke: oklch(0.82 0.11 var(--hue));
+  transition: stroke 200ms;
+}
+
+.button[data-running][data-low] .ring circle:last-child {
+  stroke: #fcd34d;
+}
+
+.pulse {
+  position: absolute;
+  inset: 0;
+  border: 2px solid oklch(0.7 0.18 var(--hue));
+  border-radius: 50%;
+  pointer-events: none;
+  animation: pulse 700ms ease-out both;
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.7;
+  }
+
+  to {
+    opacity: 0;
+    scale: 1.4;
+  }
+}
+
+.start,
+.count {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  font-size: min(3rem, 9dvh);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.count {
+  font-size: min(5rem, 14dvh);
+  line-height: 1;
+}
+
+.start small,
+.count small {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+  opacity: 0.8;
+}
+
+.chart {
+  position: relative;
+  display: flex;
+  height: clamp(4rem, 13dvh, 7rem);
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.chart > span {
+  flex: 1;
+  min-height: 3px;
+  border-radius: 3px;
+  background: var(--hot);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+  transition:
+    height 150ms ease-out,
+    --heat 300ms;
+}
+
+.best {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px dashed #34d399;
+}
+
+.badges {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr;
+  align-content: space-evenly;
+  gap: 1rem 0.5rem;
+}
+
+.badges li {
+  display: grid;
+  justify-items: center;
+  color: #7c8ba1;
+  font-size: 0.875rem;
+  line-height: 1.125rem;
+  transition:
+    color 300ms,
+    --fill 300ms ease-out;
+}
+
+.badges li[data-reached] {
+  color: #e2e8f0;
+}
+
+.badges small {
+  color: #7c8ba1;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+/* The last rank stands alone, larger than the rest. */
+.badges li:last-child {
+  grid-column: 1 / -1;
+}
+
+.badge {
+  position: relative;
+  display: grid;
+  width: clamp(3.25rem, 8dvh, 4.5rem);
+  aspect-ratio: 1;
+  place-items: center;
+  margin-bottom: 0.5rem;
+  border-radius: 50%;
+  background: #1e293b;
+  color: #526079;
+  transition:
+    background 300ms,
+    color 300ms;
+}
+
+.badges li:last-child .badge {
+  width: clamp(4.5rem, 11dvh, 6.5rem);
+}
+
+.badge > svg:first-child {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+}
+
+.badge circle {
+  fill: none;
+  stroke: #334155;
+  stroke-width: 6;
+}
+
+.badge circle:last-child {
+  stroke: var(--tier);
+  /* A little over the full circle, so the ends meet without a gap. */
+  stroke-dasharray: calc(1.01 * var(--fill)) 2;
+}
+
+.badge > svg:last-child {
+  width: 44%;
+  height: 44%;
+}
+
+.badges li[data-reached] .badge {
+  background: color-mix(in oklab, var(--tier) 18%, #162033);
+  color: var(--tier);
+  animation: rank-up 500ms var(--ease-out-back);
+}
+
+/* Filled in, like the button during a run. */
+.badges li[data-reached]:last-child .badge {
+  background: #2563eb;
+  box-shadow: 0 0 1.5rem rgb(59 130 246 / 0.45);
+}
+
+@keyframes rank-up {
+  from {
+    scale: 0.8;
+  }
+}
+
+.run {
+  animation: arrive 500ms var(--ease-out-expo);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 -0.75rem;
+  }
+}
+
+.sparks {
+  display: flex;
+  height: 0.5rem;
+  gap: 2px;
+  margin-top: 0.25rem;
+}
+
+.sparks > span {
+  flex: 1;
+  border-radius: 2px;
+  background: var(--hot);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badges li[data-reached] .badge,
+  .run {
+    animation: none;
+  }
+
+  .pulse {
+    display: none;
+  }
+}

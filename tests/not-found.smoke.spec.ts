@@ -20,19 +20,25 @@ test("404 random discovery unlocks its destination on the home page", async ({
   ).toHaveAttribute("href", "/");
 
   await page.getByRole("button", { name: "Explore Random Website" }).click();
-  await expect(page).not.toHaveURL(/this-route-does-not-exist/);
+  // The dev server may have to compile the website first.
+  await expect(page).not.toHaveURL(/this-route-does-not-exist/, {
+    timeout: 20_000,
+  });
 
   const destinationPath = new URL(page.url()).pathname;
   const destination = WEBSITES.find(
     (website) => website.path === destinationPath,
   );
-  const savedPaths = await page.evaluate(
-    (key) => JSON.parse(window.localStorage.getItem(key) ?? "[]") as string[],
-    storageKey,
-  );
-
   expect(destination).toBeDefined();
-  expect(savedPaths).toContain(destinationPath);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        (key) =>
+          JSON.parse(window.localStorage.getItem(key) ?? "[]") as string[],
+        storageKey,
+      ),
+    )
+    .toContain(destinationPath);
 
   await page.goto("/");
   await expect(

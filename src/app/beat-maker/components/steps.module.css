@@ -1,0 +1,137 @@
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(calc(var(--columns) / 4), minmax(0, 1fr));
+  align-items: center;
+  height: 1.375rem;
+  color: var(--ink-soft);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.numbers span {
+  padding-left: 0.1875rem;
+}
+
+.numbers span:nth-child(4n + 1) {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.cells {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  padding: 0.1875rem 0;
+}
+
+.cells button {
+  position: relative;
+}
+
+.cells button::before {
+  position: absolute;
+  inset: 0 1.5px;
+  border-radius: 0.25rem;
+  background: var(--well);
+  content: "";
+}
+
+/* Every other beat is lighter, so the eye can count. */
+.cells button:nth-child(8n + 5)::before,
+.cells button:nth-child(8n + 6)::before,
+.cells button:nth-child(8n + 7)::before,
+.cells button:nth-child(8n + 8)::before {
+  background: #302e34;
+}
+
+.notes {
+  position: absolute;
+  inset: 0.1875rem 0;
+  pointer-events: none;
+}
+
+.notes span {
+  position: absolute;
+  bottom: 0;
+  height: calc(22% + var(--velocity) * 78%);
+  padding: 0 1.5px;
+  opacity: calc(0.35 + var(--chance) * 0.65);
+  animation: land 0.22s var(--ease-out-back);
+}
+
+.notes span::before {
+  display: block;
+  height: 100%;
+  border-radius: 0.25rem;
+  background: var(--color);
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 0.35),
+    0 0 0.75rem color-mix(in oklab, var(--color) 28%, transparent);
+  content: "";
+  /* A roll is cut into as many pieces as it has hits. */
+  mask: linear-gradient(to right, #000 calc(100% - 2px), transparent 0) 0 /
+    calc(100% / var(--roll)) 100%;
+}
+
+.notes span[data-pitched] {
+  bottom: calc(var(--height) * 78%);
+  height: 22%;
+  min-height: 5px;
+}
+
+.notes span[data-pitched]::before {
+  border-radius: 2px;
+  opacity: calc(0.45 + var(--velocity) * 0.55);
+}
+
+/* Struck notes flash, and settle back while the next ones come. */
+.notes span[data-struck]::before {
+  animation: struck 0.35s ease-out;
+}
+
+@keyframes struck {
+  from {
+    background: color-mix(in oklab, var(--color) 35%, white);
+    box-shadow: 0 0 1.25rem var(--color);
+  }
+}
+
+@keyframes land {
+  from {
+    transform: scaleY(0.4);
+    transform-origin: bottom;
+  }
+}
+
+@media (hover: hover) {
+  .cells button:hover::before {
+    background: var(--line);
+  }
+}
+
+@media (max-width: 47.99rem), (max-height: 30rem) and (orientation: landscape) {
+  .cells button::before {
+    inset: 0 0.5px;
+    border-radius: 1px;
+  }
+
+  .notes span {
+    min-width: 3px;
+    padding: 0 0.5px;
+  }
+
+  .notes span::before {
+    border-radius: 1px;
+    box-shadow: none;
+  }
+
+  .numbers span:not(:nth-child(4n + 1)) {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notes span {
+    animation: none;
+  }
+}

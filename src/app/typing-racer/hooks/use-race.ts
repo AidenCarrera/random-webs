@@ -1,182 +1,98 @@
-"use client";
+import { useEffect, useEffectEvent, useState } from "react";
 
+import { beep } from "../lib/beep";
+import { bestStore } from "../lib/best";
 import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ChangeEvent,
-} from "react";
+  createText,
+  getRivalSpeeds,
+  getWpm,
+  readWord,
+  type Mode,
+} from "../lib/race";
 
-import { DIFFICULTY_SETTINGS } from "../data/race-config";
-import { PASSAGES } from "../data/passages";
-import type { Competitor, Difficulty, GameState, RaceRank } from "../types";
-import {
-  buildLeaderboard,
-  calculateAccuracy,
-  calculateBotProgress,
-  calculateProgress,
-  calculateWpm,
-  countCorrectPrefix,
-  countErrors,
-  createCompetitors,
-  pickRandomPassage,
-} from "../utils/race";
-import { audio } from "../utils/audio";
-import { useHighScore } from "./use-high-score";
+const TICK_MS = 100;
+const LOW_BEEP = 440;
+const HIGH_BEEP = 880;
+
+export type Race = {
+  text: string;
+  rivals: number[];
+  /** Seconds before the start. */
+  countdown: number;
+  startedAt: number;
+  seconds: number;
+  /** Characters typed correctly. */
+  position: number;
+  mistakes: number;
+  /** Characters since the last mistake. */
+  streak: number;
+  isRecord: boolean;
+};
 
 export function useRace() {
-  const [gameState, setGameState] = useState<GameState>("menu");
-  const [difficulty, setDifficulty] = useState<Difficulty>("medium");
-  const [passage, setPassage] = useState("");
-  const [typedText, setTypedText] = useState("");
-  const [countdown, setCountdown] = useState(3);
-  const [startTime, setStartTime] = useState<number | null>(null);
-  const [timeElapsed, setTimeElapsed] = useState(0);
-  const [wpm, setWpm] = useState(0);
-  const [totalKeysTyped, setTotalKeysTyped] = useState(0);
-  const [errors, setErrors] = useState(0);
-  const [competitors, setCompetitors] = useState<Competitor[]>([]);
+  const [race, setRace] = useState<Race | null>(null);
+  const isCountingDown = race !== null && race.countdown > 0;
+  const isFinished = race !== null && race.position === race.text.length;
+  const isRacing = race !== null && !isCountingDown && !isFinished;
 
-  const inputRef = useRef<HTMLInputElement>(null);
-  const countdownIntervalRef = useRef<ReturnType<typeof setInterval> | null>(
-    null,
-  );
-  const gameLoopIntervalRef = useRef<ReturnType<typeof setInterval> | null>(
-    null,
-  );
-  const { highScore, saveHighScore } = useHighScore();
-
-  const clearCountdown = useCallback(() => {
-    if (countdownIntervalRef.current) {
-      clearInterval(countdownIntervalRef.current);
-    }
-  }, []);
-
-  const clearGameLoop = useCallback(() => {
-    if (gameLoopIntervalRef.current) {
-      clearInterval(gameLoopIntervalRef.current);
-    }
-  }, []);
-
-  const setupGame = () => {
-    setPassage(pickRandomPassage(PASSAGES));
-    setTypedText("");
-    setWpm(0);
-    setTotalKeysTyped(0);
-    setErrors(0);
-    setStartTime(null);
-    setTimeElapsed(0);
-    setCompetitors(createCompetitors(DIFFICULTY_SETTINGS[difficulty]));
-    setCountdown(3);
-    setGameState("countdown");
-    clearCountdown();
-    clearGameLoop();
+  const start = (mode: Mode, laps: number) => {
+    beep(LOW_BEEP, 0.1);
+    setRace({
+      text: createText(laps),
+      rivals: getRivalSpeeds(mode, bestStore.get()),
+      countdown: 3,
+      startedAt: 0,
+      seconds: 0,
+      position: 0,
+      mistakes: 0,
+      streak: 0,
+      isRecord: false,
+    });
   };
+
+  const type = (typed: string) => {
+    if (!isRacing) return;
+    const { position, isMistake } = readWord(race.text, race.position, typed);
+    const next = {
+      ...race,
+      position,
+      mistakes: race.mistakes + (isMistake ? 1 : 0),
+      streak: isMistake ? 0 : race.streak + position - race.position,
+    };
+    if (position < race.text.length) return setRace(next);
+
+    const seconds = (performance.now() - race.startedAt) / 1000;
+    const wpm = getWpm(position, seconds);
+    const isRecord = wpm > bestStore.get();
+    if (isRecord) bestStore.set(wpm);
+    setRace({ ...next, seconds, isRecord });
+  };
+
+  const tick = useEffectEvent(() => {
+    if (!race) return;
+    const now = performance.now();
+    if (!isCountingDown) {
+      setRace({ ...race, seconds: (now - race.startedAt) / 1000 });
+      return;
+    }
+    const countdown = race.countdown - 1;
+    if (countdown > 0) beep(LOW_BEEP, 0.1);
+    else beep(HIGH_BEEP, 0.3);
+    setRace({ ...race, countdown, startedAt: now });
+  });
 
   useEffect(() => {
-    if (gameState !== "countdown") return;
-
-    audio.playBeep(440, 0.1);
-
-    countdownIntervalRef.current = setInterval(() => {
-      setCountdown((previous) => {
-        if (previous <= 1) {
-          clearCountdown();
-          setGameState("playing");
-          setStartTime(Date.now());
-          setTimeout(() => inputRef.current?.focus(), 20);
-          audio.playBeep(880, 0.3);
-          return 0;
-        }
-
-        audio.playBeep(440, 0.1);
-        return previous - 1;
-      });
-    }, 1000);
-
-    return clearCountdown;
-  }, [clearCountdown, gameState]);
-
-  useEffect(() => {
-    if (gameState !== "playing" || !startTime) return;
-
-    gameLoopIntervalRef.current = setInterval(() => {
-      const elapsed = (Date.now() - startTime) / 1000;
-      setTimeElapsed(elapsed);
-      setCompetitors((currentCompetitors) =>
-        currentCompetitors.map((competitor) => ({
-          ...competitor,
-          progress: calculateBotProgress(
-            competitor.wpm,
-            elapsed,
-            passage.length,
-          ),
-        })),
-      );
-    }, 100);
-
-    return clearGameLoop;
-  }, [clearGameLoop, gameState, passage.length, startTime]);
-
-  const finishRace = (textValue: string) => {
-    if (textValue !== passage) return;
-
-    setGameState("finished");
-    clearGameLoop();
-
-    const elapsed = startTime ? (Date.now() - startTime) / 1000 : 1;
-    const finalWpm = calculateWpm(passage.length, elapsed);
-    setWpm(finalWpm);
-    saveHighScore(finalWpm);
-  };
-
-  const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
-    if (gameState !== "playing") return;
-
-    const value = event.target.value;
-
-    if (value.length > typedText.length) {
-      setTotalKeysTyped(
-        (currentTotal) => currentTotal + (value.length - typedText.length),
-      );
-    }
-
-    setTypedText(value);
-    setErrors(countErrors(value, passage));
-
-    const elapsed = startTime ? (Date.now() - startTime) / 1000 : 1;
-    setWpm(calculateWpm(countCorrectPrefix(value, passage), elapsed));
-    finishRace(value);
-  };
-
-  const playerProgress = calculateProgress(typedText.length, passage.length);
-  const accuracy = calculateAccuracy(totalKeysTyped, errors);
-  const leaderboard = buildLeaderboard(wpm, playerProgress, competitors);
-  const currentRank = (leaderboard.findIndex((runner) => runner.isPlayer) +
-    1) as RaceRank;
-
-  const returnToMenu = () => setGameState("menu");
+    if (!isCountingDown && !isRacing) return;
+    const interval = setInterval(() => tick(), isCountingDown ? 1000 : TICK_MS);
+    return () => clearInterval(interval);
+  }, [isCountingDown, isRacing]);
 
   return {
-    gameState,
-    difficulty,
-    setDifficulty,
-    passage,
-    typedText,
-    countdown,
-    timeElapsed,
-    wpm,
-    errors,
-    competitors,
-    highScore,
-    inputRef,
-    playerProgress,
-    accuracy,
-    leaderboard,
-    currentRank,
-    setupGame,
-    handleInputChange,
-    returnToMenu,
+    race,
+    isRacing,
+    isFinished,
+    start,
+    type,
+    leave: () => setRace(null),
   };
 }

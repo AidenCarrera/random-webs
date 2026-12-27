@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300">
+  <defs>
+    <radialGradient id="glow" r=".6"><stop stop-color="#4c1d95"/><stop offset="1" stop-color="#1e0b36"/></radialGradient>
+    <pattern id="lattice" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <path d="M0 8h16M8 0v16" stroke="#ffd700" stroke-width=".4" opacity=".16"/><circle cx="8" cy="8" r=".9" fill="#ffd700" opacity=".35"/>
+    </pattern>
+  </defs>
+  <rect width="200" height="300" rx="10" fill="url(#glow)"/>
+  <rect width="200" height="300" rx="10" fill="url(#lattice)"/>
+  <g fill="none" stroke="#ffd700">
+    <rect x="1.5" y="1.5" width="197" height="297" rx="9" stroke-width="3" opacity=".7"/>
+    <rect x="10" y="10" width="180" height="280" rx="8" stroke-width="1.2" opacity=".55"/>
+    <rect x="16" y="16" width="168" height="268" rx="5" stroke-width=".6" opacity=".3"/>
+    <circle cx="100" cy="150" r="46" stroke-width=".8" opacity=".5"/>
+    <circle cx="100" cy="150" r="56" stroke-width=".6" stroke-dasharray="2 4" opacity=".25"/>
+    <path d="M148 150L170 150M146.36 162.42L157.96 165.53M141.57 174L160.62 185M133.94 183.94L142.43 192.43M124 191.57L135 210.62M112.42 196.36L115.53 207.96M100 198L100 220M87.58 196.36L84.47 207.96M76 191.57L65 210.62M66.06 183.94L57.57 192.43M58.43 174L39.38 185M53.64 162.42L42.04 165.53M52 150L30 150M53.64 137.58L42.04 134.47M58.43 126L39.38 115M66.06 116.06L57.57 107.57M76 108.43L65 89.38M87.58 103.64L84.47 92.04M100 102L100 80M112.42 103.64L115.53 92.04M124 108.43L135 89.38M133.94 116.06L142.43 107.57M141.57 126L160.62 115M146.36 137.58L157.96 134.47" stroke-width=".8" opacity=".45"/>
+    <path d="M70 150Q100 122 130 150Q100 178 70 150Z" stroke-width="1.4" opacity=".85"/>
+  </g>
+  <circle cx="100" cy="150" r="9" fill="#ffd700" opacity=".85"/><circle cx="100" cy="150" r="4" fill="#1e0b36"/>
+  <g fill="#ffd700" opacity=".7">
+    <path d="M100 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM100 240l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+    <path d="M40 60a9 9 0 1 0 8 13a7 7 0 1 1-8-13zM160 240a9 9 0 1 1-8 13a7 7 0 1 0 8-13z" opacity=".75"/>
+  </g>
+</svg>

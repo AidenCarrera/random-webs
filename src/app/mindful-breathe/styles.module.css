@@ -1,0 +1,447 @@
+/* Registered as colors so that switching palettes fades between them. */
+@property --sky {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #eef2ff;
+}
+
+@property --haze {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #faf5ff;
+}
+
+@property --ground {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fdf2f8;
+}
+
+@property --orb-low {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #60a5fa;
+}
+
+@property --orb-high {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f472b6;
+}
+
+.palette {
+  --ink: light-dark(#535d7e, #e2e6f7);
+  --panel: light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.06));
+  --panel-edge: light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.1));
+  --selected: light-dark(#fff, rgb(255 255 255 / 0.16));
+}
+
+.palette[data-palette="dawn"] {
+  --sky: light-dark(#eef2ff, #0c1230);
+  --haze: light-dark(#faf5ff, #16153b);
+  --ground: light-dark(#fdf2f8, #271a42);
+  --orb-low: light-dark(#60a5fa, #3f62d9);
+  --orb-high: light-dark(#f472b6, #a94bbd);
+}
+
+.palette[data-palette="sun"] {
+  --sky: light-dark(#fffbeb, #1d101f);
+  --haze: light-dark(#fff1f2, #2a1422);
+  --ground: light-dark(#ffedd5, #361b16);
+  --orb-low: light-dark(#fcd34d, #c9782a);
+  --orb-high: light-dark(#fb7185, #b83a5e);
+}
+
+.palette[data-palette="ocean"] {
+  --sky: light-dark(#f0f9ff, #051a2c);
+  --haze: light-dark(#eff6ff, #0a1f3d);
+  --ground: light-dark(#e0e7ff, #151c49);
+  --orb-low: light-dark(#5cc8f5, #1c83b8);
+  --orb-high: light-dark(#7c88f7, #4b55cc);
+}
+
+.root {
+  color-scheme: light;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  padding: max(2.5rem, env(safe-area-inset-top)) 1rem
+    max(1.25rem, env(safe-area-inset-bottom));
+  overflow: hidden auto;
+  background: linear-gradient(
+    135deg,
+    var(--sky),
+    var(--haze) 50%,
+    var(--ground)
+  );
+  color: var(--ink);
+  user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    --sky 1.2s,
+    --haze 1.2s,
+    --ground 1.2s,
+    --orb-low 1.2s,
+    --orb-high 1.2s,
+    color 1.2s;
+}
+
+.root[data-dark] {
+  color-scheme: dark;
+}
+
+.header {
+  text-align: center;
+}
+
+.header h1 {
+  padding-left: 0.4em;
+  font-size: clamp(1.125rem, 5vw, 1.5rem);
+  font-weight: 300;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+}
+
+.header p {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+/* Leaves only the orb while breathing. */
+.header,
+.controls {
+  transition: opacity 1.2s;
+}
+
+.root[data-quiet] .header,
+.root[data-quiet] .controls:not(:has(:focus-visible)) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.orb {
+  --size: clamp(11rem, 100dvh - 23.5rem, min(27rem, 92vw));
+
+  position: relative;
+  display: grid;
+  align-self: center;
+  width: var(--size);
+  height: var(--size);
+  place-items: center;
+}
+
+/* The soft edges are painted once; breathing only moves finished layers. */
+.glow {
+  position: absolute;
+  inset: 0;
+  opacity: 0.7;
+  scale: 0.68;
+  transition:
+    scale var(--seconds) var(--ease-in-out-soft),
+    opacity var(--seconds) var(--ease-in-out-soft);
+  will-change: scale, opacity;
+}
+
+.orb[data-full] .glow {
+  opacity: 1;
+  scale: 1;
+}
+
+.halo,
+.core {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(45deg, var(--orb-low) 20%, var(--orb-high) 80%);
+}
+
+.halo {
+  opacity: 0.55;
+  mask-image: radial-gradient(
+    closest-side,
+    #000 30%,
+    rgb(0 0 0 / 0.75) 50%,
+    rgb(0 0 0 / 0.25) 75%,
+    transparent
+  );
+}
+
+.core {
+  opacity: 0;
+  mask-image: radial-gradient(
+    closest-side,
+    #000 58%,
+    rgb(0 0 0 / 0.5) 70%,
+    transparent 84%
+  );
+  transition: opacity var(--seconds) var(--ease-in-out-soft);
+  will-change: opacity;
+}
+
+.orb[data-full] .core {
+  opacity: 0.65;
+}
+
+.words {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-content: center;
+  text-align: center;
+  scale: 0.88;
+  transition: scale var(--seconds) var(--ease-in-out-soft);
+}
+
+.orb[data-full] .words {
+  scale: 1.1;
+}
+
+.label {
+  display: block;
+  padding-left: 0.4em;
+  font-size: clamp(1.75rem, 7vw, 2.25rem);
+  font-weight: 300;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+}
+
+.count {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 1.125rem;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  letter-spacing: 0.06em;
+}
+
+.orbButton {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.controls {
+  position: relative;
+  width: min(100%, 23rem);
+  text-align: center;
+}
+
+.stop {
+  height: 2.5rem;
+  margin-bottom: 0.5rem;
+  padding: 0 1.5rem;
+  border-radius: 2rem;
+  background: var(--panel);
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition:
+    opacity 0.4s,
+    background-color 0.2s;
+}
+
+.stop:disabled {
+  opacity: 0;
+  cursor: default;
+}
+
+.panel {
+  display: grid;
+  gap: 0.625rem;
+  padding: 0.75rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: 1.5rem;
+  background: var(--panel);
+  font-size: 0.875rem;
+}
+
+.choices {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+}
+
+.choices button {
+  height: 2.375rem;
+  border-radius: 1rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.25s;
+}
+
+.choices button[aria-pressed="true"] {
+  background: var(--selected);
+  box-shadow: 0 2px 10px -4px rgb(63 75 99 / 0.4);
+}
+
+.detail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  height: 1.5rem;
+  padding: 0 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.detail p {
+  flex-shrink: 0;
+}
+
+.slider {
+  flex: 1;
+  min-width: 0;
+  height: 0.25rem;
+  border-radius: 1rem;
+  background:
+    linear-gradient(90deg, var(--orb-low), var(--orb-high)) 0 / var(--fill)
+      no-repeat,
+    color-mix(in srgb, var(--ink) 18%, transparent);
+  appearance: none;
+  cursor: pointer;
+}
+
+.slider::-webkit-slider-thumb {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 6px rgb(30 41 59 / 0.35);
+  appearance: none;
+}
+
+.slider::-moz-range-thumb {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 6px rgb(30 41 59 / 0.35);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.375rem;
+}
+
+.swatches {
+  display: flex;
+  gap: 0.625rem;
+}
+
+.swatches button {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: linear-gradient(45deg, var(--orb-low), var(--orb-high));
+  cursor: pointer;
+  transition: box-shadow 0.25s;
+}
+
+.swatches button[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 3.5px var(--orb-low);
+}
+
+.switches {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.switch input {
+  width: 2.25rem;
+  height: 1.5rem;
+  padding: 0.1875rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--ink) 25%, transparent);
+  appearance: none;
+  cursor: pointer;
+  transition: background-color 0.25s;
+}
+
+.switch input::before {
+  content: "";
+  display: block;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background: #fff;
+  transition: translate 0.3s var(--ease-out-expo);
+}
+
+.switch input:checked {
+  background: color-mix(in srgb, var(--orb-low) 60%, var(--orb-high));
+}
+
+.switch input:checked::before {
+  translate: 0.75rem;
+}
+
+.error {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+}
+
+@media (hover: hover) {
+  .choices button[aria-pressed="false"]:hover,
+  .stop:hover {
+    background: color-mix(in srgb, var(--selected) 60%, transparent);
+  }
+}
+
+/* Phones held sideways: the orb beside its controls. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .root {
+    grid-template: auto 1fr / 1fr 1fr;
+    align-items: center;
+    padding-block: 0.75rem;
+  }
+
+  .orb {
+    --size: min(44vw, 92dvh);
+
+    grid-row: 1 / 3;
+  }
+
+  .header {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .controls {
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow {
+    scale: 0.94;
+  }
+
+  .words,
+  .orb[data-full] .words {
+    scale: 1;
+  }
+}

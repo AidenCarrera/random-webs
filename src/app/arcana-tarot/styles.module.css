@@ -92,12 +92,117 @@
   }
 }
 
+.cardBack,
+.fan button {
+  background: url("/arcana-tarot/card-back.svg") center / cover;
+}
+
+.fan {
+  position: relative;
+  width: min(11vw, 10.5dvh, 7rem);
+  aspect-ratio: 2 / 3;
+  margin-top: 2.5rem;
+  transition: opacity 500ms;
+
+  --gap: 3deg;
+}
+
+.fan[inert] {
+  opacity: 0;
+}
+
+.fan button {
+  position: absolute;
+  inset: 0;
+  border-radius: 5%;
+  box-shadow: -2px 2px 6px rgb(0 0 0 / 0.45);
+  cursor: pointer;
+  rotate: calc(var(--from-middle) * var(--gap));
+  transform-origin: 50% 520%;
+  transition: transform 200ms var(--ease-out-expo);
+  animation: fan-out 900ms cubic-bezier(0.3, 1.1, 0.4, 1) backwards;
+}
+
+/* The picked cards, which are on the table now. */
+.fan button:disabled {
+  visibility: hidden;
+}
+
+@keyframes fan-out {
+  from {
+    rotate: 0deg;
+  }
+}
+
+@media (hover: hover) {
+  .fan button:hover {
+    transform: translateY(-14%);
+  }
+}
+
+.fan button:focus-visible {
+  z-index: 1;
+  outline: 2px solid #ffd700;
+  outline-offset: 3px;
+  transform: translateY(-14%);
+}
+
+@media (max-width: 639px) {
+  .fan {
+    width: min(17vw, 10.5dvh);
+
+    --gap: 1.95deg;
+  }
+}
+
+.medallion {
+  aspect-ratio: 1;
+  padding: 5%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    rgb(255 215 0 / 0.5) 0deg 0.8deg,
+    transparent 0.8deg 11.25deg
+  );
+}
+
+.medallion > div {
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(
+      115deg,
+      #b8860b,
+      #ffd700 25%,
+      #fff3b0 40%,
+      #ffd700 55%,
+      #b8860b 75%,
+      #ffd700
+    )
+    0 0 / 250% 250%;
+  mask-size: cover;
+  animation: shine 1.8s 250ms ease-out both;
+}
+
+/* Waits for the card to be turned over. */
+[inert] .medallion > div {
+  animation: none;
+}
+
+/* Light runs over the foil. */
+@keyframes shine {
+  from {
+    background-position: 100% 100%;
+    filter: brightness(1.8);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .star,
   .ring,
   .title,
   .consult::after,
-  .revealFlash {
+  .revealFlash,
+  .fan button,
+  .medallion > div {
     animation: none;
   }
 

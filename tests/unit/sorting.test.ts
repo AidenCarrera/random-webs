@@ -1,18 +1,17 @@
 import { describe, expect, test } from "vitest";
 
-import { MAX_FRAME_CELLS } from "../../src/app/algo-race/config";
 import { ALGORITHMS } from "../../src/app/algo-race/lib/algorithms";
+import { MAX_VALUE, ORDERS, SIZES } from "../../src/app/algo-race/lib/orders";
 import {
-  captureFrames,
-  frameAt,
-  frameBudgetFor,
-} from "../../src/app/algo-race/lib/frames";
-import { generateRandomData } from "../../src/app/algo-race/utils/dataset";
+  countInversions,
+  getSnapshots,
+  record,
+} from "../../src/app/algo-race/lib/race";
 import { seedRandom } from "./seeded-random";
 
 const ascending = (values: number[]) => [...values].sort((a, b) => a - b);
 
-describe.each(ALGORITHMS)("$name", ({ run }) => {
+describe.each(ALGORITHMS)("$name", ({ sort }) => {
   test.each([
     { name: "nothing", input: [] },
     { name: "one value", input: [7] },
@@ -22,38 +21,57 @@ describe.each(ALGORITHMS)("$name", ({ run }) => {
     { name: "equal values", input: [9, 9, 9, 9] },
   ])("sorts $name without touching the input", ({ input }) => {
     const original = [...input];
-    expect(run(input)).toEqual(ascending(input));
+    expect(sort(input)).toEqual(ascending(input));
     expect(input).toEqual(original);
   });
 
-  test("sorts random data of every small size", () => {
+  test("sorts every starting order at every size", () => {
     seedRandom(3);
-    for (let size = 2; size <= 40; size += 1) {
-      const data = generateRandomData(size);
-      expect(run(data)).toEqual(ascending(data));
+    for (const { create } of ORDERS) {
+      for (const size of SIZES) {
+        const data = create(size);
+        expect(sort(data)).toEqual(ascending(data));
+      }
     }
   });
 
-  test.each([2, 10, 100_000])(
-    "replays from unsorted to sorted within %i frames",
-    (budget) => {
+  test.each([1, 7, 100_000])(
+    "replays from start to finish within %i frames",
+    (maxFrames) => {
       seedRandom(4);
-      const data = generateRandomData(30);
-      const strip = captureFrames(run, data, budget);
+      const data = ORDERS[0].create(30);
+      const frames = record(sort, data, maxFrames);
+      const run = { realMs: 1, replayMs: 1, frames };
 
-      expect([...frameAt(strip, 0)]).toEqual(data);
-      expect([...frameAt(strip, strip.count - 1)]).toEqual(ascending(data));
-      // The first and last frames come on top of the budget.
-      expect(strip.count).toBeLessThanOrEqual(budget + 2);
-      expect(strip.count * strip.size).toBeLessThanOrEqual(strip.cells.length);
+      expect(frames.length / 30).toBeLessThanOrEqual(maxFrames + 1);
+      expect([...getSnapshots(run, 30, 0).current]).toEqual(data);
+      for (const progress of [1, 1.5]) {
+        const { current } = getSnapshots(run, 30, progress);
+        expect([...current]).toEqual(ascending(data));
+      }
     },
   );
+
+  test("records sorted values, which never change", () => {
+    const frames = record(sort, [1, 2, 3], 10);
+    expect(Array.from(frames.subarray(0, 3))).toEqual([1, 2, 3]);
+  });
 });
 
-test("the frame budget caps memory for large inputs", () => {
-  const size = 100_000;
-  expect(frameBudgetFor(20_000, size) * size).toBeLessThanOrEqual(
-    MAX_FRAME_CELLS,
-  );
-  expect(frameBudgetFor(0, 10)).toBe(2);
+test.each(ORDERS)("$name starts out unsorted, in bytes", ({ create }) => {
+  seedRandom(5);
+  for (const size of SIZES) {
+    const data = create(size);
+    expect(data).toHaveLength(size);
+    expect(countInversions(data)).toBeGreaterThan(0);
+    for (const value of data) {
+      expect(value).toBeGreaterThan(0);
+      expect(value).toBeLessThanOrEqual(MAX_VALUE);
+    }
+  }
+});
+
+test("counts every pair that is the wrong way around", () => {
+  expect(countInversions([1, 2, 2, 255])).toBe(0);
+  expect(countInversions([255, 2, 2, 1])).toBe(5);
 });

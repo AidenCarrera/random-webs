@@ -1,7 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 
+// The alarm and the purr have their own players.
+const findRadio = (page: Page) =>
+  page.getByRole("region", { name: "Radio" }).locator("audio");
+
 const enterRoom = async (page: Page) => {
-  const enter = page.getByRole("button", { name: "Enter Room" });
+  const enter = page.getByRole("button", { name: "Enter room" });
   // Retry through hydration: a pre-hydration click is silently dropped.
   await expect(async () => {
     if (await enter.isVisible()) await enter.click({ timeout: 1000 });
@@ -10,38 +14,6 @@ const enterRoom = async (page: Page) => {
 };
 
 test.describe("Lo-Fi Pixel Study interactions", () => {
-  test("keeps playing when skipping between tracks", async ({ page }) => {
-    await page.goto("/lofi-pixel-study", { waitUntil: "domcontentloaded" });
-    await enterRoom(page);
-
-    const audio = page.locator("audio").first();
-    await expect(page.getByText("Lofi Hip Hop", { exact: true })).toBeVisible();
-    await expect
-      .poll(() => audio.evaluate((element: HTMLAudioElement) => element.paused))
-      .toBe(false);
-
-    await page.getByRole("button", { name: "Next Track" }).click();
-
-    await expect(page.getByText("Lofi Chill", { exact: true })).toBeVisible();
-    await expect
-      .poll(() => audio.evaluate((element: HTMLAudioElement) => element.paused))
-      .toBe(false);
-    await expect
-      .poll(() =>
-        audio.evaluate((element: HTMLAudioElement) =>
-          decodeURIComponent(element.currentSrc),
-        ),
-      )
-      .toContain("/lofi-pixel-study/normalized/MondaMusic - Lofi Chill.mp3");
-
-    await page.getByRole("button", { name: "Next Track" }).click();
-
-    await expect(page.getByText("Lofi Music", { exact: true })).toBeVisible();
-    await expect
-      .poll(() => audio.evaluate((element: HTMLAudioElement) => element.paused))
-      .toBe(false);
-  });
-
   test("keeps playing when skipping before a track has loaded", async ({
     page,
   }) => {
@@ -55,7 +27,7 @@ test.describe("Lo-Fi Pixel Study interactions", () => {
 
     await page.goto("/lofi-pixel-study", { waitUntil: "domcontentloaded" });
     await enterRoom(page);
-    const next = page.getByRole("button", { name: "Next Track" });
+    const next = page.getByRole("button", { name: "Next track" });
     await next.click();
     await expect(page.getByText("Lofi Chill", { exact: true })).toBeVisible();
     await next.click();
@@ -64,15 +36,38 @@ test.describe("Lo-Fi Pixel Study interactions", () => {
 
     await expect
       .poll(() =>
-        page
-          .locator("audio")
-          .first()
-          .evaluate((element: HTMLAudioElement) => element.currentTime),
+        findRadio(page).evaluate(
+          (element: HTMLAudioElement) => element.currentTime,
+        ),
       )
       .toBeGreaterThan(0);
-    await expect(page.getByTitle("Pause", { exact: true })).toBeVisible();
 
-    await page.getByTitle("Pause", { exact: true }).click();
-    await expect(page.getByTitle("Play", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Pause" }).click();
+    await expect(
+      page.getByRole("button", { name: "Play", exact: true }),
+    ).toBeVisible();
+  });
+
+  test("a finished focus session earns a cup and leads to a break", async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await page.goto("/lofi-pixel-study");
+    await page.getByRole("button", { name: "Enter room" }).click();
+
+    const timer = page.getByRole("timer");
+    await page.getByRole("button", { name: "Longer" }).click();
+    await expect(timer).toHaveText("30:00");
+    await page.getByRole("button", { name: "Start" }).click();
+    await page.clock.fastForward("29:30");
+    await expect(timer).toHaveText("0:30");
+    await expect(page).toHaveTitle("0:30 - Focus");
+
+    await page.clock.fastForward("00:31");
+    await expect(timer).toHaveText("5:00");
+    await expect(
+      page.getByRole("img", { name: "Focus sessions finished: 1" }),
+    ).toBeVisible();
+    await expect(page).toHaveTitle("Lofi Pixel Study");
   });
 });

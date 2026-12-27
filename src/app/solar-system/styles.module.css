@@ -1,37 +1,94 @@
-@keyframes rotate-texture {
-  0% {
-    background-position: 0% 50%;
-  }
-  100% {
-    background-position: -200% 50%;
-  }
+.slider {
+  --thumb: 1.25rem;
+
+  position: relative;
+  display: block;
+  height: 2.25rem;
 }
 
-.root :global(.planet-texture-spin) {
-  background-position-y: 50% !important;
-  background-size: 200% 140% !important;
-  animation: rotate-texture 16s linear infinite;
+.slider input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  appearance: none;
+  background: none;
+  cursor: grab;
+  opacity: 0;
+  touch-action: pan-y;
 }
 
-.root :global(.planet-texture-spin-slow) {
-  background-position-y: 50% !important;
-  background-size: 200% 140% !important;
-  animation: rotate-texture 32s linear infinite;
+.slider input:active {
+  cursor: grabbing;
 }
 
-.root :global(.solar-system-scrollbar)::-webkit-scrollbar {
-  width: 6px;
+/* Invisible, but it has to be as wide as the one that's drawn. */
+.slider input::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: 2.25rem;
+  appearance: none;
 }
 
-.root :global(.solar-system-scrollbar)::-webkit-scrollbar-track {
-  background: transparent;
+.slider input::-moz-range-thumb {
+  width: var(--thumb);
+  height: 2.25rem;
+  border: none;
 }
 
-.root :global(.solar-system-scrollbar)::-webkit-scrollbar-thumb {
+.track {
+  position: absolute;
+  inset-inline: calc(var(--thumb) / 2);
+  top: 50%;
+  height: 2px;
+  border-radius: 1px;
+  background: rgb(255 255 255 / 0.22);
+  translate: 0 -50%;
+}
+
+.thumb,
+.customThumb {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--place));
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+
+.thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 3px solid #fff;
+  background: #07070b;
+}
+
+.slider:has(input:focus-visible) :is(.thumb, .customThumb) {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* Turns every hue in the same order as the shader does. */
+.rainbow {
+  position: absolute;
+  inset: -3px 0;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.1);
+  background: linear-gradient(
+    to right in hsl longer hue,
+    hsl(210 90% 62%),
+    hsl(210 90% 62%)
+  );
 }
 
-.root :global(.solar-system-scrollbar)::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.25);
+/* A trail that points back in time when the planet moves forward. */
+.trail {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  border-radius: 2px;
+}
+
+.rail {
+  scrollbar-width: none;
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
 }

@@ -1,109 +1,83 @@
-import { Material } from "../types";
+import { IS_LIQUID, IS_OPEN, Material, MATERIALS } from "./materials";
+import type { World } from "./world";
 
-import {
-  DEFAULT_LIQUID_SPREAD,
-  LIQUID_DENSITY,
-  LIQUID_SPREAD,
-  isGas,
-  isLiquid,
-} from "./engine-config";
-import type { SandWorld } from "./world";
+const DENSITY = MATERIALS.map(({ density }) => density ?? Infinity);
 
-const canPowderDisplace = (target: Material) =>
-  target === Material.EMPTY || isGas(target) || isLiquid(target);
+const pickSide = () => (Math.random() < 0.5 ? -1 : 1);
 
-export function tryPowderMove(world: SandWorld, x: number, y: number) {
-  const from = world.index(x, y);
-  const direction = Math.random() < 0.5 ? -1 : 1;
-  const targets = [
-    [x, y + 1],
-    [x + direction, y + 1],
-    [x - direction, y + 1],
-  ] as const;
-
-  for (const [targetX, targetY] of targets) {
-    if (!world.inBounds(targetX, targetY)) continue;
-    const to = world.index(targetX, targetY);
-    const target = world.cells[to] as Material;
-    if (!canPowderDisplace(target)) continue;
-
-    if (target === Material.EMPTY || isGas(target)) {
-      world.move(from, to);
-    } else {
-      world.swap(from, to);
-    }
+/** Falls and slides, sinking through liquids. False if it's settled. */
+export function fallAsPowder(world: World, x: number, y: number) {
+  if (y === world.height - 1) return false;
+  const from = y * world.width + x;
+  const side = pickSide();
+  for (const column of [x, x + side, x - side]) {
+    if (column < 0 || column >= world.width) continue;
+    const to = (y + 1) * world.width + column;
+    const target = world.cells[to];
+    if (IS_OPEN[target]) world.move(from, to);
+    else if (IS_LIQUID[target]) world.swap(from, to);
+    else continue;
     return true;
   }
   return false;
 }
 
-export function tryLiquidMove(
-  world: SandWorld,
-  x: number,
-  y: number,
-  material: Material,
-) {
-  const from = world.index(x, y);
-  const density = LIQUID_DENSITY[material] ?? 0;
-  const direction = Math.random() < 0.5 ? -1 : 1;
-  const below = y + 1;
+/** Falls, sinks through lighter liquids, or runs off to a side. */
+export function flow(world: World, x: number, y: number) {
+  const { width, height, cells } = world;
+  const from = y * width + x;
+  const material = cells[from];
+  const side = pickSide();
 
-  for (const targetX of [x, x + direction, x - direction]) {
-    if (!world.inBounds(targetX, below)) continue;
-    const to = world.index(targetX, below);
-    const target = world.cells[to] as Material;
-    const targetDensity = LIQUID_DENSITY[target] ?? Number.POSITIVE_INFINITY;
-    if (target === Material.EMPTY || isGas(target)) {
-      world.move(from, to);
-      return true;
-    }
-    if (isLiquid(target) && density > targetDensity) {
-      world.swap(from, to);
+  if (y < height - 1) {
+    for (const column of [x, x + side, x - side]) {
+      if (column < 0 || column >= width) continue;
+      const to = (y + 1) * width + column;
+      const target = cells[to];
+      if (IS_OPEN[target]) world.move(from, to);
+      else if (IS_LIQUID[target] && DENSITY[material] > DENSITY[target]) {
+        world.swap(from, to);
+      } else continue;
       return true;
     }
   }
 
-  const spread = LIQUID_SPREAD[material] ?? DEFAULT_LIQUID_SPREAD;
-  for (let distance = spread; distance >= 1; distance -= 1) {
-    for (const sign of [direction, -direction]) {
-      const targetX = x + sign * distance;
-      if (!world.inBounds(targetX, y)) continue;
-      let clearPath = true;
-      for (let step = 1; step <= distance; step += 1) {
-        const pathMaterial = world.cells[
-          world.index(x + sign * step, y)
-        ] as Material;
-        if (pathMaterial !== Material.EMPTY && !isGas(pathMaterial)) {
-          clearPath = false;
-          break;
-        }
-      }
-      if (!clearPath) continue;
-      world.move(from, world.index(targetX, y));
-      return true;
+  const spread = MATERIALS[material].spread!;
+  const getReach = (direction: number) => {
+    let reach = 0;
+    while (reach < spread) {
+      const column = x + direction * (reach + 1);
+      if (column < 0 || column >= width) break;
+      if (!IS_OPEN[cells[y * width + column]]) break;
+      reach++;
     }
-  }
-  return false;
+    return reach;
+  };
+  const near = getReach(side);
+  const far = near === spread ? 0 : getReach(-side);
+  if (near === 0 && far === 0) return false;
+  world.move(from, from + (near >= far ? side * near : -side * far));
+  return true;
 }
 
-export function tryGasMove(world: SandWorld, x: number, y: number) {
-  const from = world.index(x, y);
-  const direction = Math.random() < 0.5 ? -1 : 1;
+/** Drifts up, or sideways under a ceiling. */
+export function rise(world: World, x: number, y: number) {
+  const { width, cells } = world;
+  const from = y * width + x;
+  const side = pickSide();
   const targets = [
     [x, y - 1],
-    [x + direction, y - 1],
-    [x - direction, y - 1],
-    [x + direction, y],
-    [x - direction, y],
-  ] as const;
-
-  for (const [targetX, targetY] of targets) {
-    if (!world.inBounds(targetX, targetY)) continue;
-    const to = world.index(targetX, targetY);
-    if (world.cells[to] === Material.EMPTY) {
-      world.move(from, to);
-      return true;
-    }
+    [x + side, y - 1],
+    [x - side, y - 1],
+    [x + side, y],
+    [x - side, y],
+  ];
+  for (const [column, row] of targets) {
+    if (!world.isInside(column, row)) continue;
+    const to = row * width + column;
+    if (cells[to] !== Material.EMPTY) continue;
+    world.move(from, to);
+    return true;
   }
   return false;
 }

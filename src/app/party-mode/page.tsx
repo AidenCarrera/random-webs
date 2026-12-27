@@ -1,196 +1,170 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import confetti from "canvas-confetti";
+import localFont from "next/font/local";
+import { useEffect, useEffectEvent, useState } from "react";
 
+import { Bunting } from "./components/bunting";
+import { DanceFloor } from "./components/dance-floor";
+import { Dock } from "./components/dock";
+import { MirrorBallCanvas } from "./components/mirror-ball-canvas";
+import { TossedEmojis } from "./components/tossed-emojis";
+import { useMusic } from "./hooks/use-music";
+import { burst, shower } from "./lib/confetti";
+import { THEMES, type ThemeName } from "./lib/themes";
 import styles from "./styles.module.css";
 
-const PARTY_DURATION = 5_000;
-const PARTY_RESET_DELAY = 5_500;
-const PARTY_EMOJIS = ["🎈", "🎉", "🥳", "✨", "🎁", "🍰", "🍾", "🥂"];
+const titanOne = localFont({
+  src: "../../../public/fonts/titan-one-400-latin.woff2",
+  weight: "400",
+});
 
-const FLOATING_EMOJIS = Array.from({ length: 28 }, (_, index) => ({
-  emoji: PARTY_EMOJIS[index % PARTY_EMOJIS.length],
-  style: {
-    left: `${((index * 37) % 94) + 3}%`,
-    animationDelay: `${index * 0.12}s`,
-    animationDuration: `${3.6 + (index % 3) * 0.9}s`,
-    fontSize: `${32 + (index % 4) * 12}px`,
-  },
-}));
+// The music runs at exactly 120 beats per minute.
+const BEAT_MS = 500;
+const LEVEL_MS = 5000;
+const MAX_LEVEL = 3;
+const EMOJIS_PER_LEVEL = 10;
 
-const BUNTING_COLORS = ["#ec4899", "#8b5cf6", "#06b6d4", "#22c55e", "#ffffff"];
-const PENNANTS = Array.from({ length: 22 }, (_, index) => ({
-  color: BUNTING_COLORS[index % BUNTING_COLORS.length],
-  // Pennants sag along a shallow curve toward the middle of the string.
-  drop: Math.round(Math.sin((index / 21) * Math.PI) * 28),
-}));
 const TITLE = "PARTY MODE";
-
-const randomInRange = (min: number, max: number) =>
-  Math.random() * (max - min) + min;
+const CAPTIONS = [
+  "Click for a party!",
+  "Click again to turn it up!",
+  "One more!",
+  "Maximum party!",
+];
 
 export default function PartyMode() {
-  const [isPartying, setIsPartying] = useState(false);
-  const resetTimeoutRef = useRef<number>(null);
-  const confettiIntervalsRef = useRef(new Set<number>());
-  const musicRef = useRef<HTMLAudioElement>(null);
+  // Boosts restart the timer, even when the level stays the same.
+  const [party, setParty] = useState({ level: 0, boosts: 0 });
+  const [music, setMusic] = useState<"waiting" | "playing" | "failed">(
+    "waiting",
+  );
+  const [themeName, setThemeName] = useState<ThemeName>("Birthday");
+  const [isMuted, setIsMuted] = useState(false);
+  const [isNonstop, setIsNonstop] = useState(false);
 
-  // The music plays for exactly as long as the party does.
+  const { level, boosts } = party;
+  const theme = THEMES[themeName];
+  const isPartying = level > 0;
+  // Waits for the first note, so everything dances on the beat.
+  const isDancing = isPartying && music !== "waiting";
+
+  const audioRef = useMusic(isPartying, () => setMusic("failed"));
+
   useEffect(() => {
-    const music = musicRef.current;
-    if (!music) return;
+    if (party.level === 0 || isNonstop) return;
+    const timeout = setTimeout(() => {
+      setParty({ ...party, level: party.level - 1 });
+      if (party.level === 1) setMusic("waiting");
+    }, LEVEL_MS);
+    return () => clearTimeout(timeout);
+  }, [party, isNonstop]);
 
-    if (isPartying) {
-      music.play().catch(() => {});
-    } else {
-      music.pause();
-      music.currentTime = 0;
-    }
+  const throwConfetti = useEffectEvent(() => {
+    // A hidden tab would save it all up for when the visitor returns.
+    if (!document.hidden) shower(level, theme);
+  });
+
+  useEffect(() => {
+    if (!isPartying) return;
+    const interval = setInterval(() => throwConfetti(), BEAT_MS);
+    return () => clearInterval(interval);
   }, [isPartying]);
-
-  useEffect(() => {
-    const intervals = confettiIntervalsRef.current;
-    const music = musicRef.current;
-
-    return () => {
-      music?.pause();
-      if (resetTimeoutRef.current) clearTimeout(resetTimeoutRef.current);
-      intervals.forEach(clearInterval);
-    };
-  }, []);
-
-  const celebrate = () => {
-    setIsPartying(true);
-    if (resetTimeoutRef.current) clearTimeout(resetTimeoutRef.current);
-    resetTimeoutRef.current = window.setTimeout(
-      () => setIsPartying(false),
-      PARTY_RESET_DELAY,
-    );
-
-    confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-
-    const animationEnd = Date.now() + PARTY_DURATION;
-    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
-    const interval = window.setInterval(() => {
-      const timeLeft = animationEnd - Date.now();
-
-      if (timeLeft <= 0) {
-        clearInterval(interval);
-        confettiIntervalsRef.current.delete(interval);
-        return;
-      }
-
-      const particleCount = 50 * (timeLeft / PARTY_DURATION);
-      [0.1, 0.7].forEach((minX) => {
-        confetti({
-          ...defaults,
-          particleCount,
-          origin: {
-            x: randomInRange(minX, minX + 0.2),
-            y: Math.random() - 0.2,
-          },
-        });
-      });
-    }, 250);
-
-    confettiIntervalsRef.current.add(interval);
-  };
 
   return (
     <main
-      className={`${styles.root} relative min-h-screen bg-linear-to-t from-yellow-300 to-orange-400 flex flex-col items-center justify-center overflow-hidden transition-all duration-1000 ${
-        isPartying ? "animate-party-bg" : ""
-      }`}
+      className={`${styles.root} ${titanOne.className}`}
+      style={{ "--beat": `${BEAT_MS}ms` } as React.CSSProperties}
+      data-theme={themeName}
+      data-level={level}
+      data-dancing={isDancing || undefined}
+      onPointerDown={(event) => {
+        if ((event.target as Element).closest("button")) return;
+        burst(event.clientX, event.clientY, theme);
+      }}
     >
       <audio
-        ref={musicRef}
+        ref={audioRef}
         src="/party-mode/party-music.mp3"
         loop
-        preload="auto"
+        muted={isMuted}
+        preload="metadata"
+        onPlaying={() => setMusic("playing")}
       />
+
+      <div aria-hidden="true" className={styles.glow} />
       <div aria-hidden="true" className={styles.sunburst} />
-      <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/confetti.png')] opacity-20 pointer-events-none" />
-
-      <div aria-hidden="true" className={styles.bunting}>
-        <svg
-          className={styles.buntingString}
-          viewBox="0 0 100 10"
-          preserveAspectRatio="none"
-        >
-          <path
-            d="M0 0 Q50 12 100 0"
-            fill="none"
-            stroke="rgba(255,255,255,0.8)"
-            strokeWidth="0.35"
-            vectorEffect="non-scaling-stroke"
-          />
-        </svg>
-        {PENNANTS.map((pennant, index) => (
-          <span
-            key={index}
-            className={styles.pennant}
-            data-partying={isPartying || undefined}
-            style={
-              {
-                "--pennant": pennant.color,
-                "--drop": `${pennant.drop}px`,
-                animationDelay: `${(index % 7) * -0.35}s`,
-              } as React.CSSProperties
-            }
-          />
-        ))}
+      <div aria-hidden="true" className={styles.lights}>
+        <span />
+        <span />
+        <span />
       </div>
-
+      <Bunting colors={theme.colors} />
+      <MirrorBallCanvas isOn={level === MAX_LEVEL} />
+      <DanceFloor colors={theme.colors} />
       {isPartying && (
-        <div aria-hidden="true" className={styles.lights}>
-          <span />
-          <span />
-          <span />
-        </div>
+        <TossedEmojis
+          emojis={theme.emojis}
+          count={level * EMOJIS_PER_LEVEL}
+          onPop={() => setParty({ level, boosts: boosts + 1 })}
+        />
       )}
 
-      {isPartying && (
-        <div className="absolute inset-0 pointer-events-none overflow-hidden z-10">
-          {FLOATING_EMOJIS.map(({ emoji, style }, index) => (
-            <div
-              key={index}
-              className="absolute bottom-0 translate-y-full animate-float-up"
-              style={style}
-            >
-              {emoji}
-            </div>
-          ))}
-        </div>
-      )}
-
-      <h1
-        className={`${styles.title} relative z-20 px-4 text-[clamp(2.75rem,13vw,3.5rem)] sm:text-6xl md:text-8xl leading-none tracking-tight font-black text-center text-white mb-8 sm:mb-12 origin-center transition-all duration-300 ${
-          isPartying ? "animate-dance scale-105 sm:scale-110" : ""
-        }`}
-      >
+      <h1 aria-label={TITLE} className={styles.title}>
         {TITLE.split("").map((letter, index) => (
-          <span
-            key={index}
-            className={styles.letter}
-            data-partying={isPartying || undefined}
-            style={{ animationDelay: `${index * 0.07}s` }}
-          >
-            {letter === " " ? "\u00a0" : letter}
+          <span key={index} aria-hidden="true">
+            {letter}
           </span>
         ))}
       </h1>
 
       <button
-        onClick={celebrate}
-        className={`${styles.celebrate} relative z-20 inline-flex items-center justify-center rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-pink-200`}
+        type="button"
+        onClick={(event) => {
+          const box = event.currentTarget.getBoundingClientRect();
+          burst(box.x + box.width / 2, box.y, theme);
+          setParty({
+            level: Math.min(level + 1, MAX_LEVEL),
+            boosts: boosts + 1,
+          });
+        }}
+        className={styles.celebrate}
       >
-        <span className={styles.celebrateFace}>CELEBRATE</span>
+        <span>CELEBRATE</span>
       </button>
 
-      <p className="relative z-20 mt-8 text-white font-bold opacity-90 drop-shadow-[0_2px_6px_rgba(194,65,12,0.45)] motion-safe:animate-bounce">
-        Click for a party!
+      <div aria-hidden="true" className={styles.meter}>
+        {Array.from({ length: MAX_LEVEL }, (_, index) => (
+          <span key={index} data-full={index < level || undefined}>
+            <span
+              key={boosts}
+              style={
+                index === level - 1 && !isNonstop
+                  ? { animationDuration: `${LEVEL_MS}ms` }
+                  : { animation: "none" }
+              }
+            />
+          </span>
+        ))}
+      </div>
+
+      <p role="status" className={styles.caption}>
+        {CAPTIONS[level]}
       </p>
+
+      <Dock
+        theme={themeName}
+        onThemeChange={setThemeName}
+        isMuted={isMuted}
+        onMutedChange={setIsMuted}
+        isNonstop={isNonstop}
+        onNonstopChange={setIsNonstop}
+      />
+
+      {music === "failed" && (
+        <p role="alert" className={styles.error}>
+          The music couldn&apos;t play.
+        </p>
+      )}
     </main>
   );
 }

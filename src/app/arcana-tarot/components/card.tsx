@@ -1,14 +1,16 @@
-import type { KeyboardEvent, MouseEvent } from "react";
+import { useEffect, useRef, type KeyboardEvent, type MouseEvent } from "react";
 import { BookOpenText } from "lucide-react";
-import { TAROT_CARDS, type TarotCard as TarotCardData } from "../data/cards";
-import { CARD_INTERPRETATIONS } from "../data/interpretations";
+import type { TarotCard as TarotCardData } from "../data/cards";
 import styles from "../styles.module.css";
-import type { SpreadPositionDefinition } from "../types";
-import { CardBack, ElementEmblem, toRomanNumeral } from "./ornaments";
+import type { Pick } from "./fan";
+import { Medallion } from "./medallion";
 
 interface TarotCardProps {
   readonly card: TarotCardData;
-  readonly position: SpreadPositionDefinition;
+  readonly position: string;
+  readonly pick: Pick;
+  /** Still waiting for the other cards to be picked. */
+  readonly isDisabled: boolean;
   readonly revealed: boolean;
   readonly onReveal: () => void;
   readonly onShowDetails: (card: TarotCardData) => void;
@@ -17,18 +19,40 @@ interface TarotCardProps {
 export function TarotCard({
   card,
   position,
+  pick,
+  isDisabled,
   revealed,
   onReveal,
   onShowDetails,
 }: TarotCardProps) {
+  const flightRef = useRef<HTMLDivElement>(null);
+  const isButton = !isDisabled && !revealed;
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const box = flightRef.current!.getBoundingClientRect();
+    const x = pick.x - box.x - box.width / 2;
+    const y = pick.y - box.y - box.height / 2;
+    const flight = flightRef.current!.animate(
+      {
+        transform: [
+          `translate(${x}px, ${y}px) rotate(${pick.angle}deg) scale(${pick.width / box.width})`,
+          "none",
+        ],
+      },
+      { duration: 700, easing: "cubic-bezier(0.2, 0.9, 0.3, 1)" },
+    );
+    return () => flight.cancel();
+  }, [pick]);
+
   const revealIfHidden = () => {
-    if (!revealed) {
+    if (isButton) {
       onReveal();
     }
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (!revealed && (event.key === "Enter" || event.key === " ")) {
+    if (isButton && (event.key === "Enter" || event.key === " ")) {
       event.preventDefault();
       onReveal();
     }
@@ -39,11 +63,11 @@ export function TarotCard({
     onShowDetails(card);
   };
 
-  const interpretation = CARD_INTERPRETATIONS[card.name];
-  const numeral = toRomanNumeral(TAROT_CARDS.indexOf(card));
-
   return (
-    <div className="group/card relative [perspective:1200px]">
+    <div
+      ref={flightRef}
+      className="group/card relative h-full [perspective:1200px]"
+    >
       {revealed ? (
         <span
           aria-hidden="true"
@@ -55,24 +79,28 @@ export function TarotCard({
       <div
         onClick={revealIfHidden}
         onKeyDown={handleKeyDown}
-        role={revealed ? undefined : "button"}
-        tabIndex={revealed ? undefined : 0}
-        aria-label={revealed ? undefined : `Reveal ${position.label} card`}
-        className={`relative h-96 w-64 cursor-pointer rounded-xl transition-transform duration-700 ease-[cubic-bezier(0.34,1.3,0.64,1)] [transform-style:preserve-3d] focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[#ffd700] ${
-          revealed
-            ? "cursor-default [transform:rotateY(180deg)]"
-            : "hover:[transform:translateY(-10px)_rotateX(6deg)]"
+        role={isButton ? "button" : undefined}
+        tabIndex={isButton ? 0 : undefined}
+        aria-label={isButton ? `Reveal ${position} card` : undefined}
+        className={`relative h-full rounded-xl transition-transform duration-700 ease-[cubic-bezier(0.34,1.3,0.64,1)] [transform-style:preserve-3d] focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[#ffd700] ${
+          revealed ? "[transform:rotateY(180deg)]" : ""
+        } ${
+          isButton
+            ? "cursor-pointer hover:[transform:translateY(-10px)_rotateX(6deg)]"
+            : ""
         }`}
       >
         <div
           aria-hidden="true"
-          className="absolute inset-0 h-full w-full overflow-hidden rounded-xl border-4 border-[#ffd700]/60 bg-[#2d1b4e] shadow-[0_18px_40px_rgba(0,0,0,0.6)] transition-shadow duration-500 [backface-visibility:hidden] group-hover/card:shadow-[0_24px_60px_rgba(0,0,0,0.65),0_0_40px_rgba(255,215,0,0.22)]"
+          className={`absolute inset-0 overflow-hidden rounded-xl shadow-[0_18px_40px_rgba(0,0,0,0.6)] transition-shadow duration-500 [backface-visibility:hidden] group-hover/card:shadow-[0_24px_60px_rgba(0,0,0,0.65),0_0_40px_rgba(255,215,0,0.22)] ${styles.cardBack}`}
         >
-          <CardBack className="h-full w-full" />
           <span className="pointer-events-none absolute inset-0 bg-linear-to-tr from-transparent via-white/0 to-white/0 opacity-0 transition-opacity duration-500 group-hover/card:via-white/10 group-hover/card:opacity-100" />
         </div>
 
-        <div className="absolute inset-0 flex h-full w-full flex-col items-center justify-between overflow-hidden rounded-xl border-4 border-[#ffd700] bg-linear-to-b from-[#150a26] via-[#1f0f38] to-[#2d1b4e] p-5 shadow-[0_0_50px_rgba(255,215,0,0.2)] [backface-visibility:hidden] [transform:rotateY(180deg)]">
+        <div
+          inert={!revealed}
+          className="absolute inset-0 flex h-full w-full flex-col items-center justify-between overflow-hidden rounded-xl border-4 border-[#ffd700] bg-linear-to-b from-[#150a26] via-[#1f0f38] to-[#2d1b4e] p-5 shadow-[0_0_50px_rgba(255,215,0,0.2)] [backface-visibility:hidden] [transform:rotateY(180deg)]"
+        >
           <span
             aria-hidden="true"
             className="pointer-events-none absolute inset-2 rounded-md border border-[#ffd700]/25"
@@ -82,7 +110,7 @@ export function TarotCard({
               aria-hidden="true"
               className="mb-1 block font-serif text-xs tracking-[0.4em] text-[#ffd700]/60"
             >
-              {numeral}
+              {card.numeral}
             </span>
             <h3 className="mb-2 text-2xl font-bold leading-tight text-[#ffd700]">
               {card.name}
@@ -93,14 +121,9 @@ export function TarotCard({
             />
           </div>
 
-          {interpretation ? (
-            <ElementEmblem
-              element={interpretation.element}
-              className="relative h-20 w-20 drop-shadow-[0_0_12px_rgba(255,215,0,0.35)]"
-            />
-          ) : null}
+          <Medallion card={card} className="relative w-36" />
 
-          <p className="relative px-2 text-center font-serif text-sm italic leading-relaxed text-purple-100/90 md:text-base">
+          <p className="relative text-center font-serif text-sm italic leading-snug text-balance text-purple-100/90 md:text-base md:leading-snug">
             &quot;{card.meaning}&quot;
           </p>
 

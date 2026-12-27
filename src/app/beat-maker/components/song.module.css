@@ -1,0 +1,107 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  padding-right: 0.375rem;
+}
+
+.head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  height: 2.25rem;
+  margin: 0.125rem 1px;
+  padding: 0 0.625rem;
+  overflow: hidden;
+  border-radius: 0.375rem;
+  background: var(--well);
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.head b {
+  font-size: 1.0625rem;
+  font-stretch: 115%;
+  font-weight: 750;
+}
+
+.head span {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.head[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.head[aria-pressed="true"] span {
+  color: inherit;
+}
+
+.head[data-playing]::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 3px;
+  background: var(--record);
+  content: "";
+}
+
+.head[data-next] {
+  animation: waiting 0.4s infinite alternate;
+}
+
+@keyframes waiting {
+  to {
+    background: var(--ink);
+    color: var(--ground);
+  }
+}
+
+.head i {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 0.75rem;
+  border-right: 3px solid var(--line);
+  cursor: ew-resize;
+}
+
+.cell {
+  position: relative;
+  min-width: 0;
+  margin: 0.125rem 1px;
+  overflow: hidden;
+  border-radius: 0.25rem;
+  background: color-mix(in oklab, var(--color) 24%, var(--panel));
+  color: var(--color);
+}
+
+.cell[aria-pressed="false"] {
+  background: color-mix(in oklab, var(--well) 45%, var(--panel));
+}
+
+.cell[data-selected][aria-pressed="true"] {
+  background: color-mix(in oklab, var(--color) 36%, var(--panel));
+}
+
+.cell svg {
+  position: absolute;
+  inset: 18% 0;
+  width: 100%;
+  height: 64%;
+}
+
+@media (hover: hover) {
+  .cell:hover {
+    box-shadow: inset 0 0 0 1.5px var(--color);
+  }
+
+  .head i:hover {
+    border-color: var(--record);
+  }
+}

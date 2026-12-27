@@ -6,6 +6,9 @@ import { WEBSITES } from "../src/lib/websites.ts";
 const changedOnly = process.env.SMOKE_CHANGED_ONLY === "true";
 const websites = changedOnly ? getChangedWebsites() : WEBSITES;
 
+// Without a GPU every pixel counts.
+test.use({ viewport: { width: 640, height: 480 } });
+
 test.describe("registered website smoke tests", () => {
   test.describe.configure({ mode: "parallel" });
 

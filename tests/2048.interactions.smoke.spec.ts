@@ -1,31 +1,39 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-test.describe("2048 interactions", () => {
-  test("merges tiles and scores them", async ({ page }) => {
-    await page.goto("/2048", { waitUntil: "domcontentloaded" });
-    await page.evaluate(() =>
-      localStorage.setItem(
-        "2048:game",
-        JSON.stringify({
-          tiles: [
-            { id: 1, value: 8, row: 0, col: 0 },
-            { id: 2, value: 8, row: 0, col: 3 },
-          ],
-          score: 0,
-          best: 0,
-          won: false,
-          keepPlaying: false,
-        }),
-      ),
-    );
-    await page.reload({ waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("heading", { name: "2048" })).toBeVisible();
-    await page.waitForTimeout(500);
+async function openGame(page: Page, rows: number[][]) {
+  await page.goto("/2048");
+  await page.evaluate(
+    (tiles) =>
+      localStorage.setItem("2048:game", JSON.stringify({ tiles, placed: 20 })),
+    rows.flatMap((values, row) =>
+      values
+        .map((value, col) => ({ id: row * 4 + col + 1, value, row, col }))
+        .filter(({ value }) => value > 0),
+    ),
+  );
+  await page.reload();
+  const board = page.getByRole("group", { name: "2048 board" });
+  // Tiles only show up once the page can take key presses.
+  await expect(board.getByRole("cell", { name: /\d/ }).first()).toBeVisible();
+  return board;
+}
 
-    await page.keyboard.press("ArrowLeft");
-    await expect(
-      page.getByRole("group", { name: "2048 board" }).getByText("16"),
-    ).toBeVisible();
-    await expect(page.getByText("Best").locator("..")).toContainText("16");
-  });
+const getCount = (page: Page, name: string) =>
+  page.getByText(name, { exact: true }).locator("..");
+
+test("gets the computer stuck and keeps the record", async ({ page }) => {
+  const board = await openGame(page, [
+    [2, 4, 8, 16],
+    [32, 64, 128, 256],
+    [2, 4, 8, 16],
+    [32, 64, 128, 0],
+  ]);
+  const { width, height } = (await board.boundingBox())!;
+  await board.click({ position: { x: width * 0.85, y: height * 0.85 } });
+  await expect(page.getByText("Stuck at 256!")).toBeVisible();
+  await expect(getCount(page, "Record")).toContainText("256 in 21");
+
+  await page.getByRole("button", { name: "Play again" }).click();
+  await expect(getCount(page, "Tiles")).toContainText("0");
+  await expect(getCount(page, "Record")).toContainText("256 in 21");
 });

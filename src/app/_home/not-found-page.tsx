@@ -3,11 +3,13 @@
 import { House } from "lucide-react";
 import Link from "next/link";
 
+import { WEBSITES } from "@/lib/websites";
+
 import { ExploreButton } from "./explore-button";
 import { useRandomWebsite } from "./use-random-website";
 
 export default function NotFoundPage() {
-  const { destination, visitRandomWebsite } = useRandomWebsite();
+  const { destination, visitRandom } = useRandomWebsite(WEBSITES);
 
   return (
     <main className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-[#050506] px-6 text-center text-white">
@@ -21,11 +23,7 @@ export default function NotFoundPage() {
       </div>
 
       <div className="relative z-10 mt-10 flex w-full max-w-3xl flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center">
-        <ExploreButton
-          loading={destination !== null}
-          onClick={visitRandomWebsite}
-          size="compact"
-        />
+        <ExploreButton destination={destination?.title} onClick={visitRandom} />
 
         <Link
           href="/"

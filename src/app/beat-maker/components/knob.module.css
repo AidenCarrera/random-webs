@@ -1,0 +1,62 @@
+.knob {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  width: 3.5rem;
+  cursor: ns-resize;
+  touch-action: none;
+  border-radius: 0.5rem;
+}
+
+.knob svg {
+  width: 2.375rem;
+  overflow: visible;
+}
+
+.knob span {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.track,
+.fill {
+  fill: none;
+  stroke-width: 3;
+  transform: rotate(135deg);
+  transform-origin: center;
+}
+
+.track {
+  stroke: var(--line);
+  stroke-dasharray: 270 360;
+  stroke-linecap: round;
+}
+
+.fill {
+  stroke: var(--color, var(--ink));
+}
+
+.cap {
+  fill: var(--raised);
+}
+
+.mark {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+@media (hover: hover) {
+  .knob:hover span {
+    color: var(--ink);
+  }
+
+  .knob:hover .cap {
+    fill: var(--line);
+  }
+}

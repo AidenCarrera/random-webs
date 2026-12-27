@@ -56,9 +56,40 @@ test("exploring from a stale tab keeps discoveries from other tabs", async ({
   await expect.poll(() => readSavedPaths(otherTab)).toContain(website.path);
 
   await page.getByRole("button", { name: "Explore Random Website" }).click();
-  await expect(page).not.toHaveURL(/\/$/);
+  // The dev server may have to compile the website first.
+  await expect(page).not.toHaveURL(/\/$/, { timeout: 20_000 });
 
-  const savedPaths = await readSavedPaths(page);
-  expect(savedPaths).toContain(website.path);
-  expect(savedPaths).toContain(new URL(page.url()).pathname);
+  await expect
+    .poll(() => readSavedPaths(page))
+    .toEqual([website.path, new URL(page.url()).pathname]);
+});
+
+test("undiscovered cards look alike and cannot be opened", async ({ page }) => {
+  await page.goto("/");
+  const cards = page.locator("[data-website-grid] > *");
+  await expect(cards).toHaveCount(WEBSITES.length);
+  await expect(
+    page.locator("[data-website-grid]").locator("a, button"),
+  ).toHaveCount(0);
+
+  // Only the number may differ.
+  const looks = await cards.evaluateAll((elements) =>
+    elements.map((card) =>
+      card.innerHTML.replace(/>\d+</, "><").replaceAll(/\s+/g, " "),
+    ),
+  );
+  expect(new Set(looks).size).toBe(1);
+  expect(looks[0]).not.toContain("style");
+});
+
+test("leaving for another page cancels the random website", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Explore Random Website" }).click();
+  await page.getByRole("link", { name: "Privacy" }).click();
+  await expect(page).toHaveURL("/privacy");
+
+  await page.waitForTimeout(1200);
+  await expect(page).toHaveURL("/privacy");
 });

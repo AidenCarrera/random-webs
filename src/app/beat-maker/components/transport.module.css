@@ -1,0 +1,303 @@
+.transport {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.375rem 0.5rem 0.375rem 8.75rem;
+  border-radius: 0.75rem;
+  background: var(--panel);
+}
+
+/* In line with the buttons, instead of up in the corner. */
+body:has(.transport) [data-home-badge] {
+  top: calc(max(0.375rem, env(safe-area-inset-top)) + 1.75rem);
+  transform: translateY(-50%);
+}
+
+.transport button {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  color: var(--ink-soft);
+}
+
+.transport button svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.transport button[aria-pressed="true"] {
+  background: var(--raised);
+  color: var(--ink);
+}
+
+.beat,
+.play,
+.feel,
+.end {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.beat input {
+  field-sizing: content;
+  min-width: 4rem;
+  max-width: 14rem;
+  overflow: hidden;
+  padding: 0.375rem 0.5rem;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  font-stretch: 105%;
+  font-weight: 650;
+  text-overflow: ellipsis;
+}
+
+.beat input:focus {
+  background: var(--well);
+  outline: none;
+}
+
+.play {
+  gap: 0.5rem;
+}
+
+.transport .main {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--ground);
+  transition: transform 0.15s var(--ease-out-back);
+}
+
+.main svg {
+  fill: currentColor;
+}
+
+.main:active {
+  transform: scale(0.92);
+}
+
+.record svg {
+  color: var(--record);
+}
+
+.transport .record[aria-pressed="true"] {
+  background: var(--record);
+}
+
+.record[aria-pressed="true"] svg {
+  color: var(--ground);
+  fill: currentColor;
+  animation: pulse 1s infinite alternate;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.35;
+  }
+}
+
+.counter {
+  width: 3.25rem;
+  font-size: 1.375rem;
+  font-stretch: 110%;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.feel {
+  gap: 0.5rem;
+}
+
+/* Side by side, so the bar stays low. */
+.feel > [role="slider"] {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  justify-items: start;
+  gap: 0.375rem;
+  width: 5.25rem;
+}
+
+.feel > [role="slider"] svg {
+  width: 2rem;
+}
+
+.tempo {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.5rem;
+  background: var(--well);
+  cursor: ns-resize;
+}
+
+.tempo input {
+  width: 2.25rem;
+  background: none;
+  cursor: inherit;
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-align: right;
+  touch-action: none;
+}
+
+.tempo input:focus {
+  cursor: text;
+  outline: none;
+}
+
+.tempo:focus-within {
+  outline: 2px solid var(--ink);
+}
+
+.tempo span {
+  color: var(--ink-soft);
+  font-size: 0.6875rem;
+}
+
+.key {
+  display: flex;
+  border-radius: 0.5rem;
+  background: var(--well);
+}
+
+.key select {
+  height: 2rem;
+  padding: 0 0.5rem;
+  border-radius: 0.5rem;
+  background: var(--well);
+  color: var(--ink);
+  appearance: none;
+}
+
+.key select + select {
+  max-width: 7.5rem;
+  padding-left: 0;
+  color: var(--ink-soft);
+}
+
+.end {
+  justify-content: flex-end;
+}
+
+.transport .export {
+  display: flex;
+  gap: 0.375rem;
+  width: auto;
+  padding: 0 0.75rem;
+  background: var(--well);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .transport button:not(:disabled, .main, .record):hover {
+    background: var(--raised);
+    color: var(--ink);
+  }
+
+  .beat input:hover {
+    background: var(--well);
+  }
+}
+
+@media (max-width: 75rem) {
+  .transport {
+    gap: 0.5rem;
+  }
+
+  .export span {
+    display: none;
+  }
+
+  .beat input {
+    max-width: 8rem;
+  }
+}
+
+@media (max-width: 63.99rem) {
+  .transport {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 0.5rem;
+  }
+}
+
+@media (max-width: 47.99rem), (max-height: 30rem) and (orientation: landscape) {
+  .transport {
+    display: grid;
+    grid-template: auto auto / minmax(0, 1fr) auto;
+    gap: 0.25rem;
+    padding: 0.375rem;
+  }
+
+  .beat {
+    padding-left: 2.25rem;
+  }
+
+  .beat input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    padding: 0.375rem 0.25rem;
+    field-sizing: fixed;
+  }
+
+  .key {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* Smaller text would make iPhones zoom in. */
+  .key select {
+    font-size: 1rem;
+  }
+
+  .key select + select {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .counter,
+  .feel > [role="slider"] span {
+    display: none;
+  }
+
+  .feel > [role="slider"] {
+    width: 2rem;
+  }
+
+  .transport .export {
+    padding: 0 0.625rem;
+  }
+}
+
+@media (max-height: 30rem) and (orientation: landscape) {
+  .transport {
+    display: flex;
+    flex-wrap: nowrap;
+  }
+
+  .beat {
+    padding-left: 7.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .record svg {
+    animation: none !important;
+  }
+}

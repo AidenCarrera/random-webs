@@ -1,67 +1,53 @@
-"use client";
+import { getHeat } from "../lib/run";
+import styles from "../styles.module.css";
 
-import { Zap } from "lucide-react";
+// Keeps the first bars from filling the chart.
+const MIN_TOP = 10;
+const MAX_LABELS = 12;
 
-import { scaleValues } from "../utils";
+type PaceChartProps = {
+  /** Clicks in each second. */
+  pace: number[];
+  /** Average speed of the best run, or 0 without one. */
+  bestCps: number;
+};
 
-/** Bar per second of the run; long runs drop the per-bar labels to stay legible. */
-export function PaceChart({ pace }: { pace: number[] }) {
-  const heights = scaleValues(pace, 15, 100);
-
-  if (!pace.length) return null;
-
-  const isDense = pace.length > 10;
+export function PaceChart({ pace, bestCps }: PaceChartProps) {
+  const top = Math.max(MIN_TOP, bestCps, ...pace);
 
   return (
-    <div className="mx-auto mt-4 w-full max-w-md overflow-hidden rounded-lg border border-slate-800 bg-slate-900/50 p-4 text-left lg:mt-3 lg:p-3">
-      <div className="mb-2 flex items-center gap-1 text-xs font-medium text-slate-400">
-        <Zap className="size-3.5 text-blue-400" /> Click Speed Flow (clicks per
-        second)
-      </div>
+    <figure className="w-full max-w-md">
       <div
-        className={`grid h-20 min-w-0 lg:h-16 items-end overflow-hidden px-1 pt-2 ${
-          isDense ? "gap-px sm:gap-0.5" : "gap-1.5"
-        }`}
-        style={{
-          gridTemplateColumns: `repeat(${pace.length}, minmax(0, 1fr))`,
-        }}
+        role="img"
+        aria-label={`Clicks each second: ${pace.join(", ")}`}
+        className={styles.chart}
       >
-        {pace.map((value, index) => {
-          const second = index + 1;
-          const showTick = !isDense || second === 1 || second % 5 === 0;
-
-          return (
-            <div
-              key={index}
-              className="flex h-full min-w-0 flex-col items-center justify-end"
-              title={`Second ${second}: ${value} clicks`}
-            >
-              <span
-                className={`mb-1 h-2.5 w-full truncate text-center text-[8px] font-bold leading-none text-slate-300 ${
-                  isDense ? "invisible" : ""
-                }`}
-                aria-hidden={isDense}
-              >
-                {value}
-              </span>
-              <div
-                className="w-full min-w-0 rounded-t-sm bg-blue-500 transition-all duration-300 hover:bg-blue-400"
-                style={{ height: `${Math.max(8, heights[index])}%` }}
-                role="img"
-                aria-label={`Second ${second}: ${value} clicks`}
-              />
-              <span
-                className={`mt-1 h-2.5 w-full truncate text-center text-[7px] leading-none text-slate-500 ${
-                  showTick ? "" : "invisible"
-                }`}
-                aria-hidden={!showTick}
-              >
-                {isDense ? second : `${second}s`}
-              </span>
-            </div>
-          );
-        })}
+        {pace.map((clicks, second) => (
+          <span
+            key={second}
+            style={
+              {
+                "--heat": getHeat(clicks),
+                height: `${(clicks / top) * 100}%`,
+              } as React.CSSProperties
+            }
+          >
+            {pace.length <= MAX_LABELS && clicks > 0 && clicks}
+          </span>
+        ))}
+        {bestCps > 0 && (
+          <div
+            className={styles.best}
+            style={{ bottom: `${(bestCps / top) * 100}%` }}
+          />
+        )}
       </div>
-    </div>
+      <figcaption className="mt-2 text-sm text-slate-400 sm:text-center">
+        Clicks each second
+        {bestCps > 0 && (
+          <span className="max-sm:hidden">, and your best pace</span>
+        )}
+      </figcaption>
+    </figure>
   );
 }

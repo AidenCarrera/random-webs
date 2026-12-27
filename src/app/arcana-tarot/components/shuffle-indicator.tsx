@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "motion/react";
 
-import { CardBack } from "./ornaments";
+import styles from "../styles.module.css";
 
 const DECK = [0, 1, 2, 3, 4];
 
@@ -21,7 +21,7 @@ export function ShuffleIndicator() {
           return (
             <motion.div
               key={index}
-              className="absolute inset-0 overflow-hidden rounded-xl border-2 border-[#ffd700]/60 shadow-[0_10px_30px_rgba(0,0,0,0.6)]"
+              className={`absolute inset-0 rounded-md shadow-[0_10px_30px_rgba(0,0,0,0.6)] ${styles.cardBack}`}
               style={{ zIndex: index }}
               initial={{ rotate: (index - 2) * 2, y: -index * 2 }}
               animate={
@@ -44,9 +44,7 @@ export function ShuffleIndicator() {
                 repeatDelay: 0.05,
                 ease: [0.65, 0, 0.35, 1],
               }}
-            >
-              <CardBack className="h-full w-full" />
-            </motion.div>
+            />
           );
         })}
       </div>

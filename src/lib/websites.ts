@@ -11,13 +11,16 @@ export type WebsiteCategoryId = (typeof WEBSITE_CATEGORIES)[number]["id"];
 export type HomeLinkCorner =
   "top-left" | "top-right" | "bottom-left" | "bottom-right";
 
+type HexColor = `#${string}`;
+
 export type WebsiteEntry = {
   path: string;
   lastModified: string;
   title: string;
   category: WebsiteCategoryId;
   blurb: string;
-  accent: string;
+  // The website's main color on first load, for its card.
+  colors: [HexColor, HexColor, ...HexColor[]];
   // Corner for the home badge (defaults to top-left).
   homeLink?: HomeLinkCorner;
   // Mobile corner override, or "hidden". Falls back to homeLink.
@@ -31,43 +34,43 @@ export type WebsiteEntry = {
 export const WEBSITES: WebsiteEntry[] = [
   {
     path: "/2048",
-    lastModified: "2026-10-07",
+    lastModified: "2026-12-26",
     title: "2048",
     category: "games",
-    blurb: "Slide and merge tiles.",
-    accent: "from-amber-100/90 via-orange-300/75 to-yellow-500/70",
+    blurb: "The computer plays. You ruin it.",
+    colors: ["#dcb488", "#a87a4e"],
     metadata: {
-      title: "2048 - Classic Sliding Tile Puzzle",
+      title: "2048 - The Computer Plays, You Ruin It",
       description:
-        "Slide and merge numbered tiles to reach 2048 in a faithful take on the original, with keyboard and swipe controls, best-score tracking, and a saved game.",
+        "2048 with the roles swapped. The computer slides the tiles, and you decide where every new one lands. Get it stuck as early as you can, and watch it panic.",
     },
   },
   {
     path: "/algo-race",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-25",
     title: "Algo Race",
     category: "simulations",
     blurb: "Algorithms race to the finish.",
-    accent: "from-cyan-200/80 via-sky-300/70 to-blue-500/70",
+    colors: ["#ffffff", "#498bf6", "#22be8c", "#f5a61e", "#f54c6a"],
     homeLink: "bottom-left",
     homeLinkMobile: "top-left",
     metadata: {
       title: "Algo Race - Sorting Algorithm Visualizer",
       description:
-        "Watch sorting algorithms compete side by side while comparing speed and overall efficiency.",
+        "Pick a winner, then watch six sorting algorithms race in slow motion at their real measured speeds. Change the size and starting order to turn the results upside down.",
     },
   },
   {
     path: "/arcana-tarot",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-25",
     title: "Arcana Tarot",
     category: "games",
     blurb: "Draw the cards.",
-    accent: "from-amber-300/80 via-orange-400/70 to-rose-500/75",
+    colors: ["#5b21a8", "#7a35d0", "#f6d01a"],
     metadata: {
       title: "Arcana Tarot - Virtual Tarot Readings",
       description:
-        "Shuffle the deck, draw tarot cards, and explore detailed meanings with a modern interactive tarot experience.",
+        "Choose three cards from a shuffled deck for your past, present, and future, then turn them over to see the 1909 tarot art in gold foil and explore what each one means.",
     },
   },
   {
@@ -75,66 +78,66 @@ export const WEBSITES: WebsiteEntry[] = [
     lastModified: "2026-12-22",
     title: "ASCII Vision",
     category: "visual",
-    blurb: "Video in text.",
-    accent: "from-lime-300/80 via-emerald-400/70 to-teal-500/70",
+    blurb: "Photos and video in text.",
+    colors: ["#047a04", "#1fe01f"],
     metadata: {
       title: "ASCII Vision - Image to ASCII Art",
       description:
-        "Upload any image and instantly transform it into detailed ASCII art. Adjust characters, colors, contrast, and resolution to create your own text-based artwork.",
+        "Turn photos, videos, or your live camera into ASCII art. Adjust characters, colors, contrast, and detail, or draw the picture with your own words.",
     },
   },
   {
     path: "/beat-maker",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-26",
     title: "Beat Maker",
     category: "audio",
-    blurb: "A rhythm sequencer.",
-    accent: "from-fuchsia-300/75 via-pink-400/70 to-rose-500/70",
+    blurb: "A beat studio in your browser.",
+    colors: ["#ff6b5e", "#ffc247", "#3ed6b5", "#6f9dff"],
     metadata: {
-      title: "Beat Maker - Browser Beat Sequencer",
+      title: "Beat Maker - Beat Studio in Your Browser",
       description:
-        "Build beats with an intuitive step sequencer, swappable drum sounds, an 808 bass editor, and mixer controls. No download required.",
+        "Make beats online. Pick a style, program drums, slide 808s, chop your own samples, jam with patterns, build a song, and save it as WAV. No download required.",
     },
   },
   {
     path: "/blackout",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-24",
     title: "Blackout",
     category: "games",
     blurb: "Scan the dark.",
-    accent: "from-cyan-300/80 via-violet-400/70 to-fuchsia-500/70",
+    colors: ["#33383a", "#000000"],
     homeLink: "bottom-left",
     homeLinkMobile: "top-right",
     metadata: {
       title: "Blackout",
       description:
-        "Explore a pitch-black building with a scanner, revealing walls piece by piece as you search for signal beacons and a way out.",
+        "Explore a pitch-black museum with a scanner that paints everything it touches, as you search for signal beacons and a way out. You may not be alone.",
     },
   },
   {
     path: "/boids-simulator",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-27",
     title: "Boids Simulator",
     category: "simulations",
     blurb: "Emergent boid movement.",
-    accent: "from-lime-200/80 via-green-300/70 to-emerald-500/70",
+    colors: ["#c7ee55", "#2f6b35"],
     metadata: {
       title: "Boids Simulator - Interactive Flocking Lab",
       description:
-        "Shape a living field of boids with your pointer, then tune vision, movement accuracy, forces, speed, drag, and population in real time.",
+        "Steer a living flock with your pointer, draw walls for it to fly around, and let a hawk loose. Tune vision, forces, and speed in real time, with glowing trails and three ways to color it.",
     },
   },
   {
     path: "/click-speed-test",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-25",
     title: "Click Speed Test",
     category: "games",
     blurb: "A clicks per second test.",
-    accent: "from-yellow-200/80 via-orange-300/70 to-red-400/70",
+    colors: ["#1b5eed", "#1d3a7a"],
     metadata: {
       title: "Click Speed Test - Measure CPS",
       description:
-        "How fast can you click? Test your CPS (clicks per second) with different time limits, track your scores, and improve your clicking speed.",
+        "How fast can you click? Measure your clicks per second over 5, 10, or 30 seconds, race the pace of your own record, or keep the ring alive in survival.",
     },
   },
   {
@@ -143,39 +146,50 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Conway Multiverse",
     category: "simulations",
     blurb: "2,116 universes of life at once.",
-    accent: "from-pink-300/85 via-cyan-300/70 to-violet-500/70",
-    homeLink: "bottom-left",
-    homeLinkMobile: "hidden",
+    colors: ["#3d4678", "#252b50"],
     metadata: {
       title: "Conway Multiverse - Every Life-like Rule at Once",
       description:
-        "Watch all 2,116 connected life-like cellular automata run side by side from the same soup, then step inside any universe to rewrite its birth and survival rules.",
+        "Draw one pattern and watch it play out in 2,116 universes at once, each a life-like cellular automaton with its own rule. Then step inside any of them and bend its laws.",
+    },
+  },
+  {
+    path: "/currency-creator",
+    lastModified: "2026-12-25",
+    title: "Currency Creator",
+    category: "visual",
+    blurb: "Print your own banknote.",
+    colors: ["#a6c452", "#8aa63f"],
+    metadata: {
+      title: "Currency Creator - Make Your Own Banknote",
+      description:
+        "Print a banknote for a bank, a currency, and a face of your choosing. Shape the pattern, tilt it to see the ink change color, and hide a message for the UV lamp.",
     },
   },
   {
     path: "/dont-click-me",
-    lastModified: "2026-10-07",
+    lastModified: "2026-12-24",
     title: "Don't Click Me",
     category: "games",
     blurb: "Do not click.",
-    accent: "from-red-300/80 via-rose-400/70 to-orange-500/70",
+    colors: ["#7c7c7c", "#484848"],
     metadata: {
       title: "Don't Click Me - Interactive Button Game",
       description:
-        "An interactive game where you are told not to click the button. Can you resist the temptation? See what happens if you click!",
+        "A game about a button that tells you not to click it. It runs, hides, and begs to be left alone. Can you resist the temptation?",
     },
   },
   {
     path: "/emoji-rain",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-25",
     title: "Emoji Rain",
     category: "visual",
     blurb: "Falling icons.",
-    accent: "from-sky-200/80 via-cyan-300/70 to-blue-500/70",
+    colors: ["#ffffff", "#a5ecd0"],
     metadata: {
       title: "Emoji Rain - Falling Emoji Animation",
       description:
-        "Fill your screen with falling emojis. Mix categories, adjust the look and behavior, and create colorful animated emoji showers.",
+        "Make it rain emojis, or any word you type. Set the weather from a drizzle to a monsoon, let it pile up, and hold up an umbrella to stay dry.",
     },
   },
   {
@@ -184,7 +198,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Encoded Message",
     category: "visual",
     blurb: "Decode the message.",
-    accent: "from-blue-200/80 via-indigo-300/70 to-slate-500/70",
+    colors: ["#74849e", "#3f4c64"],
     metadata: {
       title: "Encoded Message - Decrypt the Story",
       description:
@@ -193,16 +207,15 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/falling-sand",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-25",
     title: "Falling Sand",
     category: "simulations",
     blurb: "A reactive particle sandbox.",
-    accent: "from-amber-200/80 via-orange-300/70 to-red-500/70",
-    homeLink: "bottom-left",
+    colors: ["#e5b85d", "#a8742f"],
     metadata: {
       title: "Falling Sand - Interactive Particle Sandbox",
       description:
-        "Draw with sand, water, fire, lava, plants, acid, and reactive materials in a real-time physics sandbox, then save, load, export, and share your world.",
+        "Pour sand, water, lava, and 23 more materials into a world that reacts. Put up endless taps, call down lightning, raise fish and ants, and find 14 hidden reactions.",
     },
   },
   {
@@ -211,7 +224,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Focus Timer",
     category: "utilities",
     blurb: "A countdown for deep work.",
-    accent: "from-emerald-200/80 via-green-300/70 to-teal-500/70",
+    colors: ["#ffffff", "#000000"],
     metadata: {
       title: "Focus Timer - Pomodoro Timer",
       description:
@@ -224,11 +237,11 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Fluid Simulation",
     category: "simulations",
     blurb: "Stir a field of glowing particles.",
-    accent: "from-fuchsia-300/80 via-violet-400/70 to-cyan-400/75",
+    colors: ["#8a2ab8", "#551878"],
     metadata: {
       title: "Fluid Simulation - Interactive WebGL 2 Particles",
       description:
-        "Swirl through a colorful WebGL 2 fluid simulation, shape glowing particles with your pointer, and save your favorite moment.",
+        "Paint a glowing WebGL 2 fluid made of dust, silk, or glossy ink. Stir, spin, pull, and push it, repeat every stroke in symmetry, or freeze time and let it all go at once.",
     },
   },
   {
@@ -237,11 +250,11 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Fractal Explorer",
     category: "visual",
     blurb: "Infinite geometric patterns.",
-    accent: "from-violet-300/80 via-indigo-400/70 to-sky-500/70",
+    colors: ["#5b14b8", "#c026f0"],
     metadata: {
       title: "Fractal Explorer - Mandelbrot Viewer",
       description:
-        "Explore the Mandelbrot set with smooth zooming, customizable colors, and an optional audio-reactive mode that brings fractals to life.",
+        "Zoom into the Mandelbrot set until it is wider than the observable universe. Dive in on autopilot, turn any spot into its own Julia set, hear the edge, and share where you end up.",
     },
   },
   {
@@ -250,7 +263,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Gravity Box",
     category: "simulations",
     blurb: "A physics sandbox.",
-    accent: "from-stone-200/80 via-slate-300/70 to-zinc-500/70",
+    colors: ["#3f70d0", "#274486"],
     homeLinkMobile: "bottom-right",
     metadata: {
       title: "Gravity Box - Physics Sandbox",
@@ -260,11 +273,11 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/hypno-spiral",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-24",
     title: "Hypno Spiral",
     category: "visual",
     blurb: "An optical illusion.",
-    accent: "from-purple-300/80 via-fuchsia-400/70 to-indigo-500/70",
+    colors: ["#ff1a1a", "#ffe600", "#00d926", "#00d5ff", "#2a1aff", "#ff00ff"],
     metadata: {
       title: "Hypno Spiral - Interactive Hypnotic Spiral",
       description:
@@ -273,43 +286,42 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/lava-lamp",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-25",
     title: "Lava Lamp",
     category: "visual",
     blurb: "A simulated lava lamp.",
-    accent: "from-amber-200/80 via-orange-300/70 to-red-500/70",
+    colors: ["#ff8a52", "#c8402f", "#7d2347"],
     metadata: {
       title: "Lava Lamp - Interactive Lava Simulation",
       description:
-        "Relax with a virtual lava lamp. Customize the colors of the bubbles and liquid to create your own calming combinations.",
+        "Relax with a glowing lava lamp in three shapes. Mix your own wax and liquid colors, turn up the heat, pull the wax around, and tip the lamp to stir it all up.",
     },
   },
   {
     path: "/lofi-pixel-study",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-24",
     title: "Lofi Pixel Study",
     category: "audio",
     blurb: "Music and pixels.",
-    accent: "from-cyan-200/80 via-blue-300/70 to-indigo-500/70",
-    homeLink: "bottom-left",
-    homeLinkMobile: "top-right",
+    colors: ["#c06a3c", "#74342e"],
+    homeLink: "top-right",
     metadata: {
       title: "Lofi Pixel Study",
       description:
-        "Relax, study, or work in a cozy pixel art room with dynamic lofi music tracks and customizable backgrounds.",
+        "Relax, study, or work in a cozy pixel art café with lofi music, a focus timer, lamps to switch on, weather to change, and a cat to pet.",
     },
   },
   {
     path: "/magic-8-ball",
-    lastModified: "2026-10-07",
+    lastModified: "2026-12-24",
     title: "Magic 8 Ball",
     category: "games",
     blurb: "Ask a question.",
-    accent: "from-slate-200/80 via-slate-400/70 to-indigo-500/70",
+    colors: ["#232120", "#e7e5e4", "#232120"],
     metadata: {
       title: "Magic 8 Ball - Decision Maker",
       description:
-        "Ask a question, shake the Magic 8 Ball, and reveal a random answer. A simple browser version of the fortune-telling toy.",
+        "Ask a question, grab the Magic 8 Ball, and give it a shake. A realistic version of the fortune-telling toy, with three more balls that have opinions of their own.",
     },
   },
   {
@@ -318,12 +330,11 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Mandala Maker",
     category: "visual",
     blurb: "Symmetrical drawing.",
-    accent: "from-teal-200/80 via-cyan-300/70 to-emerald-500/70",
-    homeLinkMobile: "bottom-left",
+    colors: ["#00ffea", "#0c958c"],
     metadata: {
       title: "Mandala Maker - Symmetrical Drawing Tool",
       description:
-        "Draw beautiful radial artwork with brushes and colors, then export your finished mandalas as images.",
+        "Draw radial artwork with mirrored symmetry, neon and ink brushes, and color palettes, then replay it stroke by stroke or save it as an image.",
     },
   },
   {
@@ -332,7 +343,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Matrix Rain",
     category: "visual",
     blurb: "Falling code.",
-    accent: "from-green-200/80 via-lime-400/70 to-emerald-600/70",
+    colors: ["#00c832", "#015a10"],
     homeLink: "bottom-left",
     homeLinkMobile: "top-left",
     metadata: {
@@ -346,12 +357,14 @@ export const WEBSITES: WebsiteEntry[] = [
     lastModified: "2026-10-07",
     title: "Maze Generator",
     category: "simulations",
-    blurb: "Draft a maze, then escape it.",
-    accent: "from-sky-300/80 via-blue-500/70 to-amber-300/70",
+    blurb: "Make a maze, then escape it.",
+    colors: ["#8cf0a4", "#a6ee7e"],
+    homeLink: "bottom-left",
+    homeLinkMobile: "top-left",
     metadata: {
       title: "Maze Generator - Build, Explore, and Solve Mazes",
       description:
-        "Watch mazes get drafted with backtracking, Prim's, or Kruskal's algorithm, explore them yourself, then watch depth-first, breadth-first, or A* search find the way out.",
+        "Make square, round, hexagon, triangle, or heart mazes with backtracking, Prim's, or Kruskal's algorithm. Walk through them, or watch depth-first, breadth-first, and A* search color in the way out.",
     },
   },
   {
@@ -360,11 +373,11 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Mindful Breathe",
     category: "utilities",
     blurb: "A breathing guide.",
-    accent: "from-blue-200/80 via-sky-300/70 to-cyan-500/70",
+    colors: ["#7faaee", "#c3a5ee", "#f3a5d4"],
     metadata: {
       title: "Mindful Breathe - Breathing Visualizer",
       description:
-        "Follow a calming breathing cycle with a gently pulsing orb, relaxing ambient music, and customizable timing to help you slow down and unwind.",
+        "Slow down with a gently pulsing orb, ambient music, and even, box, or 4-7-8 breathing patterns, in a timed session or for as long as you like.",
     },
   },
   {
@@ -373,20 +386,20 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Morse Code",
     category: "utilities",
     blurb: "Translate taps.",
-    accent: "from-amber-200/80 via-yellow-300/70 to-orange-500/70",
+    colors: ["#cc8d3f", "#6f492b"],
     metadata: {
       title: "Morse Code - Translate and Encode",
       description:
-        "Translate text to Morse code or tap your own messages with an interactive key. Practice, listen to the tones, and learn with a built-in Morse code cheat sheet.",
+        "Type a message and hear a vintage telegraph tap it out in Morse code, or work the brass key yourself. Set the speed and pitch, and learn from the Morse sheet.",
     },
   },
   {
     path: "/olo-terminal",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-26",
     title: "Olo Terminal",
     category: "utilities",
     blurb: "A command line interface.",
-    accent: "from-zinc-200/80 via-slate-400/70 to-teal-500/70",
+    colors: ["#6a74b8", "#41487e"],
     metadata: {
       title: "Olo Terminal - Web Command Line",
       description:
@@ -399,7 +412,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Pad Synth",
     category: "audio",
     blurb: "An atmospheric synthesizer.",
-    accent: "from-indigo-200/80 via-violet-300/70 to-fuchsia-500/70",
+    colors: ["#ffffff", "#dfe5ee"],
     metadata: {
       title: "Pad Synth - Browser Synth",
       description:
@@ -412,7 +425,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Particle Collider",
     category: "simulations",
     blurb: "Simulating collisions.",
-    accent: "from-orange-200/80 via-amber-300/70 to-pink-500/70",
+    colors: ["#4f46b4", "#342e80"],
     homeLink: "bottom-left",
     homeLinkMobile: "top-right",
     metadata: {
@@ -423,43 +436,47 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/party-mode",
-    lastModified: "2026-10-07",
+    lastModified: "2026-12-24",
     title: "Party Mode",
     category: "visual",
     blurb: "Flashing lights and colors.",
-    accent: "from-pink-200/80 via-fuchsia-400/70 to-yellow-400/70",
+    colors: ["#ff8f38", "#fdcf48"],
+    homeLink: "bottom-left",
+    homeLinkMobile: "top-left",
     metadata: {
       title: "Party Mode - Celebration Button",
       description:
-        "Trigger a colorful confetti celebration with floating party emojis, a dancing headline, and a colorful animated backdrop.",
+        "Hit the button for confetti, music, and dancing letters, then keep hitting it until the lights go down and the mirror ball drops.",
     },
   },
   {
     path: "/pixel-art",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-25",
     title: "Pixel Art",
     category: "visual",
     blurb: "A small canvas.",
-    accent: "from-rose-200/80 via-orange-300/70 to-amber-500/70",
+    colors: ["#ffffff", "#33478a"],
+    homeLink: "bottom-right",
     homeLinkMobile: "top-right",
     metadata: {
       title: "Pixel Art - Simple Sprite Maker",
       description:
-        "Draw pixel art on a resizable grid with a 32-color palette, pencil, eraser, fill, and eyedropper tools, undo/redo, and PNG export.",
+        "Draw pixel art and bring it to life frame by frame. Mirror your strokes, switch palettes, choose the paper, and save it as a PNG or GIF.",
     },
   },
   {
     path: "/polyrhythm-visualizer",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-25",
     title: "Polyrhythm Visualizer",
     category: "audio",
     blurb: "Overlapping time signatures.",
-    accent: "from-purple-200/80 via-indigo-300/70 to-cyan-500/70",
-    homeLinkMobile: "bottom-left",
+    colors: ["#4a4560", "#2e2a3e"],
+    homeLink: "bottom-left",
+    homeLinkMobile: "top-left",
     metadata: {
       title: "Polyrhythm Visualizer - Layered Rhythms",
       description:
-        "Hear layered rhythms at adjustable tempo while switching between circle, timeline, bloom, and 3D visualizations with playback controls.",
+        "Stack rhythms of up to 12 beats, each with its own shape, and see where they meet in circle, timeline, bloom, and 3D views. Tap any beat to silence it.",
     },
   },
   {
@@ -467,55 +484,54 @@ export const WEBSITES: WebsiteEntry[] = [
     lastModified: "2026-12-22",
     title: "Repo Visualizer",
     category: "utilities",
-    blurb: "Visualize repository structure.",
-    accent: "from-zinc-300/80 via-slate-400/70 to-neutral-500/70",
-    homeLink: "bottom-right",
+    blurb: "Watch a repository grow.",
+    colors: ["#5f88de", "#1f3a78"],
+    homeLink: "top-right",
     metadata: {
       title: "Repo Visualizer - GitHub History Visualizer",
       description:
-        "Load a GitHub repository, local git log, or demo history and watch commits animate through a file-tree graph with authors, change statuses, stats, and playback controls.",
+        "Watch any GitHub repository or git log grow from its first commit into a glowing tree, with contributors racing along its branches. Follow one, zoom in, and save it as a picture or film.",
     },
   },
   {
     path: "/send-to-void",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-25",
     title: "Send to the Void",
     category: "visual",
     blurb: "Throw text away.",
-    accent: "from-slate-300/80 via-zinc-500/70 to-black/70",
+    colors: ["#9a58ab", "#3a2a66"],
     metadata: {
       title: "Send to the Void - Black Hole Message Shredder",
       description:
-        "Type a short message and watch every character shred into a black hole, surrounded by stars, and optional GIF export.",
+        "Type out your frustrations, or add a photo, and watch them get torn to shreds by a black hole that bends light around it. Save the moment as a GIF.",
     },
   },
   {
     path: "/shatter",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-24",
     title: "Shatter",
     category: "simulations",
     blurb: "Break it. Watch it rebuild.",
-    accent: "from-sky-300/80 via-fuchsia-400/70 to-rose-500/70",
+    colors: ["#5a80d8", "#9a80d0"],
     homeLink: "bottom-left",
     metadata: {
       title: "Shatter - Interactive Cube Physics",
       description:
-        "Thousands of tiny cubes hold a shape until you sweep through them. Blast them apart, drop them into a pile, and watch them leap back together.",
+        "Thousands of tiny cubes hold a shape, or spell your own word, until you sweep through them. Blast them apart, drop them into a pile, and watch them leap back together.",
     },
   },
   {
     path: "/solar-system",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-25",
     title: "Solar System",
     category: "simulations",
     blurb: "Orbital mechanics.",
-    accent: "from-sky-200/80 via-indigo-300/70 to-violet-500/70",
+    colors: ["#4a2f78", "#140e24"],
     homeLink: "top-right",
-    homeLinkMobile: "bottom-left",
     metadata: {
       title: "Solar System - Custom Planet Sandbox",
       description:
-        "Build a custom solar system with textured planets and adjustable sizes, orbits, speeds, moons, rings, and starfield themes, then export a PNG snapshot.",
+        "Fly around the solar system as it is today, then make it yours. Drag planets to new orbits, invent worlds, throw comets, and swap the Sun for a black hole.",
     },
   },
   {
@@ -524,7 +540,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Sticky Notes",
     category: "utilities",
     blurb: "Pin your thoughts.",
-    accent: "from-yellow-100/90 via-amber-200/80 to-orange-300/80",
+    colors: ["#e0bf8c", "#fae378"],
     metadata: {
       title: "Sticky Notes - Draggable Note Board",
       description:
@@ -533,55 +549,57 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/style-pet",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-26",
     title: "Style Pet",
     category: "games",
-    blurb: "Dress a digital pet.",
-    accent: "from-pink-200/80 via-rose-300/70 to-purple-400/70",
+    blurb: "Four games on a tiny handheld.",
+    colors: ["#3a809a", "#28586c"],
     metadata: {
-      title: "Style Pet - Virtual Pet Simulator",
+      title: "Style Pet - Virtual Handheld Console",
       description:
-        "Care for a handheld-style virtual pet by feeding, petting, cleaning, and managing sleep, then customize its skin, hats, and accessories as it grows.",
+        "Pick up a 3D handheld console, turn it over, and play its four small games. Raise and dress a pixel pet, then take it stacking, digging, and to the pinball table.",
     },
   },
   {
     path: "/text-converter",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-24",
     title: "Text Converter",
     category: "utilities",
     blurb: "Convert text formats.",
-    accent: "from-teal-200/80 via-emerald-300/70 to-cyan-500/70",
+    colors: ["#ff5cf4", "#6a2a8c"],
+    homeLinkMobile: "bottom-left",
     metadata: {
       title: "Text Converter - Create secret messages",
       description:
-        "Convert text between common encodings and explore classic ciphers. Designed for learning and experimentation.",
+        "Encode and decode text as binary, hex, Base64, or emoji, and explore classic ciphers. Paste a secret message and let it try to crack the code.",
     },
   },
   {
     path: "/typing-racer",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-25",
     title: "Typing Racer",
     category: "games",
     blurb: "A typing speed test.",
-    accent: "from-orange-200/80 via-red-300/70 to-pink-500/70",
+    colors: ["#f02a1c", "#8c1c14"],
     metadata: {
       title: "Typing Racer - Typing WPM Race",
       description:
-        "Race CPU opponents through neon typing passages in Rookie, Pro, or Cyber mode while tracking live WPM, accuracy, time, rank, and your high score.",
+        "Type to race through a rainy neon city at night. Chase two rivals over one to three laps, keep a clean streak for a boost, or take on your own record in words per minute.",
     },
   },
   {
     path: "/zen-garden",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-26",
     title: "Zen Garden",
     category: "visual",
     blurb: "Grow your garden.",
-    accent: "from-stone-100/90 via-emerald-200/80 to-teal-400/70",
+    colors: ["#ff8fba", "#f578a8"],
     homeLink: "bottom-left",
+    homeLinkMobile: "top-left",
     metadata: {
       title: "Zen Garden - Landscape Sandbox",
       description:
-        "Design a calming digital sandscape with plants and decorations, water, multiple sand themes, and image or layout export.",
+        "Plant trees, rake sand, pour ponds, and light lanterns in a calm garden of your own, then save a picture of it.",
     },
   },
 ];

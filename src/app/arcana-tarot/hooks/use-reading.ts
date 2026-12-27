@@ -1,66 +1,62 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+
+import type { Pick } from "../components/fan";
 import { TAROT_CARDS, type TarotCard } from "../data/cards";
-import { SHUFFLE_DURATION_MS, THREE_CARD_SPREAD } from "../data/spreads";
-import type { DrawnCard } from "../types";
-import { createReading } from "../utils/create-reading";
+import { shuffle } from "../lib/shuffle";
+
+export const POSITIONS = ["Past", "Present", "Future"];
+
+const SHUFFLE_DURATION_MS = 1_500;
+/** Lets the last card land before the cards grow. */
+const LANDING_DURATION_MS = 800;
+
+type Stage = "consult" | "shuffle" | "pick" | "spread";
 
 export function useTarotReading() {
-  const [spread, setSpread] = useState<DrawnCard<TarotCard>[]>([]);
-  const [isShuffling, setIsShuffling] = useState(false);
+  const [stage, setStage] = useState<Stage>("consult");
+  const [deck, setDeck] = useState<TarotCard[]>([]);
+  const [picks, setPicks] = useState<Pick[]>([]);
+  const [revealed, setRevealed] = useState<number[]>([]);
   const [selectedCard, setSelectedCard] = useState<TarotCard | null>(null);
-  const shuffleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  const goToStageLater = (nextStage: Stage, delay: number) => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setStage(nextStage), delay);
+  };
 
   const startReading = () => {
-    setIsShuffling(true);
-    setSpread([]);
+    setStage("shuffle");
+    setDeck(shuffle(TAROT_CARDS));
+    setPicks([]);
+    setRevealed([]);
+    goToStageLater("pick", SHUFFLE_DURATION_MS);
+  };
 
-    if (shuffleTimer.current) {
-      clearTimeout(shuffleTimer.current);
+  const pickCard = (pick: Pick) => {
+    const nextPicks = [...picks, pick];
+    setPicks(nextPicks);
+    if (nextPicks.length === POSITIONS.length) {
+      goToStageLater("spread", LANDING_DURATION_MS);
     }
-
-    shuffleTimer.current = setTimeout(() => {
-      setSpread(createReading(TAROT_CARDS, THREE_CARD_SPREAD.positions));
-      setIsShuffling(false);
-      shuffleTimer.current = null;
-    }, SHUFFLE_DURATION_MS);
   };
 
-  const revealCard = (index: number) => {
-    setSpread((currentSpread) =>
-      currentSpread.map((drawnCard, cardIndex) =>
-        cardIndex === index ? { ...drawnCard, revealed: true } : drawnCard,
-      ),
-    );
-  };
+  const closeCardDetails = useCallback(() => setSelectedCard(null), []);
 
-  const showCardDetails = (card: TarotCard) => {
-    setSelectedCard(card);
-  };
-
-  const closeCardDetails = useCallback(() => {
-    setSelectedCard(null);
-  }, []);
-
-  useEffect(
-    () => () => {
-      if (shuffleTimer.current) {
-        clearTimeout(shuffleTimer.current);
-      }
-    },
-    [],
-  );
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   return {
-    spread,
-    isShuffling,
+    stage,
+    deck,
+    picks,
+    revealed,
     selectedCard,
-    hasCompletedReading:
-      spread.length > 0 && spread.every((drawnCard) => drawnCard.revealed),
     startReading,
-    revealCard,
-    showCardDetails,
+    pickCard,
+    revealCard: (slot: number) => setRevealed([...revealed, slot]),
+    showCardDetails: setSelectedCard,
     closeCardDetails,
   };
 }
