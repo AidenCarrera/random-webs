@@ -19,7 +19,7 @@ export type WebsiteEntry = {
   title: string;
   category: WebsiteCategoryId;
   blurb: string;
-  // Colors from the website itself, for its card.
+  // The website's main color on first load, for its card.
   colors: [HexColor, HexColor, ...HexColor[]];
   // Corner for the home badge (defaults to top-left).
   homeLink?: HomeLinkCorner;
@@ -38,7 +38,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "2048",
     category: "games",
     blurb: "The computer plays. You ruin it.",
-    colors: ["#b39172", "#f0e2c6", "#f59b62"],
+    colors: ["#dcb488", "#a87a4e"],
     metadata: {
       title: "2048 - The Computer Plays, You Ruin It",
       description:
@@ -51,7 +51,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Algo Race",
     category: "simulations",
     blurb: "Algorithms race to the finish.",
-    colors: ["#498bf6", "#22be8c", "#f5a61e", "#f54c6a"],
+    colors: ["#ffffff", "#498bf6", "#22be8c", "#f5a61e", "#f54c6a"],
     homeLink: "bottom-left",
     homeLinkMobile: "top-left",
     metadata: {
@@ -105,7 +105,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Blackout",
     category: "games",
     blurb: "Scan the dark.",
-    colors: ["#c4ad35", "#46a860", "#2592c4"],
+    colors: ["#33383a", "#000000"],
     homeLink: "bottom-left",
     homeLinkMobile: "top-right",
     metadata: {
@@ -120,7 +120,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Boids Simulator",
     category: "simulations",
     blurb: "Emergent boid movement.",
-    colors: ["#caea56", "#5ae4ad", "#53cbe3", "#ab83e3", "#e6678f"],
+    colors: ["#c7ee55", "#2f6b35"],
     metadata: {
       title: "Boids Simulator - Interactive Flocking Lab",
       description:
@@ -133,7 +133,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Click Speed Test",
     category: "games",
     blurb: "A clicks per second test.",
-    colors: ["#1b5eed", "#38bdf8"],
+    colors: ["#1b5eed", "#1d3a7a"],
     metadata: {
       title: "Click Speed Test - Measure CPS",
       description:
@@ -146,7 +146,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Conway Multiverse",
     category: "simulations",
     blurb: "2,116 universes of life at once.",
-    colors: ["#30d6d4", "#4096ff", "#ff6bbe"],
+    colors: ["#3d4678", "#252b50"],
     metadata: {
       title: "Conway Multiverse - Every Life-like Rule at Once",
       description:
@@ -159,7 +159,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Currency Creator",
     category: "visual",
     blurb: "Print your own banknote.",
-    colors: ["#a9cb4f", "#9cb94c", "#3f8f62"],
+    colors: ["#a6c452", "#8aa63f"],
     metadata: {
       title: "Currency Creator - Make Your Own Banknote",
       description:
@@ -172,7 +172,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Don't Click Me",
     category: "games",
     blurb: "Do not click.",
-    colors: ["#5c1c1c", "#ff1a1a"],
+    colors: ["#7c7c7c", "#484848"],
     metadata: {
       title: "Don't Click Me - Interactive Button Game",
       description:
@@ -185,7 +185,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Emoji Rain",
     category: "visual",
     blurb: "Falling icons.",
-    colors: ["#8fe3cb", "#12a878"],
+    colors: ["#ffffff", "#a5ecd0"],
     metadata: {
       title: "Emoji Rain - Falling Emoji Animation",
       description:
@@ -198,7 +198,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Encoded Message",
     category: "visual",
     blurb: "Decode the message.",
-    colors: ["#c8323c", "#9aa1ac", "#9aa1ac", "#2b62d0"],
+    colors: ["#74849e", "#3f4c64"],
     metadata: {
       title: "Encoded Message - Decrypt the Story",
       description:
@@ -211,7 +211,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Falling Sand",
     category: "simulations",
     blurb: "A reactive particle sandbox.",
-    colors: ["#4d9ad7", "#e5b85d", "#e0622e"],
+    colors: ["#e5b85d", "#a8742f"],
     metadata: {
       title: "Falling Sand - Interactive Particle Sandbox",
       description:
@@ -224,7 +224,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Focus Timer",
     category: "utilities",
     blurb: "A countdown for deep work.",
-    colors: ["#ffffff", "#8a8a8a"],
+    colors: ["#ffffff", "#000000"],
     metadata: {
       title: "Focus Timer - Pomodoro Timer",
       description:
@@ -237,7 +237,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Fluid Simulation",
     category: "simulations",
     blurb: "Stir a field of glowing particles.",
-    colors: ["#5a1fa0", "#2aa9d6", "#7be6f5"],
+    colors: ["#8a2ab8", "#551878"],
     metadata: {
       title: "Fluid Simulation - Interactive WebGL 2 Particles",
       description:
@@ -263,7 +263,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Gravity Box",
     category: "simulations",
     blurb: "A physics sandbox.",
-    colors: ["#3a86ff", "#8338ec", "#ff006e", "#fb5607", "#ffbe0b"],
+    colors: ["#3f70d0", "#274486"],
     homeLinkMobile: "bottom-right",
     metadata: {
       title: "Gravity Box - Physics Sandbox",
@@ -303,7 +303,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Lofi Pixel Study",
     category: "audio",
     blurb: "Music and pixels.",
-    colors: ["#b5673c", "#7b3f4a", "#7d44b8"],
+    colors: ["#c06a3c", "#74342e"],
     homeLink: "top-right",
     metadata: {
       title: "Lofi Pixel Study",
@@ -330,7 +330,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Mandala Maker",
     category: "visual",
     blurb: "Symmetrical drawing.",
-    colors: ["#00ffea", "#1f7bff", "#8a5cff"],
+    colors: ["#00ffea", "#0c958c"],
     metadata: {
       title: "Mandala Maker - Symmetrical Drawing Tool",
       description:
@@ -358,7 +358,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Maze Generator",
     category: "simulations",
     blurb: "Make a maze, then escape it.",
-    colors: ["#b4e6c0", "#3f7d55"],
+    colors: ["#8cf0a4", "#a6ee7e"],
     homeLink: "bottom-left",
     homeLinkMobile: "top-left",
     metadata: {
@@ -399,7 +399,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Olo Terminal",
     category: "utilities",
     blurb: "A command line interface.",
-    colors: ["#a9b1d6", "#414868"],
+    colors: ["#6a74b8", "#41487e"],
     metadata: {
       title: "Olo Terminal - Web Command Line",
       description:
@@ -412,7 +412,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Pad Synth",
     category: "audio",
     blurb: "An atmospheric synthesizer.",
-    colors: ["#e6ebf2", "#b9c8dc", "#2fc08d"],
+    colors: ["#ffffff", "#dfe5ee"],
     metadata: {
       title: "Pad Synth - Browser Synth",
       description:
@@ -425,7 +425,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Particle Collider",
     category: "simulations",
     blurb: "Simulating collisions.",
-    colors: ["#e8f000", "#00e0a0", "#00c8ff", "#ff00e0"],
+    colors: ["#4f46b4", "#342e80"],
     homeLink: "bottom-left",
     homeLinkMobile: "top-right",
     metadata: {
@@ -440,7 +440,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Party Mode",
     category: "visual",
     blurb: "Flashing lights and colors.",
-    colors: ["#ff8a3c", "#fdd34a", "#e8489a"],
+    colors: ["#ff8f38", "#fdcf48"],
     homeLink: "bottom-left",
     homeLinkMobile: "top-left",
     metadata: {
@@ -455,7 +455,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Pixel Art",
     category: "visual",
     blurb: "A small canvas.",
-    colors: ["#33478a", "#2aa8f5", "#9ae24b"],
+    colors: ["#ffffff", "#33478a"],
     homeLink: "bottom-right",
     homeLinkMobile: "top-right",
     metadata: {
@@ -470,7 +470,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Polyrhythm Visualizer",
     category: "audio",
     blurb: "Overlapping time signatures.",
-    colors: ["#f59851", "#e6cb53", "#55c991", "#5c9fe6", "#c270de"],
+    colors: ["#4a4560", "#2e2a3e"],
     homeLink: "bottom-left",
     homeLinkMobile: "top-left",
     metadata: {
@@ -485,7 +485,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Repo Visualizer",
     category: "utilities",
     blurb: "Watch a repository grow.",
-    colors: ["#8fb2ff", "#3f6fd0", "#1f3a78"],
+    colors: ["#5f88de", "#1f3a78"],
     homeLink: "top-right",
     metadata: {
       title: "Repo Visualizer - GitHub History Visualizer",
@@ -499,7 +499,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Send to the Void",
     category: "visual",
     blurb: "Throw text away.",
-    colors: ["#3a3170", "#b06cc0", "#e9c6e9"],
+    colors: ["#9a58ab", "#3a2a66"],
     metadata: {
       title: "Send to the Void - Black Hole Message Shredder",
       description:
@@ -512,7 +512,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Shatter",
     category: "simulations",
     blurb: "Break it. Watch it rebuild.",
-    colors: ["#4a7ad8", "#8f75d0", "#fb5da0"],
+    colors: ["#5a80d8", "#9a80d0"],
     homeLink: "bottom-left",
     metadata: {
       title: "Shatter - Interactive Cube Physics",
@@ -526,7 +526,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Solar System",
     category: "simulations",
     blurb: "Orbital mechanics.",
-    colors: ["#f6c864", "#a64a12"],
+    colors: ["#4a2f78", "#140e24"],
     homeLink: "top-right",
     metadata: {
       title: "Solar System - Custom Planet Sandbox",
@@ -540,7 +540,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Sticky Notes",
     category: "utilities",
     blurb: "Pin your thoughts.",
-    colors: ["#fae378", "#bfe08e", "#e3c595"],
+    colors: ["#e0bf8c", "#fae378"],
     metadata: {
       title: "Sticky Notes - Draggable Note Board",
       description:
@@ -553,7 +553,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Style Pet",
     category: "games",
     blurb: "Four games on a tiny handheld.",
-    colors: ["#2b5568", "#a9b596", "#b51d58"],
+    colors: ["#3a809a", "#28586c"],
     metadata: {
       title: "Style Pet - Virtual Handheld Console",
       description:
@@ -566,7 +566,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Text Converter",
     category: "utilities",
     blurb: "Convert text formats.",
-    colors: ["#ff5cf4", "#3ce8ff", "#00ff9d"],
+    colors: ["#ff5cf4", "#6a2a8c"],
     homeLinkMobile: "bottom-left",
     metadata: {
       title: "Text Converter - Create secret messages",
@@ -580,7 +580,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Typing Racer",
     category: "games",
     blurb: "A typing speed test.",
-    colors: ["#a80a12", "#f0351c", "#c98a4a"],
+    colors: ["#f02a1c", "#8c1c14"],
     metadata: {
       title: "Typing Racer - Typing WPM Race",
       description:
@@ -593,7 +593,7 @@ export const WEBSITES: WebsiteEntry[] = [
     title: "Zen Garden",
     category: "visual",
     blurb: "Grow your garden.",
-    colors: ["#efe0bd", "#2cac74"],
+    colors: ["#ff8fba", "#f578a8"],
     homeLink: "bottom-left",
     homeLinkMobile: "top-left",
     metadata: {

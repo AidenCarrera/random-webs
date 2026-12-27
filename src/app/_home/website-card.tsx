@@ -51,19 +51,19 @@ export function WebsiteCard({
     >
       <span
         aria-hidden="true"
-        className="absolute inset-0 -z-10 mask-b-from-0% opacity-35 transition-opacity duration-500 group-hover:opacity-50"
+        className="absolute inset-0 -z-10 mask-b-from-0% opacity-60 transition-opacity duration-500 group-hover:opacity-75"
         style={{ backgroundImage: `linear-gradient(90deg, ${colors.join()})` }}
       />
       <span
         aria-hidden="true"
-        className="font-mono text-[0.6875rem] tracking-[0.12em] text-white/75"
+        className="font-mono text-[0.6875rem] tracking-[0.12em]"
       >
         {label}
       </span>
       <h2 className="mt-3 text-[0.9375rem] leading-tight font-black tracking-[0.05em] uppercase sm:mt-4 sm:text-xl">
         {title}
       </h2>
-      <p className="mt-1.5 text-[0.8125rem] leading-snug text-white/75 sm:mt-2 sm:text-sm">
+      <p className="mt-1.5 text-[0.8125rem] leading-snug text-white/85 sm:mt-2 sm:text-sm">
         {blurb}
       </p>
     </Link>
