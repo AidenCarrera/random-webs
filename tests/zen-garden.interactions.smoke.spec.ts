@@ -1,68 +1,132 @@
-import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+
+import { expect, test, type Page } from "@playwright/test";
+
+// The garden is drawn in software here, so fewer pixels keep it quick.
+test.use({ viewport: { width: 720, height: 520 } });
+
+const STARTER = "Your garden, with 5 things in it";
+const PLANTED = "Your garden, with 6 things in it";
+
+const press = (page: Page, name: string) =>
+  page.getByRole("button", { name, exact: true }).click();
+
+const getGarden = (page: Page, name: string) =>
+  page.getByRole("img", { name, exact: true });
 
 test.describe("zen garden interactions", () => {
+  // Starting up without a graphics card takes a while when tests share the CPU.
+  test.describe.configure({ timeout: 60_000 });
+
   test.beforeEach(async ({ page }) => {
     await page.goto("/zen-garden", { waitUntil: "domcontentloaded" });
-    await expect(
-      page.getByRole("heading", { name: "The Zen Garden" }),
-    ).toBeVisible();
-    await expect(page.getByTitle("Settings and Themes")).toBeVisible();
-    await page.waitForTimeout(500);
+    await expect(page.getByRole("region", { name: "Tools" })).toBeVisible({
+      timeout: 20_000,
+    });
+    await expect(getGarden(page, STARTER)).toBeVisible();
   });
 
-  test("plants an emoji and supports undo and redo", async ({ page }) => {
-    const canvas = page.getByLabel("Interactive zen garden canvas");
-    await canvas.click({ position: { x: 420, y: 220 } });
-    await expect(page.locator(".zen-emoji")).toHaveCount(1);
+  test("plants, undoes, redoes, and remembers", async ({ page }) => {
+    await press(page, "Moss");
+    await page.mouse.click(600, 200);
+    await expect(getGarden(page, PLANTED)).toBeVisible();
 
-    await page.getByTitle("Undo").click();
-    await expect(page.locator(".zen-emoji")).toHaveCount(0);
-    await expect(page.getByText("Undone last action")).toBeVisible();
+    await press(page, "Undo");
+    await expect(getGarden(page, STARTER)).toBeVisible();
+    await page.keyboard.press("Control+y");
+    await expect(getGarden(page, PLANTED)).toBeVisible();
 
-    await page.getByTitle("Redo").click();
-    await expect(page.locator(".zen-emoji")).toHaveCount(1);
-    await expect(page.getByText("Redone action")).toBeVisible();
+    await page.reload();
+    await expect(getGarden(page, PLANTED)).toBeVisible({ timeout: 20_000 });
   });
 
-  test("switches tools, themes, and opens the import flow", async ({
-    page,
-  }) => {
-    await page.getByRole("button", { name: "Rake ☰" }).click();
-    await expect(page.getByText("Random Mode")).toBeHidden();
+  test("rakes, pours, and digs", async ({ page }) => {
+    const drag = async () => {
+      await page.mouse.move(560, 150);
+      await page.mouse.down();
+      await page.mouse.move(660, 220, { steps: 4 });
+      await page.mouse.up();
+    };
+    const undo = page.getByRole("button", { name: "Undo" });
 
-    await page.getByRole("button", { name: "Plant 🌱" }).click();
-    await expect(page.getByText("Random Mode")).toBeVisible();
+    for (const tool of ["Rake", "Water"]) {
+      await press(page, tool);
+      await drag();
+      await expect(undo).toBeEnabled();
+      await undo.click();
+      await expect(undo).toBeDisabled();
+    }
 
-    await page.getByTitle("Settings and Themes").click();
+    await press(page, "Shovel");
+    await press(page, "Dig up everything");
     await expect(
-      page.getByRole("heading", { name: "Garden Settings" }),
+      getGarden(page, "Your garden, with 0 things in it"),
     ).toBeVisible();
-
-    await page.getByRole("button", { name: "Golden Sand" }).click();
-    await expect(page.getByText("Theme: Golden Sand")).toBeVisible();
-
-    await page.getByRole("button", { name: "Import", exact: true }).click();
-    await expect(
-      page.getByRole("heading", { name: "Import Zen Garden Layout" }),
-    ).toBeVisible();
-    await page.getByPlaceholder("Paste code here...").fill("invalid-layout");
-    await page.getByRole("button", { name: "Import Code" }).click();
-    await expect(page.getByText("Invalid code or file format.")).toBeVisible();
   });
 
-  test("keeps compact controls accessible in mobile landscape", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 844, height: 390 });
+  test("changes the scenery, and keeps gardens as files", async ({ page }) => {
+    await press(page, "Settings");
+    await press(page, "Black sand");
+    await press(page, "Rain");
+    await page.getByLabel("Time of day").fill("1");
 
+    const download = page.waitForEvent("download");
+    await press(page, "Save to a file");
+    const path = await (await download).path();
+    expect(JSON.parse(await readFile(path, "utf8")).look).toEqual({
+      sand: "black",
+      weather: "Rain",
+      hour: 1,
+    });
+
+    const file = page.getByLabel("Open a file");
+    await file.setInputFiles({
+      name: "shopping.json",
+      mimeType: "application/json",
+      buffer: Buffer.from('{"milk": 2}'),
+    });
     await expect(
-      page.getByRole("heading", { name: "The Zen Garden" }),
-    ).toBeHidden();
-    await expect(page.getByText("Random Mode")).toBeHidden();
-    await expect(page.getByRole("button", { name: "Plant 🌱" })).toBeVisible();
+      page.getByText("That file isn't a saved garden."),
+    ).toBeVisible();
 
-    await page.getByTitle("Settings and Themes").click();
-    await expect(page.getByText("Quick Actions")).toBeVisible();
-    await expect(page.getByText("Sound", { exact: true })).toBeVisible();
+    await press(page, "Clear");
+    await file.setInputFiles(path);
+    await expect(
+      page.getByRole("button", { name: "Rain", exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("switches to a preset, and resets the plot", async ({ page }) => {
+    await press(page, "Settings");
+    await press(page, "First snow");
+    await expect(
+      getGarden(page, "Your garden, with 8 things in it"),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Snow", exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+
+    await press(page, "Reset plot");
+    await expect(getGarden(page, STARTER)).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Clear", exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("puts the tools away while sitting back", async ({ page }) => {
+    await press(page, "Sit back");
+    await expect(page.getByRole("region", { name: "Tools" })).toBeHidden();
+    await press(page, "Back to gardening");
+    await expect(page.getByRole("region", { name: "Tools" })).toBeVisible();
+  });
+
+  test("fits every tool on a phone held sideways", async ({ page }) => {
+    await page.setViewportSize({ width: 667, height: 375 });
+    for (const name of ["Undo", "Plant", "Shovel", "Redo", "Save picture"]) {
+      await expect(
+        page.getByRole("button", { name, exact: true }),
+      ).toBeInViewport({ ratio: 1 });
+    }
+    await expect(page.getByLabel("Size")).toBeInViewport({ ratio: 1 });
   });
 });

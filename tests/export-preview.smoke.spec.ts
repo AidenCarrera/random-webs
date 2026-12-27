@@ -52,7 +52,7 @@ const SITES: {
     path: "/zen-garden",
     title: "Zen Garden",
     hashtag: "#ZenGarden",
-    openExport: (page) => page.getByTitle("Download Garden as Image").click(),
+    openExport: (page) => page.getByTitle("Save picture").click(),
   },
 ];
 

@@ -586,16 +586,17 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/zen-garden",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-26",
     title: "Zen Garden",
     category: "visual",
     blurb: "Grow your garden.",
     accent: "from-stone-100/90 via-emerald-200/80 to-teal-400/70",
     homeLink: "bottom-left",
+    homeLinkMobile: "top-left",
     metadata: {
       title: "Zen Garden - Landscape Sandbox",
       description:
-        "Design a calming digital sandscape with plants and decorations, water, multiple sand themes, and image or layout export.",
+        "Plant trees, rake sand, pour ponds, and light lanterns in a calm garden of your own, then save a picture of it.",
     },
   },
 ];
