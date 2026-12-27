@@ -1,3 +1,5 @@
+import { loadFont } from "@/lib/load-font";
+
 import { BALLS } from "./balls";
 import { AT_WINDOW, keepBehindWindow, SIDES } from "./die";
 import { Painter } from "./painter";
@@ -86,7 +88,7 @@ export class MagicBall {
     this.painter = new Painter(canvas, options.rack);
     this.write();
     // Anything written before the font arrived has to be written again.
-    void document.fonts.load(`700 100px ${options.fontFamily}`).then(() => {
+    void loadFont(`700 100px ${options.fontFamily}`).then(() => {
       if (!this.isClosed) this.write();
     });
   }

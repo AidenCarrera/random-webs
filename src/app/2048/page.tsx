@@ -11,6 +11,7 @@ import {
 } from "react";
 
 import { isTypingTarget } from "@/lib/keyboard";
+import { loadFont } from "@/lib/load-font";
 
 import {
   BOARD_SIZE,
@@ -106,7 +107,7 @@ export default function Game2048() {
     const start = async () => {
       const { fontFamily } = getComputedStyle(document.body);
       // The numbers are painted once, so the font has to be there first.
-      await document.fonts.load(`800 100px ${fontFamily}`).catch(() => {});
+      await loadFont(`800 100px ${fontFamily}`);
       if (isGone) return;
       try {
         scene = new GameScene({

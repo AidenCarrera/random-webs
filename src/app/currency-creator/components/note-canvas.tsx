@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, type RefObject } from "react";
 
+import { loadFont } from "@/lib/load-font";
 import { isTouchDevice } from "@/lib/touch";
 
 import type { Fonts } from "../lib/artwork";
@@ -102,9 +103,9 @@ export function NoteCanvas({
     let isStale = false;
     const print = async () => {
       // A canvas can't wait for a font the way the page does.
-      await Promise.allSettled([
-        document.fonts.load(`40px ${fonts.display}`),
-        document.fonts.load(`40px ${fonts.text}`),
+      await Promise.all([
+        loadFont(`40px ${fonts.display}`),
+        loadFont(`40px ${fonts.text}`),
       ]);
       if (isStale) return;
       sceneRef.current?.setNote(note);

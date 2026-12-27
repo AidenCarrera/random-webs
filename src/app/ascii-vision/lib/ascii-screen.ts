@@ -1,3 +1,5 @@
+import { loadFont } from "@/lib/load-font";
+
 import type { Picture } from "../hooks/use-picture";
 import {
   getCharacters,
@@ -51,7 +53,7 @@ export class AsciiScreen {
   ) {
     this.renderer = new GlyphRenderer(canvas);
     this.animation = requestAnimationFrame(this.loop);
-    void document.fonts.load(`700 16px ${fontFamily}`).then(() => {
+    void loadFont(`700 16px ${fontFamily}`).then(() => {
       this.atlasKey = "";
       this.needsDraw = true;
     });
