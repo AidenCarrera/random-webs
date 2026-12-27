@@ -30,7 +30,7 @@ export function Settings({ theme, onChange, onPreview }: SettingsProps) {
       <div
         id={POPOVER_ID}
         popover="auto"
-        className={`${styles.settings} w-60 rounded-lg border border-(--border)/60 bg-(--panel) p-3 text-xs text-inherit shadow-xl`}
+        className={`${styles.settings} w-60 animate-in fade-in zoom-in-95 rounded-lg border border-(--border)/60 bg-(--panel) p-3 text-xs text-inherit shadow-xl`}
       >
         <div className="mb-2 font-bold tracking-wider uppercase opacity-80">
           Settings
@@ -103,7 +103,7 @@ function ColorField({ label, value, onChange }: ColorFieldProps) {
         type="color"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-7 w-10 cursor-pointer"
+        className={`${styles.swatch} h-7 w-10 cursor-pointer rounded-md border border-current/40`}
       />
     </label>
   );

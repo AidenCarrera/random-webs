@@ -68,12 +68,12 @@ export function TerminalWindow({
       {isMatrixMode && <MatrixRain />}
 
       <div
-        className="group/window relative flex max-h-full min-h-[min(80dvh,100%)] w-full max-w-5xl flex-col rounded-xl border-2 border-(--border)/60 bg-(--panel) p-4 transition-[background-color,border-color,box-shadow] duration-200 ease-out sm:p-6"
+        className="group/window relative flex animate-in fade-in zoom-in-95 selection:bg-(--border)/50 max-h-full min-h-[min(80dvh,100%)] w-full max-w-5xl flex-col rounded-xl border-2 border-(--border)/60 bg-(--panel) p-4 transition-[background-color,border-color,box-shadow] duration-200 ease-out sm:p-6"
         style={{
           boxShadow: `${theme.shadow}, 0 30px 80px -30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.04)`,
         }}
       >
-        <header className="mb-4 flex items-center gap-4 border-b border-(--border)/45 pb-2">
+        <header className="flex items-center gap-4 border-b border-(--border)/45 pb-2">
           <div className="mr-auto flex items-center gap-2 text-sm font-bold tracking-wider">
             <Terminal aria-hidden="true" className="size-5" />
             {isMatrixMode ? "@@@@@@@@@@" : "OLO_SHELL_V2.0"}
@@ -100,7 +100,7 @@ export function TerminalWindow({
         <div
           ref={screenRef}
           role="log"
-          className="mb-4 flex min-h-0 flex-1 scrollbar-thin flex-col-reverse overflow-y-auto pr-2 font-bold"
+          className={`${styles.screen} flex min-h-0 flex-1 flex-col-reverse overflow-y-auto py-4 pr-2 font-bold`}
           onClick={focusInput}
         >
           <div className="mb-auto whitespace-pre-wrap wrap-anywhere">
@@ -110,7 +110,7 @@ export function TerminalWindow({
                 className={
                   type === "prompt"
                     ? "mt-3 mb-1 text-[13px] first:mt-0 sm:text-base"
-                    : "text-xs leading-normal sm:text-sm sm:leading-relaxed"
+                    : "text-xs leading-normal opacity-80 sm:text-sm sm:leading-relaxed"
                 }
               >
                 {text}

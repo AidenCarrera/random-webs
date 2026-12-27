@@ -80,7 +80,7 @@ export function CommandLine({ shell, inputRef, onChange }: CommandLineProps) {
 
   return (
     <div className="border-t border-(--border)/25 pt-3 font-bold">
-      <div className="flex flex-wrap items-center gap-x-2 text-[13px] sm:text-lg">
+      <div className="flex flex-wrap items-center gap-x-2 text-base sm:text-lg">
         <span className="wrap-anywhere">
           {isPassword ? "[sudo] password for user:" : getPrompt(shell)}
         </span>

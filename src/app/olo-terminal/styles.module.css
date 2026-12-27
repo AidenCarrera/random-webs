@@ -10,10 +10,37 @@
   );
 }
 
+/* Old lines fade out under the header instead of being cut off. */
+.screen {
+  mask-image: linear-gradient(transparent, #000 1rem);
+  scrollbar-color: color-mix(in srgb, var(--border) 80%, transparent)
+    transparent;
+  scrollbar-width: thin;
+}
+
+.swatch {
+  appearance: none;
+  overflow: hidden;
+}
+
+.swatch::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.swatch::-webkit-color-swatch {
+  border: 0;
+  border-radius: 0;
+}
+
+.swatch::-moz-color-swatch {
+  border: 0;
+  border-radius: 0;
+}
+
 .settings {
   inset: auto;
   position-area: bottom span-left;
-  margin-top: 0.5rem;
+  margin-top: 1rem;
   /* Past the lights, to the edge of the header. */
   margin-right: -4rem;
 }
