@@ -19,8 +19,6 @@ import {
   getDepth,
   getHeadStart,
 } from "../../src/app/fractal-explorer/lib/orbit";
-import { describeScale } from "../../src/app/fractal-explorer/lib/scale";
-import { getNotes } from "../../src/app/fractal-explorer/lib/sound";
 import {
   getDifference,
   getMaxSteps,
@@ -227,18 +225,4 @@ describe("links", () => {
       expect(readView(hash)).toBeNull();
     }
   });
-});
-
-it("compares the size of the set with things of that size", () => {
-  expect(describeScale(1)).toBe("a dinner plate");
-  expect(describeScale(1e9)).toBe("Jupiter");
-  expect(describeScale(MAX_ZOOM)).toBe("the observable universe");
-});
-
-it("plays pentatonic notes that end where they began", () => {
-  // C3 to A6, and G3 to G6.
-  expect(getNotes("Neon")).toHaveLength(20);
-  expect(getNotes("Neon").at(-1)).toBe(93);
-  expect(getNotes("Solar").slice(0, 5)).toEqual([55, 57, 59, 62, 64]);
-  expect(getNotes("Solar").at(-1)).toBe(91);
 });

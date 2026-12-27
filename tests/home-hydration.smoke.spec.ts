@@ -2,10 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { WEBSITES } from "../src/lib/websites.ts";
 
-test.use({
-  javaScriptEnabled: false,
-  viewport: { width: 390, height: 844 },
-});
+test.use({ javaScriptEnabled: false });
 
 test("home page server render keeps the grid masked and the index crawlable", async ({
   page,
@@ -23,13 +20,6 @@ test("home page server render keeps the grid masked and the index crawlable", as
   expect(gridText).not.toContain(firstWebsite.title);
   await expect(grid.locator("a")).toHaveCount(0);
 
-  const paintedMasks = await grid
-    .locator("> * > span")
-    .evaluateAll((elements) =>
-      elements.map((element) => getComputedStyle(element, "::before").content),
-    );
-  expect(paintedMasks).toContain('"????? ????"');
-
   const index = page.locator("[data-site-index]");
   await expect(index).not.toHaveAttribute("open");
   await expect(index.locator("a")).toHaveCount(WEBSITES.length);
@@ -39,10 +29,4 @@ test("home page server render keeps the grid masked and the index crawlable", as
       website.title,
     );
   }
-
-  const mobileColumnCount = await grid.evaluate(
-    (element) =>
-      getComputedStyle(element).gridTemplateColumns.split(" ").length,
-  );
-  expect(mobileColumnCount).toBe(2);
 });

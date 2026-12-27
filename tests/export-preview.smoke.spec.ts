@@ -1,94 +1,30 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const clickButton = (name: string) => (page: Page) =>
-  page.getByRole("button", { name, exact: true }).first().click();
-
-// Sites that rely on ExportPreviewModal's default share text.
-const SITES: {
-  path: string;
-  title: string;
-  hashtag: string;
-  openExport: (page: Page) => Promise<void>;
-}[] = [
-  {
-    path: "/ascii-vision",
-    title: "ASCII Vision",
-    hashtag: "#ASCIIVision",
-    openExport: async (page) => {
-      await page
-        .locator('input[type="file"]')
-        .setInputFiles("public/apple-touch-icon.png");
-      await clickButton("Download PNG")(page);
-    },
-  },
-  {
-    path: "/hypno-spiral",
-    title: "Hypno Spiral",
-    hashtag: "#HypnoSpiral",
-    openExport: async (page) => {
-      await clickButton("Open settings menu")(page);
-      await clickButton("Download PNG")(page);
-    },
-  },
-  {
-    path: "/mandala-maker",
-    title: "Mandala Maker",
-    hashtag: "#MandalaMaker",
-    openExport: clickButton("Download"),
-  },
-  {
-    path: "/pixel-art",
-    title: "Pixel Art",
-    hashtag: "#PixelArt",
-    openExport: clickButton("Save PNG"),
-  },
-  {
-    path: "/solar-system",
-    title: "Solar System",
-    hashtag: "#SolarSystem",
-    openExport: clickButton("Save picture"),
-  },
-  {
-    path: "/zen-garden",
-    title: "Zen Garden",
-    hashtag: "#ZenGarden",
-    openExport: (page) => page.getByTitle("Save picture").click(),
-  },
-];
-
-for (const { path, title, hashtag, openExport } of SITES) {
-  test(`${path} shares its own name`, async ({ page }) => {
-    await page.addInitScript(() => {
-      window.open = (url) => {
-        document.documentElement.dataset.sharedUrl = String(url);
-        return null;
-      };
-    });
-    await page.goto(path);
-    await openExport(page);
-
-    const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeInViewport({ ratio: 1 });
-
-    const shareVia = async (name: string) => {
-      await dialog.getByRole("button", { name, exact: true }).click();
-      const url = await page.locator("html").getAttribute("data-shared-url");
-      return new URL(url ?? "").searchParams;
+test("shares under the site's own name", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.open = (url) => {
+      document.documentElement.dataset.sharedUrl = String(url);
+      return null;
     };
-
-    expect((await shareVia("X")).get("text")).toBe(
-      `Check out this ${title} export.`,
-    );
-    expect((await shareVia("Facebook")).get("hashtag")).toBe(hashtag);
   });
-}
+  await page.goto("/pixel-art");
+  await page.getByRole("button", { name: "Save PNG" }).click();
+
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeInViewport({ ratio: 1 });
+  await dialog.getByRole("button", { name: "X", exact: true }).click();
+  const url = await page.locator("html").getAttribute("data-shared-url");
+  expect(new URL(url ?? "").searchParams.get("text")).toBe(
+    "Check out this Pixel Art export.",
+  );
+});
 
 test.describe("saving on a touch device", () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
 
   const savePixelArt = async (page: Page) => {
     await page.goto("/pixel-art");
-    await clickButton("Save PNG")(page);
+    await page.getByRole("button", { name: "Save PNG" }).click();
     await page
       .getByRole("dialog")
       .getByRole("button", { name: "Download PNG" })

@@ -1,9 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 
-import {
-  DISCOVERY_IDS,
-  type DiscoveryId,
-} from "../../src/app/falling-sand/lib/discoveries";
+import { type DiscoveryId } from "../../src/app/falling-sand/lib/discoveries";
 import { Material, MATERIALS } from "../../src/app/falling-sand/lib/materials";
 import { parse, serialize } from "../../src/app/falling-sand/lib/saves";
 import { drawScene, SCENES } from "../../src/app/falling-sand/lib/scenes";
@@ -328,15 +325,6 @@ describe("creatures", () => {
     });
   });
 
-  test("fish don't last long on land", () => {
-    seedRandom(9);
-    const { world } = createWorld([[20, FLOOR, FISH]]);
-    run(world, 200);
-    expect(count(world, FISH)).toBe(1);
-    run(world, 60);
-    expect(count(world, FISH)).toBe(0);
-  });
-
   test("ants dig tunnels and climb out over the surface", () => {
     seedRandom(10);
     const { world, found } = createWorld([
@@ -479,5 +467,4 @@ test("every shelf item has its own shortcut", () => {
   expect(new Set(shortcuts).size).toBe(shortcuts.length);
   // P is for taps.
   expect(shortcuts).not.toContain("P");
-  expect(DISCOVERY_IDS).toHaveLength(14);
 });

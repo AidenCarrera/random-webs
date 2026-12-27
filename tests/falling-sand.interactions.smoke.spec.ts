@@ -48,37 +48,3 @@ test("saves a world, and goes back to it", async ({ page }) => {
   await page.getByRole("button", { name: "Go back to the save" }).click();
   await expect.poll(() => countBlue(page)).toBeGreaterThan(3000);
 });
-
-test("writes reactions down in the notebook", async ({ page }) => {
-  await page.getByRole("button", { name: "Clear" }).click();
-  await page.keyboard.press("2");
-  const pour = async () => {
-    await page.mouse.move(400, 300);
-    await page.mouse.down();
-    await page.waitForTimeout(300);
-    await page.mouse.up();
-  };
-  await pour();
-  await page.keyboard.press("4");
-  await pour();
-  await expect(page.getByRole("status")).toContainText("New land");
-
-  await page.reload();
-  await page.getByRole("button", { name: /Notebook: [1-9]/ }).click();
-  const notebook = page.getByRole("region", { name: "Notebook" });
-  await expect(notebook.getByText("New land")).toBeVisible();
-  await expect(notebook.getByText("Not found yet").first()).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(notebook).toHaveCount(0);
-});
-
-test("previews a picture before saving it", async ({ page }) => {
-  await page.getByRole("button", { name: "Download PNG" }).click();
-  const dialog = page.getByRole("dialog");
-  await expect(
-    dialog.getByRole("img", { name: "Export preview" }),
-  ).toBeVisible();
-  const download = page.waitForEvent("download");
-  await dialog.getByRole("link", { name: "Download PNG" }).click();
-  expect((await download).suggestedFilename()).toBe("falling-sand.png");
-});

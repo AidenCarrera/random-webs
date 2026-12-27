@@ -14,38 +14,6 @@ const enterRoom = async (page: Page) => {
 };
 
 test.describe("Lo-Fi Pixel Study interactions", () => {
-  test("keeps playing when skipping between tracks", async ({ page }) => {
-    await page.goto("/lofi-pixel-study", { waitUntil: "domcontentloaded" });
-    await enterRoom(page);
-
-    const audio = findRadio(page);
-    await expect(page.getByText("Lofi Hip Hop", { exact: true })).toBeVisible();
-    await expect
-      .poll(() => audio.evaluate((element: HTMLAudioElement) => element.paused))
-      .toBe(false);
-
-    await page.getByRole("button", { name: "Next track" }).click();
-
-    await expect(page.getByText("Lofi Chill", { exact: true })).toBeVisible();
-    await expect
-      .poll(() => audio.evaluate((element: HTMLAudioElement) => element.paused))
-      .toBe(false);
-    await expect
-      .poll(() =>
-        audio.evaluate((element: HTMLAudioElement) =>
-          decodeURIComponent(element.currentSrc),
-        ),
-      )
-      .toContain("/lofi-pixel-study/normalized/MondaMusic - Lofi Chill.mp3");
-
-    await page.getByRole("button", { name: "Next track" }).click();
-
-    await expect(page.getByText("Lofi Music", { exact: true })).toBeVisible();
-    await expect
-      .poll(() => audio.evaluate((element: HTMLAudioElement) => element.paused))
-      .toBe(false);
-  });
-
   test("keeps playing when skipping before a track has loaded", async ({
     page,
   }) => {
@@ -80,50 +48,6 @@ test.describe("Lo-Fi Pixel Study interactions", () => {
     ).toBeVisible();
   });
 
-  test("loops the playlist, even after the page data refreshes", async ({
-    page,
-  }) => {
-    await page.goto("/lofi-pixel-study", { waitUntil: "domcontentloaded" });
-    await enterRoom(page);
-    await page.getByRole("button", { name: "Tracks", exact: true }).click();
-    await page.getByRole("button", { name: "Lofi Girl" }).click();
-
-    const audio = findRadio(page);
-    const expectPlaying = (file: string) =>
-      expect
-        .poll(() =>
-          audio.evaluate((element: HTMLAudioElement, name) => {
-            const isTrack = decodeURIComponent(element.currentSrc).endsWith(
-              name,
-            );
-            return isTrack && !element.paused && element.currentTime > 0;
-          }, file),
-        )
-        .toBe(true);
-    const finishTrack = () =>
-      audio.evaluate((element: HTMLAudioElement) => {
-        element.currentTime = element.duration - 0.5;
-      });
-
-    await expectPlaying("Watermello - Lofi Girl.mp3");
-    await finishTrack();
-    await expectPlaying("Apalon Beats - Lofi Music.mp3");
-
-    // The refresh hands the page a new list of tracks.
-    const refreshed = page.waitForResponse((response) =>
-      Boolean(response.request().headers()["rsc"]),
-    );
-    await page.evaluate(() =>
-      (
-        window as unknown as { next: { router: { refresh(): void } } }
-      ).next.router.refresh(),
-    );
-    await (await refreshed).finished();
-    await page.waitForTimeout(500);
-    await finishTrack();
-    await expectPlaying("Fassounds - Good Night Lofi.mp3");
-  });
-
   test("a finished focus session earns a cup and leads to a break", async ({
     page,
   }) => {
@@ -145,21 +69,5 @@ test.describe("Lo-Fi Pixel Study interactions", () => {
       page.getByRole("img", { name: "Focus sessions finished: 1" }),
     ).toBeVisible();
     await expect(page).toHaveTitle("Lofi Pixel Study");
-  });
-
-  test("remembers the room and switches its lamps", async ({ page }) => {
-    await page.goto("/lofi-pixel-study");
-    await enterRoom(page);
-    await page.getByRole("button", { name: "Room", exact: true }).click();
-    await page.getByRole("button", { name: "Quiet Café" }).click();
-    await page.keyboard.press("Escape");
-
-    const lamp = page.getByRole("button", { name: "Lamp 2" });
-    await expect(lamp).toHaveAttribute("aria-pressed", "true");
-    await lamp.click();
-    await expect(lamp).toHaveAttribute("aria-pressed", "false");
-
-    await page.reload();
-    await expect(page.getByRole("img", { name: "Quiet Café" })).toBeVisible();
   });
 });

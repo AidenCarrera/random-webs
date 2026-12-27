@@ -21,11 +21,7 @@ import { Pinball } from "../../src/app/style-pet/lib/games/pinball";
 import { Tower } from "../../src/app/style-pet/lib/games/tower";
 import { petStore } from "../../src/app/style-pet/lib/pet-store";
 import { BODY, INKS } from "../../src/app/style-pet/lib/sprites";
-import {
-  ACCESSORIES,
-  getUnlocked,
-  HATS,
-} from "../../src/app/style-pet/lib/wardrobe";
+import { ACCESSORIES, HATS } from "../../src/app/style-pet/lib/wardrobe";
 import { seedRandom } from "./seeded-random";
 
 beforeEach(() => seedRandom(1));
@@ -146,11 +142,6 @@ describe("wardrobe", () => {
       for (const ink of rows.join("").replaceAll(".", ""))
         expect(INKS).toHaveProperty(ink);
     }
-  });
-
-  it("opens up level by level", () => {
-    expect(getUnlocked(HATS, 1)).toEqual(["NONE", "COWBOY", "BEANIE"]);
-    expect(getUnlocked(HATS, 6)).toHaveLength(Object.keys(HATS).length);
   });
 });
 

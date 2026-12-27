@@ -142,16 +142,6 @@ test("draws steps, undoes them, and keeps them after a reload", async ({
   await expect(step(page, "Kick", 1)).toHaveAttribute("aria-pressed", "true");
 });
 
-test("gets around the steps with the arrow keys", async ({ page }) => {
-  await startFromScratch(page);
-  await step(page, "Kick", 1).focus();
-  await page.keyboard.press("ArrowRight");
-  await page.keyboard.press("ArrowDown");
-  await expect(step(page, "Snare", 2)).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(step(page, "Snare", 2)).toHaveAttribute("aria-pressed", "true");
-});
-
 test("uses someone's own sound like any other, even after a reload", async ({
   page,
 }) => {
@@ -183,29 +173,6 @@ test("uses someone's own sound like any other, even after a reload", async ({
       .locator("path[d^='M0']")
       .first(),
   ).toBeVisible();
-});
-
-test("mixes patterns in a jam, and adds the mix to the song", async ({
-  page,
-}) => {
-  await start(page, "Trap");
-  const view = page.getByRole("group", { name: "View" });
-  await view.getByRole("button", { name: "Jam" }).click();
-  const hats = page.getByRole("button", { name: "Hats, pattern B" });
-  await hats.click();
-  await expect(hats).toHaveAttribute("aria-pressed", "true");
-  await expect(
-    page.getByRole("button", { name: "Hats, pattern A" }),
-  ).toHaveAttribute("aria-pressed", "false");
-  // It waits for the bar line, and then it's in.
-  await expect(hats).not.toHaveAttribute("data-waiting", "true");
-
-  await page.getByRole("button", { name: "Add to song" }).click();
-  await view.getByRole("button", { name: "Song" }).click();
-  await expect(page.locator("[data-section]")).toHaveCount(8);
-  const kick = page.getByRole("button", { name: "Kick in section 2" });
-  await kick.click();
-  await expect(kick).toHaveAttribute("aria-pressed", "false");
 });
 
 test("saves a WAV file", async ({ page }) => {

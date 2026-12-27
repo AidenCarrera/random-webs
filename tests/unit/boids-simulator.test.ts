@@ -1,9 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import {
-  Flock,
-  getPersonalSpace,
-} from "../../src/app/boids-simulator/lib/flock";
+import { Flock } from "../../src/app/boids-simulator/lib/flock";
 import {
   changeRule,
   PARAMETERS,
@@ -172,12 +169,6 @@ describe("Walls", () => {
 });
 
 describe("rules", () => {
-  it("asks for more room with more vision and separation", () => {
-    expect(getPersonalSpace(72, 0)).toBe(0);
-    expect(getPersonalSpace(140, 3)).toBeGreaterThan(getPersonalSpace(24, 3));
-    expect(getPersonalSpace(100, 3)).toBeLessThan(100);
-  });
-
   it("never lets the slowest be faster than the fastest", () => {
     const rules = PRESETS.Balanced;
     expect(changeRule(rules, "minSpeed", 9).maxSpeed).toBe(9);

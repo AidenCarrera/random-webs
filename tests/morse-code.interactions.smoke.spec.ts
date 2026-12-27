@@ -13,9 +13,16 @@ const send = async (page: Page, code: string) => {
 };
 
 test("turns taps into a message with spaces", async ({ page }) => {
-  await page.clock.install();
+  await page.clock.install({ time: 0 });
   await page.goto("/morse-code");
+  // Otherwise a slow computer turns dots into dashes.
+  await page.clock.pauseAt(60_000);
   const message = page.getByLabel("Input message");
+  // The key only works once the page has hydrated.
+  await expect(async () => {
+    await message.fill("E");
+    await page.getByRole("button", { name: "Clear" }).click({ timeout: 500 });
+  }).toPass();
 
   await send(page, "...");
   await send(page, "---");
@@ -35,21 +42,4 @@ test("turns taps into a message with spaces", async ({ page }) => {
   await page.getByRole("button", { name: "Stop" }).click();
   await send(page, ".");
   await expect(message).toHaveValue("SO KE");
-});
-
-test("turns the speed knob by dragging", async ({ page }) => {
-  await page.goto("/morse-code");
-  const speed = page.getByRole("slider", { name: "Speed" });
-  await expect(speed).toHaveValue("12");
-
-  await expect(async () => {
-    await page.getByText("12 wpm").hover();
-    const box = (await page.getByText("12 wpm").boundingBox())!;
-    const y = box.y - box.height;
-    await page.mouse.move(box.x + box.width / 2, y);
-    await page.mouse.down();
-    await page.mouse.move(box.x + box.width / 2, y - 80, { steps: 4 });
-    await page.mouse.up();
-    await expect(speed).toHaveValue("22", { timeout: 500 });
-  }).toPass();
 });

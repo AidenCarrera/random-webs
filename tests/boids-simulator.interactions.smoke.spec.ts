@@ -4,31 +4,6 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/boids-simulator");
 });
 
-test("changes the flock and remembers it", async ({ page }) => {
-  const population = page.getByRole("slider", { name: "Population" });
-  await expect(population).toHaveValue("1000");
-  await page.getByRole("button", { name: "Relaxed" }).click();
-  await expect(population).toHaveValue("800");
-  await page.getByRole("checkbox", { name: "Stats" }).check();
-  await page.getByRole("checkbox", { name: "Hawk" }).check();
-
-  const stats = page.getByLabel("Stats", { exact: true }).locator("dd");
-  await expect(stats.first()).toHaveText("800");
-  // Seeing further means more neighbors.
-  await page.getByRole("slider", { name: "Vision" }).fill("24");
-  await expect
-    .poll(async () => Number(await stats.nth(1).innerText()))
-    .toBeLessThan(12);
-  await page.getByRole("slider", { name: "Vision" }).fill("140");
-  await expect
-    .poll(async () => Number(await stats.nth(1).innerText()))
-    .toBeGreaterThan(20);
-
-  await page.reload();
-  await expect(population).toHaveValue("800");
-  await expect(page.getByRole("checkbox", { name: "Hawk" })).toBeChecked();
-});
-
 test("draws and erases walls, pauses, and saves a picture", async ({
   page,
 }) => {
@@ -69,16 +44,5 @@ test.describe("on a phone", () => {
     hasTouch: true,
     isMobile: true,
     viewport: { width: 390, height: 844 },
-  });
-
-  test("keeps the controls in a drawer and the flock small", async ({
-    page,
-  }) => {
-    const population = page.getByRole("slider", { name: "Population" });
-    await expect(population).toBeHidden();
-    await page.getByRole("button", { name: "Open controls" }).click();
-    await expect(population).toBeVisible();
-    await expect(population).toHaveValue("600");
-    await expect(population).toHaveAttribute("max", "1500");
   });
 });

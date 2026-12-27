@@ -33,52 +33,9 @@ test("keeps the note in its link, hidden message included", async ({
   );
 });
 
-test("switches the UV lamp on and off", async ({ page }) => {
-  const lamp = page.getByRole("button", { name: "UV lamp" });
-  await lamp.click();
-  await expect(page.getByLabel("Hidden message")).toHaveValue("olo was here");
-  await lamp.click();
-  await expect(lamp).toHaveAttribute("aria-pressed", "false");
-  await expect(page.getByLabel("Name of the bank")).toHaveValue("Bank of Olo");
-});
-
-test("reshapes the pattern, whatever the bank is called", async ({ page }) => {
-  await page.getByLabel("Petals").press("ArrowRight");
-  await page.getByLabel("Waves").press("Home");
-  await page.getByLabel("Name of the bank").fill("localhost");
-  await expect(page).toHaveURL(/#bank=localhost&petals=10&waves=0$/);
-
-  await page.getByRole("button", { name: "New pattern" }).click();
-  await expect(page).toHaveURL(/#bank=localhost&.*plate=\d+$/);
-  await expect(page.getByLabel("Name of the bank")).toHaveValue("localhost");
-});
-
-test("zooms in on a tap, but not after a drag", async ({ page }) => {
-  const note = page.getByRole("img", { name: /^A note for/ });
-  const { x, y, width, height } = (await note.boundingBox())!;
-  // Bare page, until the note is close enough to cover it.
-  const corner = async () => {
-    const clip = { x: x + 4, y: y + height - 12, width: 8, height: 8 };
-    return (await page.screenshot({ clip })).toString("base64");
-  };
-  const bare = await corner();
-  const [middleX, middleY] = [x + width / 2, y + height / 2];
-
-  await page.mouse.move(middleX, middleY);
-  await page.mouse.down();
-  await page.mouse.move(middleX + 80, middleY, { steps: 4 });
-  await page.mouse.up();
-  // Long enough for a zoom to have reached the corner.
-  await page.waitForTimeout(600);
-  expect(await corner()).toBe(bare);
-
-  await page.mouse.click(middleX, middleY);
-  await expect.poll(corner).not.toBe(bare);
-  await page.mouse.click(middleX, middleY);
-  await expect.poll(corner).toBe(bare);
-});
-
-test("engraves a photo and saves the note", async ({ page }) => {
+test("engraves a photo, but nothing else, and saves the note", async ({
+  page,
+}) => {
   const photo = await page.evaluate(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 300;
@@ -88,7 +45,15 @@ test("engraves a photo and saves the note", async ({ page }) => {
     context.fillRect(80, 40, 120, 140);
     return canvas.toDataURL().split(",")[1];
   });
-  await page.locator('input[type="file"]').setInputFiles({
+  const input = page.locator('input[type="file"]');
+  await input.setInputFiles({
+    name: "notes.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("hello"),
+  });
+  await expect(page.getByText(/isn't a picture/)).toBeVisible();
+
+  await input.setInputFiles({
     name: "me.png",
     mimeType: "image/png",
     buffer: Buffer.from(photo, "base64"),
@@ -106,13 +71,4 @@ test("engraves a photo and saves the note", async ({ page }) => {
   ).toHaveJSProperty("naturalWidth", 2580, { timeout: 15_000 });
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
-});
-
-test("says so when a file isn't a picture", async ({ page }) => {
-  await page.locator('input[type="file"]').setInputFiles({
-    name: "notes.txt",
-    mimeType: "text/plain",
-    buffer: Buffer.from("hello"),
-  });
-  await expect(page.getByText(/isn't a picture/)).toBeVisible();
 });

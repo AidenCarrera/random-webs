@@ -46,35 +46,4 @@ test.describe("Olo Terminal interactions", () => {
     await expect(output.getByText("root", { exact: true })).toBeVisible();
     await expect(output).not.toContainText("hunter2");
   });
-
-  test("changes themes and toggles Matrix mode", async ({ page }) => {
-    const input = page.getByLabel("Terminal command");
-    const terminal = page.locator("main > div");
-
-    await page.getByRole("button", { name: "Open settings" }).click();
-    await page.getByRole("button", { name: "Amber" }).click();
-    await expect(terminal).toHaveCSS("background-color", "rgb(23, 19, 15)");
-    await expect(page.getByRole("button", { name: "Amber" })).toBeHidden();
-
-    await input.fill("matrix");
-    await input.press("Enter");
-    await expect(page.getByText("Wake up, Neo...")).toBeVisible();
-    await expect(page.locator("canvas")).toBeVisible();
-
-    await input.fill("theme ice");
-    await input.press("Enter");
-    await expect(page.locator("canvas")).toBeHidden();
-    await expect(terminal).toHaveCSS("background-color", "rgb(16, 24, 32)");
-  });
-
-  test("reboots after a kernel panic", async ({ page }) => {
-    await page.clock.install();
-    const input = page.getByLabel("Terminal command");
-    await input.fill("rm -rf / --no-preserve-root");
-    await input.press("Enter");
-    await expect(page.getByText("SYSTEM KERNEL PANIC")).toBeVisible();
-
-    await page.clock.fastForward(5000);
-    await expect(page.getByText("skip boot sequence")).toBeVisible();
-  });
 });

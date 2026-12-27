@@ -81,7 +81,9 @@ For the smoke tests, install Playwright's Chromium browser after installing depe
 pnpm exec playwright install chromium
 ```
 
-`pnpm test:smoke` reuses a running development server or starts one on port 3100. It checks every registered site for a successful response, a document title, console errors, and uncaught page errors. Most sites also have interaction tests of their own, and there are checks for the home page, the developer index, the not-found route, and sharing and saving from the export preview.
+`pnpm test:smoke` reuses a running development server or starts one on port 3100. It checks every registered site for a successful response, a document title, console errors, and uncaught page errors. Many sites also have a test of the main thing you do there, and there are checks for the home page, the developer index, the not-found route, and sharing and saving from the export preview.
+
+The tests are there to catch what a review misses, not to cover every feature. Logic belongs in a unit test. A browser test has to earn its time by covering something that only breaks in a browser, and that a visitor would notice.
 
 ```bash
 # Limit the registry-wide route checks to sites changed since HEAD
@@ -97,7 +99,7 @@ pnpm test:smoke --headed
 pnpm test:smoke:production
 ```
 
-The GitHub Actions workflow runs a frozen install, formatting, linting, type checking, unit tests, website validation, a production build, and the Chromium smoke tests on pushes to `main` and on pull requests. The smoke tests run against the production build made earlier in the job, and the Playwright HTML report is uploaded as an artifact when they fail.
+On pull requests and pushes to `main`, GitHub Actions runs `pnpm check` in one job, and the smoke tests against a production build in two more, each with half of the tests. The jobs run at the same time to keep pull requests under 5 minutes. When a smoke test fails, its Playwright HTML report is uploaded as an artifact.
 
 ## Opening sites manually
 

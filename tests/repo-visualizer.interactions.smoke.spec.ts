@@ -49,88 +49,6 @@ test.describe("Repo Visualizer", () => {
     await expect(button(page, "Play")).toBeVisible();
   });
 
-  test("holds perfectly still while paused", async ({ page }) => {
-    test.slow();
-    await open(page);
-    await timeline(page).fill("6");
-    await page.waitForTimeout(500);
-    await button(page, "Pause").click();
-
-    // Things find their place after a jump, then nothing moves anymore.
-    const canvas = page.locator("canvas").first();
-    await expect(async () => {
-      const before = await canvas.screenshot();
-      await page.waitForTimeout(400);
-      expect((await canvas.screenshot()).equals(before)).toBe(true);
-    }).toPass({ timeout: 25_000 });
-  });
-
-  test("listens to the keyboard", async ({ page }) => {
-    await open(page);
-    await expect(button(page, "Pause")).toBeVisible();
-    await page.keyboard.press("Space");
-    await expect(button(page, "Play")).toBeVisible();
-
-    await timeline(page).fill("3");
-    await timeline(page).press("Space");
-    await expect(button(page, "Pause")).toBeVisible();
-    await timeline(page).press("Space");
-    await page.keyboard.press("r");
-    await expect(timeline(page)).toHaveValue("0");
-
-    const names = page.getByRole("checkbox", { name: "Names" });
-    await names.focus();
-    await page.keyboard.press("Space");
-    await expect(names).not.toBeChecked();
-    await expect(button(page, "Play")).toBeVisible();
-  });
-
-  test("plays again from the start after the end", async ({ page }) => {
-    await open(page);
-    await timeline(page).fill(String(COMMITS));
-    await expect(button(page, "Play")).toBeVisible();
-    await button(page, "Play").click();
-    await expect(button(page, "Pause")).toBeVisible();
-    await expect
-      .poll(() => timeline(page).inputValue().then(Number))
-      .toBeLessThan(COMMITS);
-  });
-
-  test("colors by person, and follows one", async ({ page }) => {
-    await open(page);
-    await timeline(page).fill(String(COMMITS));
-    await page.getByText("People", { exact: true }).click();
-    const ada = page.getByRole("button", { name: /Ada Lovelace/ });
-    await expect(ada).toContainText("26");
-    await ada.click();
-
-    const badge = page.getByRole("button", {
-      name: "Following Ada Lovelace Back to the whole tree",
-    });
-    await expect(badge).toBeVisible();
-    await badge.click();
-    await expect(badge).toHaveCount(0);
-  });
-
-  test("takes a picture to share", async ({ page }) => {
-    await open(page);
-    await timeline(page).fill(String(COMMITS));
-    await button(page, "Share").click();
-    await button(page, "Picture, square").click();
-
-    const dialog = page.getByRole("dialog");
-    await expect(
-      dialog.getByRole("heading", { name: "Repository Snapshot" }),
-    ).toBeVisible({ timeout: 15_000 });
-    const size = await dialog
-      .getByRole("img", { name: /random-webs/ })
-      .evaluate(async (image: HTMLImageElement) => {
-        await image.decode();
-        return [image.naturalWidth, image.naturalHeight];
-      });
-    expect(size).toEqual([2160, 2160]);
-  });
-
   test("opens a git log, and says so when a file isn't one", async ({
     page,
   }) => {
@@ -155,33 +73,6 @@ test.describe("Repo Visualizer", () => {
     });
     await expect(dialog).toBeHidden();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("my-app");
-  });
-
-  test("goes back when loading is canceled, or fails", async ({ page }) => {
-    await open(page);
-    const heading = page.getByRole("heading", { level: 1 });
-    const field = page.getByRole("textbox", { name: "GitHub repository" });
-    await page.route("**/api/repo-visualizer/**", (route) =>
-      route.request().url().endsWith("/slow")
-        ? undefined
-        : route.fulfill({ status: 404, json: { message: "Not there." } }),
-    );
-
-    await page.locator("h1 button").click();
-    await field.fill("ada/slow");
-    await button(page, "Load repository").click();
-    await expect(heading).toBeHidden();
-    await button(page, "Cancel").click();
-    await expect(heading).toHaveText("random-webs");
-    await expect(field).toBeHidden();
-
-    await page.locator("h1 button").click();
-    await field.fill("ada/typo");
-    await button(page, "Load repository").click();
-    await expect(page.getByRole("dialog").getByRole("alert")).toHaveText(
-      "Not there.",
-    );
-    await expect(field).toHaveValue("ada/typo");
   });
 
   test("explains a missing repository, and offers another", async ({

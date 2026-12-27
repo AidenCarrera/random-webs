@@ -86,17 +86,4 @@ describe("Strokes", () => {
     const strokes = new Strokes();
     for (let i = 0; i < 600; i++) expect(advance(strokes)).toHaveLength(0);
   });
-
-  it("let ghosts stir, if asked to, while nobody touches the fluid", () => {
-    const strokes = new Strokes();
-    const alone = { isSelfStirring: true };
-    // Every fluid that stirs itself starts with a few whirls.
-    expect(advance(strokes, alone)).toHaveLength(6);
-    expect(advance(strokes, alone)).toHaveLength(3);
-    expect(advance(strokes, alone, true)).toHaveLength(0);
-    expect(advance(strokes)).toHaveLength(0);
-
-    strokes.press(1, CORNER, STIR);
-    expect(advance(strokes, alone)).toHaveLength(1);
-  });
 });

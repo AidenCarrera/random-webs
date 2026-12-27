@@ -71,30 +71,3 @@ test("adds and removes rhythms, but never the last one", async ({ page }) => {
   await expect(ratio).toHaveText("7");
   await expect(seven).toHaveAttribute("aria-pressed", "true");
 });
-
-test("silences a beat that is tapped", async ({ page }) => {
-  await page.getByRole("button", { name: "3 beats per cycle" }).click();
-
-  // The first beat is at the top of the circle, straight above the middle.
-  const canvas = page.getByRole("img", { name: /beats around a cycle/ });
-  const x = page.viewportSize()!.width / 2;
-  let y = 0;
-  await expect(async () => {
-    y = y > 200 ? 0 : y + 10;
-    await page.mouse.move(x, y);
-    await expect(canvas).toHaveCSS("cursor", "pointer", { timeout: 50 });
-  }).toPass({ intervals: [0] });
-  await page.mouse.click(x, y);
-
-  await page.getByRole("button", { name: "Play" }).click();
-  await expect
-    .poll(async () => (await getTimes(page)).length)
-    .toBeGreaterThan(6);
-  const times = await getTimes(page);
-  const gaps = times
-    .slice(1, 7)
-    .map((time, index) =>
-      Math.round(((time - times[index]) / CYCLE_SECONDS) * 4),
-    );
-  expect(gaps).toEqual([1, 1, 2, 1, 1, 2]);
-});

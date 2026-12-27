@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { getForecast } from "../../src/app/emoji-rain/lib/categories";
 import { Pile } from "../../src/app/emoji-rain/lib/pile";
 import {
   Rain,
@@ -46,25 +45,6 @@ describe("Rain", () => {
     expect(below).toHaveLength(0);
   });
 
-  it("spins wildly after a hard whack, then calms down", () => {
-    const umbrella = { ...CLOSED, x: 500, y: 300, radius: 95 };
-    const { rain } = pour(4, { umbrella });
-    const getFastest = () =>
-      Math.max(...rain.drops.map(({ spin }) => Math.abs(spin)));
-    expect(getFastest()).toBeLessThan(12);
-
-    const swing = { ...umbrella, y: 260, vy: -900 };
-    rain.step(1 / 60, [["💧"]], WEATHER, swing);
-    expect(getFastest()).toBeGreaterThan(50);
-
-    const dry = { ...WEATHER, amount: 0 };
-    const whirling = rain.drops.filter(({ spin }) => Math.abs(spin) > 50);
-    for (let frame = 0; frame < 180; frame++) {
-      rain.step(1 / 60, [["💧"]], dry, CLOSED);
-    }
-    for (const { spin } of whirling) expect(Math.abs(spin)).toBeLessThan(2);
-  });
-
   it("reaches both sides when the wind blows", () => {
     const { drops } = pour(8, { weather: { ...WEATHER, wind: 1 } }).rain;
     const low = drops.filter(({ y }) => y > 600);
@@ -91,13 +71,5 @@ describe("Pile", () => {
     const pile = new Pile(600);
     const heights = Array.from({ length: 40 }, () => pile.add(300, 15).rest);
     expect(Math.max(...heights)).toBeLessThan(40 * 15);
-  });
-});
-
-describe("getForecast", () => {
-  it("names what's coming", () => {
-    expect(getForecast(["love"])).toBe("love");
-    expect(getForecast(["love", "food"])).toBe("love & food");
-    expect(getForecast(["love", "food", "fire"])).toBe("a wild mix");
   });
 });

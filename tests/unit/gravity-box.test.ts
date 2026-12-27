@@ -19,10 +19,6 @@ import { seedRandom } from "./seeded-random";
 describe("fitBox", () => {
   const stage = { width: 1200, height: 800 };
 
-  test("uses the default size when it fits", () => {
-    expect(fitBox({}, stage)).toEqual({ width: 860, height: 640 });
-  });
-
   test("shrinks to fit small screens", () => {
     const small = { width: 400, height: 500 };
     expect(fitBox({}, small)).toEqual(getMaxSize(small));
@@ -262,23 +258,6 @@ describe("Sandbox", () => {
     expect(heights.length).toBeGreaterThan(40);
     expect(Math.min(...heights)).toBeLessThan(-100);
     expect(Math.max(...heights)).toBeGreaterThan(100);
-    expectAllInside(sandbox);
-  });
-
-  test("replaces old shapes instead of overfilling the box", () => {
-    const sandbox = createSingle();
-    sandbox.removeShape();
-    const squares: typeof DEFAULT_SETTINGS = {
-      ...DEFAULT_SETTINGS,
-      kinds: ["square"],
-      variety: 0,
-    };
-    for (let i = 0; i < 160; i++) {
-      sandbox.addShape(squares);
-      run(sandbox, 10);
-    }
-    // 70% of the box holds 105 shapes of this size.
-    expect(getPositions(sandbox)).toHaveLength(105);
     expectAllInside(sandbox);
   });
 

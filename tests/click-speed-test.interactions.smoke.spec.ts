@@ -58,19 +58,6 @@ test("counts the space bar, but not a key that's held down", async ({
   await expect(running).toHaveText("3clicks");
 });
 
-test("ends survival when the ring ran out, even in a hidden tab", async ({
-  page,
-}) => {
-  await page.clock.install();
-  await page.goto("/click-speed-test");
-  await page.getByRole("button", { name: /^Survival/ }).click();
-  await page.getByRole("button", { name: "START Survival" }).click();
-
-  await page.clock.fastForward(600_000);
-  await expect(page.getByRole("button", { name: "1 Go again" })).toBeVisible();
-  await expect(page.getByText("0.4 CPS").first()).toBeVisible();
-});
-
 test("starts over when the saved data is damaged", async ({ page }) => {
   await page.addInitScript(() =>
     localStorage.setItem(

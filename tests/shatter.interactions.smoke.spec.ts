@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 
+// Without a GPU every pixel counts.
+test.use({ viewport: { width: 720, height: 540 } });
+
 test("spells a typed word and drops it", async ({ page }) => {
   await page.goto("/shatter");
   const header = page.locator("main header");

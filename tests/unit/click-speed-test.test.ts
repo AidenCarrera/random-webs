@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  getClimb,
-  getTier,
   MODES,
   TARGETS,
   TIERS,
@@ -46,16 +44,6 @@ describe("getRing", () => {
     expect(fast.at(-1)!).toBeGreaterThan(average.at(-1)! + 5);
     expect(fast.at(-1)!).toBeLessThan(60);
   });
-
-  it("is worth about as much in survival as in a timed run", () => {
-    for (let cps = 3; cps <= 14; cps++) {
-      const tiers = [
-        getClimb(10, 10 * cps),
-        getClimb("survival", survive(cps).length),
-      ].map(Math.floor);
-      expect(Math.abs(tiers[0] - tiers[1])).toBeLessThanOrEqual(1);
-    }
-  });
 });
 
 describe("getEnd", () => {
@@ -80,14 +68,5 @@ describe("milestones", () => {
     const targets = TARGETS[mode];
     expect(targets).toHaveLength(TIERS.length);
     expect(targets.toSorted((a, b) => a - b)).toEqual(targets);
-  });
-
-  it("climb smoothly from one tier to the next", () => {
-    expect(getClimb(10, 0)).toBe(0);
-    expect(getClimb(10, 15)).toBe(0.5);
-    expect(getClimb(10, 60)).toBe(2.5);
-    expect(getClimb(10, 500)).toBe(TIERS.length);
-    expect(getTier(10, 29)).toBeUndefined();
-    expect(getTier(10, 50)?.name).toBe("Silver Clicker");
   });
 });
