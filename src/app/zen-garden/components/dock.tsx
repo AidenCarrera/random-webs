@@ -1,8 +1,8 @@
-import { Droplet, Redo2, Shovel, Sprout, Undo2 } from "lucide-react";
+import { Droplet, Redo2, Rotate3d, Shovel, Sprout, Undo2 } from "lucide-react";
 
 import type { ItemKind } from "../lib/items";
 import { gardenStore } from "../lib/store";
-import { TOOLS, type Tool, type ToolOptions } from "../lib/tools";
+import { TOOL_NAMES, TOOLS, type Tool, type ToolOptions } from "../lib/tools";
 import styles from "../styles.module.css";
 import { IconButton } from "./icon-button";
 import { RakeIcon } from "./rake-icon";
@@ -13,6 +13,7 @@ const ICONS = {
   plant: Sprout,
   rake: RakeIcon,
   water: Droplet,
+  turn: Rotate3d,
   shovel: Shovel,
 };
 
@@ -126,17 +127,20 @@ export function Dock({
           <Undo2 />
         </IconButton>
         <div role="group" aria-label="Tool" className={styles.toolGroup}>
-          {(Object.keys(TOOLS) as Tool[]).map((name) => {
+          {TOOL_NAMES.map((name, index) => {
             const Icon = ICONS[name];
             return (
               <button
                 key={name}
                 type="button"
+                title={`${TOOLS[name].name} (${index + 1})`}
+                aria-keyshortcuts={String(index + 1)}
                 aria-pressed={name === tool}
                 onClick={() => onTool(name)}
               >
                 <Icon />
                 {TOOLS[name].name}
+                <kbd aria-hidden="true">{index + 1}</kbd>
               </button>
             );
           })}

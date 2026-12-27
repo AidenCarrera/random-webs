@@ -16,7 +16,7 @@ import { isNight, SANDS } from "../lib/look";
 import { createPostcard } from "../lib/postcard";
 import type { Stage } from "../lib/stage";
 import { gardenStore } from "../lib/store";
-import { DEFAULT_OPTIONS, TOOLS, type Tool } from "../lib/tools";
+import { DEFAULT_OPTIONS, TOOL_NAMES, TOOLS, type Tool } from "../lib/tools";
 import styles from "../styles.module.css";
 import { Dock } from "./dock";
 import { GardenCanvas } from "./garden-canvas";
@@ -40,8 +40,14 @@ export function ZenGarden() {
 
   const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (event.key === "Escape") setIsResting(false);
-    if (picture || isResting || !(event.ctrlKey || event.metaKey)) return;
+    if (picture || isResting || event.altKey) return;
     const key = event.key.toLowerCase();
+    if (!event.ctrlKey && !event.metaKey) {
+      // Sliders keep the focus after a drag, but have no use for numbers.
+      const picked = TOOL_NAMES[Number(key) - 1];
+      if (picked) setTool(picked);
+      return;
+    }
     if (key !== "z" && key !== "y") return;
     event.preventDefault();
     if (key === "y" || event.shiftKey) gardenStore.redo();

@@ -13,6 +13,7 @@ import {
   plant,
   rake,
   spread,
+  turn,
 } from "../../src/app/zen-garden/lib/gestures";
 import {
   ITEMS,
@@ -21,6 +22,7 @@ import {
 } from "../../src/app/zen-garden/lib/items";
 import { DEFAULT_LOOK, getLight } from "../../src/app/zen-garden/lib/look";
 import { getModel } from "../../src/app/zen-garden/lib/models";
+import { getPipe, getPose } from "../../src/app/zen-garden/lib/poses";
 import { PRESETS, STARTER } from "../../src/app/zen-garden/lib/presets";
 import {
   formatGarden,
@@ -76,6 +78,35 @@ describe("planting", () => {
 
     gesture.move([3.3, 2], null);
     expect(gesture.end().items[0]).toMatchObject({ x: 3, z: 2 });
+  });
+});
+
+describe("turning", () => {
+  it("turns with sideways drags, and leaves everything else alone", () => {
+    const [first, ...others] = STARTER.items;
+    const gesture = turn(STARTER, first);
+    expect(gesture.end()).toBe(STARTER);
+
+    gesture.move([0, 0], null, 50);
+    gesture.move([0, 0], null, 50);
+    const { items } = gesture.end();
+    expect(items[0].turn).toBeCloseTo(first.turn + 1.2);
+    expect(items[0]).toMatchObject({ x: first.x, z: first.z });
+    expect(items.slice(1)).toEqual(others);
+  });
+
+  it("doesn't set off a bamboo fountain", () => {
+    const fountain = createItem("fountain", [0, 0]);
+    expect(getPipe({ ...fountain, turn: 3 }, 9)).toEqual(getPipe(fountain, 9));
+  });
+
+  it("swings a swimming koi around its spot", () => {
+    const koi = createItem("koi", [2, 1]);
+    const before = getPose(koi, 9, 1);
+    const after = getPose({ ...koi, turn: Math.PI / 2 }, 9, 1);
+    expect(after.x - 2).toBeCloseTo(before.z - 1);
+    expect(after.z - 1).toBeCloseTo(2 - before.x);
+    expect(after.turn).toBeCloseTo(before.turn + Math.PI / 2);
   });
 });
 

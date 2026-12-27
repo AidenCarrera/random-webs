@@ -11,11 +11,13 @@ import { ITEMS } from "./items";
 
 /** One press, from start to finish. Both return the garden as it is by then. */
 export type Gesture = {
-  move: (point: Point, item: Item | null) => Garden;
+  /** `slide` is how far the pointer went to the right, in pixels. */
+  move: (point: Point, item: Item | null, slide?: number) => Garden;
   end: () => Garden;
 };
 
 const POINT_GAP = 0.15;
+const TURN_PER_PIXEL = 0.012;
 const PUDDLE_WIDTH = 2.6;
 /** How far apart scattered things are, compared to their size. */
 const SCATTER_GAP = 0.55;
@@ -47,6 +49,25 @@ export function carry(garden: Garden, item: Item, start: Point): Gesture {
         x: item.x + x - start[0],
         z: item.z + z - start[1],
       });
+      return latest;
+    },
+    end: () => latest,
+  };
+}
+
+/** Turns something on its spot, like a pot on a wheel. */
+export function turn(garden: Garden, item: Item): Gesture {
+  let latest = garden;
+  let turned = item.turn;
+  return {
+    move(_point, _item, slide = 0) {
+      turned += slide * TURN_PER_PIXEL;
+      latest = {
+        ...garden,
+        items: garden.items.map((other) =>
+          other.id === item.id ? { ...item, turn: turned } : other,
+        ),
+      };
       return latest;
     },
     end: () => latest,

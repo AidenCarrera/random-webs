@@ -3,7 +3,15 @@ import { useEffect, useEffectEvent, useRef, type RefObject } from "react";
 import type { Spot } from "../lib/camera-rig";
 import type { CursorShape } from "../lib/cursor";
 import { SHORE, type Garden, type Item, type Point } from "../lib/garden";
-import { carry, dig, plant, rake, spread, type Gesture } from "../lib/gestures";
+import {
+  carry,
+  dig,
+  plant,
+  rake,
+  spread,
+  turn,
+  type Gesture,
+} from "../lib/gestures";
 import type { Look } from "../lib/look";
 import { getFoot } from "../lib/models";
 import { pickFrom } from "../lib/random";
@@ -44,6 +52,7 @@ const createItem = (
 function getCursorShape(tool: Tool, options: ToolOptions): CursorShape {
   switch (tool) {
     case "plant":
+    case "turn":
       return null;
     case "rake":
       return { kind: "rake", width: getRakeWidth(options) };
@@ -134,7 +143,7 @@ export function GardenCanvas({
     }
   };
 
-  const createGesture = (item: Item | null, point: Point): Gesture => {
+  const createGesture = (item: Item | null, point: Point): Gesture | null => {
     switch (tool) {
       case "plant":
         return item
@@ -149,6 +158,8 @@ export function GardenCanvas({
         });
       case "water":
         return spread(garden, point, "water", options.waterWidth);
+      case "turn":
+        return item && turn(garden, item);
       case "shovel":
         return item
           ? dig(garden, item)
@@ -160,7 +171,8 @@ export function GardenCanvas({
     latest.current = garden;
     const next = createGesture(item, point);
     gesture.current = next;
-    if (tool === "plant" && item) {
+    if (!next) return;
+    if ((tool === "plant" || tool === "turn") && item) {
       stageRef.current?.touch(item);
       soundRef.current?.touch(item.kind, item.x);
     } else if (tool !== "rake") {
@@ -235,7 +247,7 @@ export function GardenCanvas({
     stage.cursor.move(point);
     if (!before || !gesture.current) return;
     pointers.current.set(event.pointerId, spot);
-    show(gesture.current.move(point, item));
+    show(gesture.current.move(point, item, spot.x - before.x));
 
     const speed = Math.hypot(spot.x - before.x, spot.y - before.y);
     if (tool === "rake") soundRef.current?.rake(speed);
@@ -261,7 +273,7 @@ export function GardenCanvas({
       ref={canvasRef}
       role="img"
       aria-label={`Your garden, with ${count} ${count === 1 ? "thing" : "things"} in it`}
-      className="absolute inset-0 size-full cursor-crosshair touch-none"
+      className={`absolute inset-0 size-full touch-none ${tool === "turn" ? "cursor-ew-resize" : "cursor-crosshair"}`}
       onPointerDown={handleDown}
       onPointerMove={handleMove}
       onPointerUp={handleUp}

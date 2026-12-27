@@ -24,16 +24,26 @@ type Pose = {
 };
 
 /** Spreads things out in time, so they don't move in step. */
-const getPhase = ({ turn }: Item) => turn * 1.6;
+function getPhase({ id }: Item) {
+  let phase = 0;
+  for (const letter of id) {
+    phase = (phase * 31 + letter.charCodeAt(0)) % 997;
+  }
+  return phase;
+}
 
-/** Around an oval, facing where it's going. */
+/** Around an oval, facing where it's going. Turning the item turns the oval. */
 function circle(item: Item, time: number, reach: number, speed: number) {
   const angle = time * speed + getPhase(item);
   const wide = reach * (0.8 + 0.2 * Math.sin(angle * 0.31));
+  const long = reach * 0.7;
+  const [x, z] = [Math.cos(angle) * wide, Math.sin(angle) * long];
+  const [cos, sin] = [Math.cos(item.turn), Math.sin(item.turn)];
   return {
-    x: item.x + Math.cos(angle) * wide,
-    z: item.z + Math.sin(angle) * reach * 0.7,
-    turn: Math.atan2(-Math.sin(angle) * wide, Math.cos(angle) * reach * 0.7),
+    x: item.x + x * cos + z * sin,
+    z: item.z - x * sin + z * cos,
+    turn:
+      item.turn + Math.atan2(-Math.sin(angle) * wide, Math.cos(angle) * long),
   };
 }
 

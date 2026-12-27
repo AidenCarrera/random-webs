@@ -259,6 +259,19 @@
   height: 1.2rem;
 }
 
+.toolGroup kbd {
+  display: none;
+  font: inherit;
+  font-size: 0.75rem;
+  opacity: 0.6;
+}
+
+@media (hover: hover) and (min-width: 720px) and (min-height: 501px) {
+  .toolGroup kbd {
+    display: block;
+  }
+}
+
 .iconButton[aria-pressed="true"],
 .toolGroup button[aria-pressed="true"] {
   background: var(--leaf);
@@ -547,6 +560,13 @@
   scale: 0.94;
 }
 
+/* Here the dock is wide enough to reach the link home, so it sits above it. */
+@media (min-width: 640px) and (max-width: 1080px) and (min-height: 501px) {
+  .dockArea {
+    bottom: calc(2.9rem + var(--safe-bottom));
+  }
+}
+
 /* Phones. */
 @media (max-width: 639px), (max-height: 500px) {
   .title h1 {
@@ -583,7 +603,9 @@
     max-width: 9.5rem;
   }
 
+  /* Stays clear of the buttons in the corner. */
   .title p {
+    max-width: calc(100vw - 15.4rem);
     line-height: 1.35;
   }
 
@@ -696,6 +718,10 @@
 
   .tabs {
     grid-area: 2 / 2;
+    align-items: center;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
   }
 
   .slider {
@@ -712,6 +738,7 @@
   }
 
   .toolGroup button {
+    gap: 0;
     padding: 0 0.6rem;
     font-size: 0;
   }

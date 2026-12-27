@@ -64,6 +64,39 @@ test.describe("zen garden interactions", () => {
     ).toBeVisible();
   });
 
+  test("picks tools with their keys, and turns things", async ({ page }) => {
+    // A slider that still has the focus shouldn't swallow the keys.
+    await page.getByLabel("Size").focus();
+    for (const [key, name] of [
+      ["2", "Rake"],
+      ["3", "Water"],
+      ["5", "Shovel"],
+      ["1", "Plant"],
+      ["4", "Turn"],
+    ]) {
+      await page.keyboard.press(key);
+      await expect(
+        page.getByRole("button", { name, exact: true }),
+      ).toHaveAttribute("aria-pressed", "true");
+    }
+
+    const getTurns = () =>
+      page.evaluate((): number[] =>
+        JSON.parse(
+          localStorage.getItem("zen-garden") ?? '{"garden":{"items":[]}}',
+        ).garden.items.map(({ turn }: { turn: number }) => turn),
+      );
+    // The boulder is here once the camera has settled.
+    await expect(async () => {
+      await page.mouse.move(300, 225);
+      await page.mouse.down();
+      await page.mouse.move(400, 225, { steps: 4 });
+      await page.mouse.up();
+      expect((await getTurns())[0]).toBeGreaterThan(1.6);
+    }).toPass();
+    await expect(getGarden(page, STARTER)).toBeVisible();
+  });
+
   test("changes the scenery, and keeps gardens as files", async ({ page }) => {
     await press(page, "Settings");
     await press(page, "Black sand");
