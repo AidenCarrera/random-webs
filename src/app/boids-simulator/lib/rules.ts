@@ -108,3 +108,19 @@ export const changeRule = (rules: Rules, key: keyof Rules, value: number) => {
   if (key === "maxSpeed") next.minSpeed = Math.min(next.minSpeed, value);
   return next;
 };
+
+/** Stays within what the presets use, because the extremes rarely flock. */
+export function randomizeRules(): Rules {
+  const rules = { ...PRESETS.Balanced };
+  for (const { key, step } of PARAMETERS) {
+    const values = Object.values(PRESETS).map((preset) => preset[key]);
+    const min = Math.min(...values);
+    const steps = Math.round((Math.max(...values) - min) / step);
+    const value = min + Math.floor(Math.random() * (steps + 1)) * step;
+    rules[key] = Number(value.toFixed(3));
+  }
+  const { minSpeed, maxSpeed } = rules;
+  rules.minSpeed = Math.min(minSpeed, maxSpeed);
+  rules.maxSpeed = Math.max(minSpeed, maxSpeed);
+  return rules;
+}

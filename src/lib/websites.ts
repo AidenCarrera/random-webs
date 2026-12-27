@@ -116,7 +116,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/boids-simulator",
-    lastModified: "2026-12-25",
+    lastModified: "2026-12-27",
     title: "Boids Simulator",
     category: "simulations",
     blurb: "Emergent boid movement.",

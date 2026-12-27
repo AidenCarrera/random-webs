@@ -1,5 +1,6 @@
 import {
   ChevronRight,
+  Dices,
   Download,
   Pause,
   Play,
@@ -24,6 +25,7 @@ type PanelProps = {
   settings: Settings;
   onChange: (change: Partial<Settings>) => void;
   onPreset: (name: string) => void;
+  onRandomize: () => void;
   isPaused: boolean;
   onPausedChange: (isPaused: boolean) => void;
   onScatter: () => void;
@@ -40,6 +42,7 @@ export function Panel({
   settings,
   onChange,
   onPreset,
+  onRandomize,
   isPaused,
   onPausedChange,
   onScatter,
@@ -93,6 +96,10 @@ export function Panel({
           <button type="button" onClick={onRestart}>
             <RefreshCw aria-hidden="true" />
             Restart
+          </button>
+          <button type="button" onClick={onRandomize}>
+            <Dices aria-hidden="true" />
+            Randomize
           </button>
           <button
             type="button"

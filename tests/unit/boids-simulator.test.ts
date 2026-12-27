@@ -8,6 +8,7 @@ import {
   changeRule,
   PARAMETERS,
   PRESETS,
+  randomizeRules,
   type Rules,
 } from "../../src/app/boids-simulator/lib/rules";
 import type { Settings } from "../../src/app/boids-simulator/lib/settings";
@@ -189,6 +190,19 @@ describe("rules", () => {
       expect(rules[key]).toBeLessThanOrEqual(max);
       const steps = (rules[key] - min) / step;
       expect(steps).toBeCloseTo(Math.round(steps), 6);
+    }
+  });
+
+  it("randomizes to rules the sliders can show", () => {
+    for (let roll = 0; roll < 200; roll++) {
+      const rules = randomizeRules();
+      expect(rules.minSpeed).toBeLessThanOrEqual(rules.maxSpeed);
+      for (const { key, min, max, step } of PARAMETERS) {
+        expect(rules[key]).toBeGreaterThanOrEqual(min);
+        expect(rules[key]).toBeLessThanOrEqual(max);
+        const steps = (rules[key] - min) / step;
+        expect(steps).toBeCloseTo(Math.round(steps), 6);
+      }
     }
   });
 });

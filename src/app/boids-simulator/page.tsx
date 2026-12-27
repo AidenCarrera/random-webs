@@ -22,7 +22,7 @@ import {
 import { Panel } from "./components/panel";
 import { Toolbar } from "./components/toolbar";
 import { useMediaQuery } from "./hooks/use-media-query";
-import { PRESETS } from "./lib/rules";
+import { PRESETS, randomizeRules, type Rules } from "./lib/rules";
 import {
   DEFAULT_SETTINGS,
   settingsStore,
@@ -57,8 +57,7 @@ export default function BoidsSimulator() {
   const [hasFailed, setHasFailed] = useState(false);
   const isPaused = pauseChoice ?? isCalm;
 
-  const applyPreset = (name: string) => {
-    const rules = PRESETS[name];
+  const applyRules = (rules: Rules) => {
     const count = isTouch
       ? Math.min(TOUCH_MAX_COUNT, rules.count)
       : rules.count;
@@ -122,7 +121,8 @@ export default function BoidsSimulator() {
         <Panel
           settings={settings}
           onChange={settingsStore.update}
-          onPreset={applyPreset}
+          onPreset={(name) => applyRules(PRESETS[name])}
+          onRandomize={() => applyRules(randomizeRules())}
           isPaused={isPaused}
           onPausedChange={setPauseChoice}
           onScatter={() => simulationRef.current?.flock.scatter()}
