@@ -1,0 +1,58 @@
+/* A color wheel turns behind the button. The pill covers all but its edge. */
+.ring,
+.glow {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 9999px;
+  transition: opacity 0.5s ease;
+}
+
+.ring {
+  inset: 0;
+  opacity: 0.55;
+}
+
+.glow {
+  inset: -0.75rem;
+  z-index: -1;
+  filter: blur(24px);
+  opacity: 0.16;
+}
+
+.ring::before,
+.glow::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 105%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: conic-gradient(
+    in oklch longer hue,
+    oklch(0.8 0.15 210),
+    oklch(0.8 0.15 210)
+  );
+  animation: turn 6s linear infinite;
+}
+
+.button:is(:hover, :focus-visible, :disabled) .ring {
+  opacity: 1;
+}
+
+.button:is(:hover, :focus-visible, :disabled) .glow {
+  opacity: 0.45;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring::before,
+  .glow::before {
+    animation: none;
+  }
+}

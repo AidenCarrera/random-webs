@@ -12,7 +12,6 @@ test("home page server render keeps the grid masked and the index crawlable", as
 }) => {
   const response = await page.goto("/", { waitUntil: "domcontentloaded" });
   const firstWebsite = WEBSITES[0];
-  const maskedTitle = firstWebsite.title.replace(/\S/g, "?");
   const grid = page.locator("[data-website-grid]");
 
   expect(response?.ok()).toBe(true);
@@ -24,11 +23,12 @@ test("home page server render keeps the grid masked and the index crawlable", as
   expect(gridText).not.toContain(firstWebsite.title);
   await expect(grid.locator("a")).toHaveCount(0);
 
-  const paintedMask = await grid
-    .locator("[data-mask]")
-    .nth(1)
-    .evaluate((element) => getComputedStyle(element, "::before").content);
-  expect(paintedMask).toBe(`"${maskedTitle}"`);
+  const paintedMasks = await grid
+    .locator("> * > span")
+    .evaluateAll((elements) =>
+      elements.map((element) => getComputedStyle(element, "::before").content),
+    );
+  expect(paintedMasks).toContain('"????? ????"');
 
   const index = page.locator("[data-site-index]");
   await expect(index).not.toHaveAttribute("open");

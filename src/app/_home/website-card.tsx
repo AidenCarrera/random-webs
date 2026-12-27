@@ -1,81 +1,71 @@
+import { LockKeyhole } from "lucide-react";
 import Link from "next/link";
-import { ArrowUpRight, LockKeyhole } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 import type { WebsiteEntry } from "@/lib/websites";
 
-import { getAccentColor } from "./accent";
-import styles from "./home.module.css";
-import { ScrambleText } from "./scramble-text";
-
-function maskText(value: string) {
-  return value.replace(/\S/g, "?");
-}
+const CARD =
+  "relative isolate flex min-h-36 flex-col overflow-hidden rounded-2xl bg-[#0b0b0d] p-4 sm:min-h-44 sm:p-6";
 
 type WebsiteCardProps = {
-  website: WebsiteEntry;
-  index: number;
-  isRevealed: boolean;
+  website: Pick<WebsiteEntry, "path" | "title" | "blurb" | "colors">;
+  number: number;
+  isDiscovered: boolean;
 };
 
-export function WebsiteCard({ website, index, isRevealed }: WebsiteCardProps) {
-  const number = String(index + 1).padStart(2, "0");
-  const style = {
-    "--i": index,
-    "--card-via": getAccentColor(website.accent),
-  } as React.CSSProperties;
+export function WebsiteCard({
+  website: { path, title, blurb, colors },
+  number,
+  isDiscovered,
+}: WebsiteCardProps) {
+  const router = useRouter();
+  const label = String(number).padStart(2, "0");
 
-  if (!isRevealed) {
-    // Masked via CSS data attributes so placeholder text is excluded from crawlers.
+  if (!isDiscovered) {
+    // Every locked card looks the same, so none gives its website away. The
+    // question marks are drawn by CSS to keep them out of the page text.
     return (
       <div
         role="img"
-        aria-label={`Website ${number}, not discovered yet`}
-        className={`${styles.card} ${styles.cardLocked}`}
-        style={style}
+        aria-label={`Website ${label}, not discovered yet`}
+        className={`${CARD} font-mono`}
       >
-        <div className={styles.cardInner} aria-hidden="true">
-          <div className={styles.cardMeta}>
-            <span className={styles.cardMask} data-mask={number} />
-            <LockKeyhole className="h-3.5 w-3.5" strokeWidth={2.25} />
-          </div>
-          <div
-            className={`${styles.cardTitleLocked} ${styles.cardMask}`}
-            data-mask={maskText(website.title)}
-          />
-          <div
-            className={`${styles.cardBlurbLocked} ${styles.cardMask}`}
-            data-mask={maskText(website.blurb)}
-          />
-        </div>
+        <span className="flex items-center justify-between text-[0.6875rem] tracking-[0.12em] text-white/35">
+          {label}
+          <LockKeyhole className="size-3.5" />
+        </span>
+        <span className="mt-3 font-bold tracking-[0.12em] text-white/50 before:content-['?????_????'] sm:mt-4 sm:text-xl" />
+        <span className="mt-1.5 text-[0.8125rem] text-white/20 before:content-['????_??_?????'] sm:mt-2 sm:text-sm" />
       </div>
     );
   }
 
   return (
     <Link
-      href={website.path}
-      aria-label={website.title}
-      className={`${styles.card} ${styles.cardRevealed} group`}
-      style={style}
+      href={path}
+      // Prefetching every card in view would download most of the collection.
+      prefetch={false}
+      onPointerEnter={() => router.prefetch(path)}
+      aria-label={title}
+      className={`${CARD} group transition-[scale] duration-300 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white active:scale-98`}
     >
       <span
         aria-hidden="true"
-        className={`${styles.cardAura} bg-linear-to-br ${website.accent}`}
+        className="absolute inset-0 -z-10 mask-b-from-0% opacity-35 transition-opacity duration-500 group-hover:opacity-50"
+        style={{ backgroundImage: `linear-gradient(90deg, ${colors.join()})` }}
       />
       <span
         aria-hidden="true"
-        className={`${styles.cardEdge} bg-linear-to-r ${website.accent}`}
-      />
-      <div className={styles.cardInner}>
-        <div className={styles.cardMeta} aria-hidden="true">
-          <span>{number}</span>
-          <ArrowUpRight className={styles.cardArrow} strokeWidth={2.25} />
-        </div>
-        <h2 className={styles.cardTitle}>
-          <ScrambleText text={website.title} delay={(index % 4) * 60} />
-        </h2>
-        <p className={styles.cardBlurb}>{website.blurb}</p>
-      </div>
+        className="font-mono text-[0.6875rem] tracking-[0.12em] text-white/75"
+      >
+        {label}
+      </span>
+      <h2 className="mt-3 text-[0.9375rem] leading-tight font-black tracking-[0.05em] uppercase sm:mt-4 sm:text-xl">
+        {title}
+      </h2>
+      <p className="mt-1.5 text-[0.8125rem] leading-snug text-white/75 sm:mt-2 sm:text-sm">
+        {blurb}
+      </p>
     </Link>
   );
 }

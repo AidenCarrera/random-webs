@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 
 import { JsonLd } from "@/components/JsonLd";
 import { createHomeJsonLd } from "@/lib/websiteMetadata";
+import { WEBSITES } from "@/lib/websites";
 
 import { HomeExperience } from "./_home/home-experience";
 import { SiteIndex } from "./_home/site-index";
@@ -14,29 +15,40 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  colorScheme: "dark",
+  themeColor: "#050506",
+};
+
 const CURRENT_YEAR = new Date().getFullYear();
+
+// Keeps the long search descriptions out of the browser bundle.
+const CARDS = WEBSITES.map(({ path, title, blurb, colors }) => ({
+  path,
+  title,
+  blurb,
+  colors,
+}));
 
 export default function Home() {
   return (
-    <>
-      <main className="relative min-h-screen overflow-hidden bg-[#050506] text-white">
-        <HomeExperience>
-          <SiteIndex />
-        </HomeExperience>
+    <main className="min-h-screen bg-[#050506] text-white">
+      <HomeExperience websites={CARDS} />
 
-        <footer className="relative mx-auto flex max-w-7xl flex-col items-center gap-2 px-6 pb-10 text-center sm:flex-row sm:justify-between sm:px-8 lg:px-12">
-          <p className="text-[0.65rem] uppercase tracking-[0.22em] text-white/35">
-            © {CURRENT_YEAR} Random Webs
-          </p>
+      <div className="mx-auto max-w-7xl px-3 sm:px-8 lg:px-12">
+        <SiteIndex />
+        <footer className="flex items-center justify-between px-2 py-8 text-xs text-white/50">
+          <p>© {CURRENT_YEAR} Random Webs</p>
           <Link
             href="/privacy"
-            className="rounded-sm text-[0.65rem] uppercase tracking-[0.22em] text-white/45 transition-colors duration-300 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            className="rounded-xs transition-colors duration-300 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
             Privacy
           </Link>
         </footer>
-      </main>
+      </div>
+
       <JsonLd data={createHomeJsonLd()} />
-    </>
+    </main>
   );
 }

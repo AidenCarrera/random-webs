@@ -1,77 +1,62 @@
 "use client";
 
-import {
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-} from "motion/react";
 import { Shuffle } from "lucide-react";
 import type { PointerEvent } from "react";
 
-import styles from "./home.module.css";
+import styles from "./explore-button.module.css";
+import { ScrambleText } from "./scramble-text";
 
 type ExploreButtonProps = {
-  loading: boolean;
+  /** Title of the website being opened, if any. */
+  destination: string | undefined;
   onClick: () => void;
-  size?: "hero" | "compact";
 };
 
-export function ExploreButton({
-  loading,
-  onClick,
-  size = "hero",
-}: ExploreButtonProps) {
-  const reduceMotion = useReducedMotion();
-  const pullX = useMotionValue(0);
-  const pullY = useMotionValue(0);
-  const x = useSpring(pullX, { stiffness: 220, damping: 18, mass: 0.6 });
-  const y = useSpring(pullY, { stiffness: 220, damping: 18, mass: 0.6 });
+function pullTowardPointer(event: PointerEvent<HTMLButtonElement>) {
+  if (event.pointerType !== "mouse") return;
+  const { currentTarget: button, clientX, clientY } = event;
+  const { left, top, width, height } = button.getBoundingClientRect();
+  const x = (clientX - left - width / 2) * 0.15;
+  const y = (clientY - top - height / 2) * 0.25;
+  button.style.setProperty("--pull-x", `${x}px`);
+  button.style.setProperty("--pull-y", `${y}px`);
+}
 
-  const handlePointerMove = (event: PointerEvent<HTMLButtonElement>) => {
-    if (reduceMotion || event.pointerType !== "mouse") {
-      return;
-    }
-    const bounds = event.currentTarget.getBoundingClientRect();
-    pullX.set((event.clientX - (bounds.left + bounds.width / 2)) * 0.18);
-    pullY.set((event.clientY - (bounds.top + bounds.height / 2)) * 0.3);
-  };
+function release({ currentTarget: button }: PointerEvent<HTMLButtonElement>) {
+  button.style.removeProperty("--pull-x");
+  button.style.removeProperty("--pull-y");
+}
 
-  const release = () => {
-    pullX.set(0);
-    pullY.set(0);
-  };
+export function ExploreButton({ destination, onClick }: ExploreButtonProps) {
+  const isLeaving = destination !== undefined;
 
   return (
-    <motion.button
+    <button
       type="button"
       onClick={onClick}
-      onPointerMove={handlePointerMove}
+      onPointerMove={pullTowardPointer}
       onPointerLeave={release}
-      disabled={loading}
-      aria-busy={loading}
-      style={{ x, y }}
-      whileTap={reduceMotion ? undefined : { scale: 0.97 }}
-      data-loading={loading || undefined}
-      className={`${styles.explore} group relative isolate inline-flex min-h-16 items-center justify-center rounded-full p-[1.5px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-wait`}
+      disabled={isLeaving}
+      className={`${styles.button} group relative isolate max-w-full rounded-full p-0.5 transition-[translate,scale] duration-400 ease-out-back focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:scale-97 disabled:cursor-wait motion-safe:translate-x-(--pull-x,0px) motion-safe:translate-y-(--pull-y,0px)`}
     >
-      <span aria-hidden="true" className={styles.exploreRing} />
-      <span aria-hidden="true" className={styles.exploreGlow} />
-      <span
-        className={`relative inline-flex w-full items-center justify-center gap-3 rounded-full bg-zinc-100 px-6 py-5 text-sm font-black uppercase text-black transition-colors duration-300 group-hover:bg-white sm:gap-4 sm:px-10 sm:text-base sm:tracking-[0.28em] ${
-          size === "hero" ? "tracking-[0.2em] sm:py-6" : "tracking-[0.18em]"
-        }`}
-      >
+      <span aria-hidden="true" className={styles.glow} />
+      <span aria-hidden="true" className={styles.ring} />
+      <span className="relative flex items-center justify-center gap-3 rounded-full bg-zinc-100 px-6 py-5 text-sm font-black tracking-[0.18em] text-black uppercase transition-colors duration-300 group-hover:bg-white sm:gap-4 sm:px-10 sm:text-base sm:tracking-[0.28em]">
         <Shuffle
           aria-hidden="true"
-          className={`h-5 w-5 shrink-0 transition-transform duration-500 ease-(--ease-out-back) group-hover:rotate-180 ${
-            loading ? styles.exploreIconSpin : ""
-          }`}
+          className={`size-5 shrink-0 transition-[rotate] duration-500 ease-out-back group-hover:rotate-180 ${isLeaving ? "motion-safe:animate-spin" : ""}`}
         />
-        <span aria-live="polite" className="whitespace-nowrap">
-          {loading ? "Finding a website" : "Explore Random Website"}
+        <span
+          aria-live="polite"
+          className="grid whitespace-nowrap *:col-start-1 *:row-start-1"
+        >
+          {/* Stays in place to hold the width. */}
+          <span className={isLeaving ? "invisible" : undefined}>
+            Explore Random Website
+          </span>
+          {isLeaving && <ScrambleText text={destination} />}
         </span>
       </span>
-    </motion.button>
+    </button>
   );
 }

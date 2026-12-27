@@ -81,7 +81,7 @@ For the smoke tests, install Playwright's Chromium browser after installing depe
 pnpm exec playwright install chromium
 ```
 
-`pnpm test:smoke` reuses a running development server or starts one on port 3100. It checks every registered site for a successful response, a document title, console errors, and uncaught page errors. Most sites also have interaction tests of their own, and there are checks for the home page server render, the not-found route, and sharing and saving from the export preview.
+`pnpm test:smoke` reuses a running development server or starts one on port 3100. It checks every registered site for a successful response, a document title, console errors, and uncaught page errors. Most sites also have interaction tests of their own, and there are checks for the home page, the developer index, the not-found route, and sharing and saving from the export preview.
 
 ```bash
 # Limit the registry-wide route checks to sites changed since HEAD
@@ -123,7 +123,7 @@ The changed-site check watches `src/app/<route>/` and `public/<route>/`.
 
 1. Create `src/app/<route>/page.tsx`. Route names must use lowercase kebab-case.
 2. Create `src/app/<route>/layout.tsx`, call `createWebsiteMetadata("/<route>")`, and wrap the children in `<WebsiteFrame path="/<route>">`. The frame adds the home link, discovery tracking, and structured data.
-3. Add the site to `WEBSITES` in `src/lib/websites.ts`. Include its path, title, category, blurb, accent classes, SEO title, and description. The home link sits top-left by default; if the site has a title there, set `homeLink` (and `homeLinkMobile` for phone widths) to `"bottom-left"`, or to another corner when that one is taken too.
+3. Add the site to `WEBSITES` in `src/lib/websites.ts`. Include its path, title, category, blurb, two colors from the site itself, SEO title, and description. The home link sits top-left by default; if the site has a title there, set `homeLink` (and `homeLinkMobile` for phone widths) to `"bottom-left"`, or to another corner when that one is taken too.
 4. Put route-specific public files in `public/<route>/`. Shared fonts belong in `public/fonts/`.
 5. Use Tailwind for small styles and `styles.module.css` for route-specific CSS.
 6. Run `pnpm check` and the relevant smoke tests.
@@ -132,7 +132,7 @@ Every registered site needs both `page.tsx` and `layout.tsx`. `pnpm validate:web
 
 ## Developer index
 
-`/dev` shows an alphabetical list of every registered site. It's hidden from search indexing and can be unlocked with `olo`. The browser remembers the unlock, making it easier to test.
+`/dev` lists every registered site, alphabetically or newest first. Type to filter the list and press Enter to open the first match. It's hidden from search indexing and can be unlocked with `olo`. The browser remembers the unlock, making it easier to test.
 
 ## Audio normalization
 
