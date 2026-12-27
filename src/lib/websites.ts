@@ -392,7 +392,7 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/olo-terminal",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-26",
     title: "Olo Terminal",
     category: "utilities",
     blurb: "A command line interface.",

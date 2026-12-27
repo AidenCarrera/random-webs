@@ -1,95 +1,125 @@
-import type { TerminalController } from "../hooks/use-terminal-controller";
+import { Terminal } from "lucide-react";
+import {
+  type CSSProperties,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 
-import { TerminalHeader } from "./terminal-header";
-import { TerminalInput } from "./terminal-input";
-import { TerminalOutput } from "./terminal-output";
-import styles from "./terminal-window.module.css";
+import type { Shell } from "../lib/shell";
+import { MATRIX_THEME, type Theme } from "../lib/themes";
+import styles from "../styles.module.css";
+import { CommandLine } from "./command-line";
+import { MatrixRain } from "./matrix-rain";
+import { Settings } from "./settings";
 
-interface TerminalWindowProps {
-  terminal: TerminalController;
-}
+const EXIT_DELAY_MS = 1500;
+const LIGHTS = ["#e0af68", "#9ece6a", "#f7768e"];
 
-export function TerminalWindow({ terminal }: TerminalWindowProps) {
-  const {
-    activeTheme,
-    canvasRef,
-    customAccent,
-    customBackground,
-    endRef,
-    getPromptString,
-    handleKeyDown,
-    history,
-    input,
-    inputRef,
-    isMatrixMode,
-    passwordState,
-    selectedTheme,
-    setCustomAccent,
-    setCustomBackground,
-    setInput,
-    setPreviewThemeId,
-    setSettingsOpen,
-    settingsOpen,
-    setThemeId,
-    themeId,
-  } = terminal;
+type TerminalWindowProps = {
+  shell: Shell;
+  onChange: (shell: Shell) => void;
+  onReboot: () => void;
+};
+
+export function TerminalWindow({
+  shell,
+  onChange,
+  onReboot,
+}: TerminalWindowProps) {
+  const { isMatrixMode, power, screen } = shell;
+  const [previewTheme, setPreviewTheme] = useState<Theme | null>(null);
+  const theme = previewTheme ?? (isMatrixMode ? MATRIX_THEME : shell.theme);
+
+  const screenRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const reboot = useEffectEvent(onReboot);
+
+  useEffect(() => {
+    // The screen is a reversed column, so 0 is the bottom.
+    if (screenRef.current) screenRef.current.scrollTop = 0;
+  }, [screen]);
+
+  useEffect(() => {
+    if (power !== "exiting") return;
+    const timer = setTimeout(() => reboot(), EXIT_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [power]);
+
+  const focusInput = () => {
+    // Leaves selected text alone so it can be copied.
+    if (window.getSelection()?.isCollapsed) inputRef.current?.focus();
+  };
 
   return (
     <div
-      className="min-h-screen p-3 font-mono flex items-center justify-center transition-[background-color,color] duration-200 ease-out sm:p-4"
+      className="flex h-dvh items-center justify-center px-3 pt-13 pb-3 font-mono transition-colors duration-200 ease-out sm:px-4 sm:py-12"
       style={
         {
-          backgroundColor: activeTheme.bg,
-          color: activeTheme.text,
-          "--term-text": activeTheme.text,
-        } as React.CSSProperties
+          "--border": theme.border,
+          "--panel": theme.panel,
+          backgroundColor: theme.bg,
+          color: theme.text,
+        } as CSSProperties
       }
     >
       <div aria-hidden="true" className={styles.ambient} />
-      {isMatrixMode && (
-        <canvas
-          ref={canvasRef}
-          className="fixed inset-0 pointer-events-none opacity-[0.22] z-0"
-        />
-      )}
+      {isMatrixMode && <MatrixRain />}
 
       <div
-        className={`${styles.window} relative z-10 w-full max-w-5xl border-2 overflow-hidden p-4 rounded-xl min-h-[80vh] flex flex-col transition-[background-color,border-color,color,box-shadow] duration-200 ease-out sm:p-6`}
+        className="group/window relative flex max-h-full min-h-[min(80dvh,100%)] w-full max-w-5xl flex-col rounded-xl border-2 border-(--border)/60 bg-(--panel) p-4 transition-[background-color,border-color,box-shadow] duration-200 ease-out sm:p-6"
         style={{
-          backgroundColor: activeTheme.panel,
-          borderColor: `${activeTheme.border}99`,
-          boxShadow: `${activeTheme.shadow}, 0 30px 80px -30px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.04)`,
+          boxShadow: `${theme.shadow}, 0 30px 80px -30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.04)`,
         }}
       >
-        <TerminalHeader
-          activeTheme={activeTheme}
-          customAccent={customAccent}
-          customBackground={customBackground}
-          isMatrixMode={isMatrixMode}
-          selectedTheme={selectedTheme}
-          setCustomAccent={setCustomAccent}
-          setCustomBackground={setCustomBackground}
-          setPreviewThemeId={setPreviewThemeId}
-          setSettingsOpen={setSettingsOpen}
-          settingsOpen={settingsOpen}
-          setThemeId={setThemeId}
-          themeId={themeId}
-        />
-        <TerminalOutput
-          activeTheme={activeTheme}
-          endRef={endRef}
-          history={history}
-          onFocusInput={() => inputRef.current?.focus()}
-        />
-        <TerminalInput
-          activeTheme={activeTheme}
-          input={input}
-          inputRef={inputRef}
-          isPasswordPrompt={Boolean(passwordState)}
-          onChange={setInput}
-          onKeyDown={handleKeyDown}
-          prompt={getPromptString()}
-        />
+        <header className="mb-4 flex items-center gap-4 border-b border-(--border)/45 pb-2">
+          <div className="mr-auto flex items-center gap-2 text-sm font-bold tracking-wider">
+            <Terminal aria-hidden="true" className="size-5" />
+            {isMatrixMode ? "@@@@@@@@@@" : "OLO_SHELL_V2.0"}
+          </div>
+          <Settings
+            theme={shell.theme}
+            onChange={(newTheme) =>
+              onChange({ ...shell, theme: newTheme, isMatrixMode: false })
+            }
+            onPreview={setPreviewTheme}
+          />
+          <div aria-hidden="true" className="flex gap-[0.45rem]">
+            {LIGHTS.map((color) => (
+              <span
+                key={color}
+                className="size-[0.7rem] rounded-full opacity-75 shadow-[inset_0_-1px_1px_rgba(0,0,0,0.35)] group-hover/window:opacity-100"
+                style={{ background: color }}
+              />
+            ))}
+          </div>
+        </header>
+
+        {/* A reversed column stays at the bottom when a phone keyboard opens. */}
+        <div
+          ref={screenRef}
+          role="log"
+          className="mb-4 flex min-h-0 flex-1 scrollbar-thin flex-col-reverse overflow-y-auto pr-2 font-bold"
+          onClick={focusInput}
+        >
+          <div className="mb-auto whitespace-pre-wrap wrap-anywhere">
+            {screen.map(({ type, text }, index) => (
+              <div
+                key={index}
+                className={
+                  type === "prompt"
+                    ? "mt-3 mb-1 text-[13px] first:mt-0 sm:text-base"
+                    : "text-xs leading-normal sm:text-sm sm:leading-relaxed"
+                }
+              >
+                {text}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <CommandLine shell={shell} inputRef={inputRef} onChange={onChange} />
       </div>
     </div>
   );

@@ -1,0 +1,55 @@
+/* Phosphor light spilling from the window onto the desk. */
+.ambient {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 55% 50% at 50% 50%,
+    color-mix(in srgb, currentColor 9%, transparent),
+    transparent 70%
+  );
+}
+
+.settings {
+  inset: auto;
+  position-area: bottom span-left;
+  margin-top: 0.5rem;
+  /* Past the lights, to the edge of the header. */
+  margin-right: -4rem;
+}
+
+/* Without anchors it opens in the middle. */
+@supports not (position-area: bottom) {
+  .settings {
+    inset: 0;
+    margin: auto;
+  }
+}
+
+.bootCursor {
+  animation: blink 1s steps(1) infinite;
+}
+
+.panic {
+  animation: flicker 0.15s infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 0.96;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bootCursor,
+  .panic {
+    animation: none;
+  }
+}

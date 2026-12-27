@@ -1,23 +1,20 @@
 "use client";
 
-import { useTerminalController } from "../hooks/use-terminal-controller";
+import { useState } from "react";
 
+import { createShell } from "../lib/shell";
 import { BootScreen } from "./boot-screen";
 import { PanicScreen } from "./panic-screen";
 import { TerminalWindow } from "./terminal-window";
 
 export function OloTerminal() {
-  const terminal = useTerminalController();
+  const [shell, setShell] = useState(createShell);
 
-  if (terminal.isPanic) return <PanicScreen />;
-  if (terminal.isBooting) {
-    return (
-      <BootScreen
-        bootLogs={terminal.bootLogs}
-        onSkip={terminal.handleBootSkip}
-      />
-    );
+  const reboot = () => setShell({ ...createShell(), theme: shell.theme });
+
+  if (shell.power === "booting") {
+    return <BootScreen onDone={() => setShell({ ...shell, power: "on" })} />;
   }
-
-  return <TerminalWindow terminal={terminal} />;
+  if (shell.power === "panic") return <PanicScreen onReboot={reboot} />;
+  return <TerminalWindow shell={shell} onChange={setShell} onReboot={reboot} />;
 }
