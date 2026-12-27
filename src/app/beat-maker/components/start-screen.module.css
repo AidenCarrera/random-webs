@@ -1,0 +1,209 @@
+.screen {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  overflow-y: auto;
+  background: var(--ground);
+  animation: appear 0.3s;
+}
+
+.content {
+  width: min(76rem, 100%);
+  margin: auto;
+  padding: 4.5rem 1.5rem 3rem;
+}
+
+.content header {
+  position: relative;
+  margin-bottom: 1.75rem;
+}
+
+.content h1 {
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.content header p {
+  margin-top: 0.75rem;
+  color: var(--ink-soft);
+  font-size: 1.0625rem;
+}
+
+.content header button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.625rem;
+  background: var(--well);
+}
+
+.starters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 0.5rem;
+}
+
+.starter {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  padding: 0.75rem 0.875rem 0.875rem;
+  border-radius: 0.875rem;
+  background: var(--panel);
+  text-align: left;
+  transition: transform 0.25s var(--ease-out-expo);
+}
+
+/* The beat itself is the picture, one row for each track. */
+.picture {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-auto-rows: 1fr;
+  gap: 2px;
+  height: 7.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.picture span {
+  position: relative;
+}
+
+.picture svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Nothing to picture yet, so it takes a row of its own. */
+.starter[data-blank] {
+  grid-column: 1 / -1;
+  padding-block: 1rem;
+}
+
+.starter b {
+  font-size: 1.25rem;
+  font-stretch: 108%;
+  font-weight: 700;
+}
+
+.starter small,
+.saved small {
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.starter:active {
+  transform: scale(0.98);
+}
+
+.saved {
+  margin-top: 2.5rem;
+}
+
+.saved h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.saved li {
+  display: flex;
+  border-radius: 0.625rem;
+}
+
+.saved button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 3rem;
+  padding: 0 0.875rem;
+  border-radius: 0.625rem;
+}
+
+.saved button:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.saved b {
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.saved small {
+  flex: none;
+  margin-left: auto;
+}
+
+.saved svg,
+.content header svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (hover: hover) {
+  .starter:hover {
+    background: var(--well);
+    transform: translateY(-3px);
+  }
+
+  .saved button:hover,
+  .content header button:hover {
+    background: var(--raised);
+  }
+}
+
+@media (max-width: 47.99rem), (max-height: 30rem) and (orientation: landscape) {
+  .content {
+    padding: 3.5rem 0.75rem 2rem;
+  }
+
+  .content header p {
+    font-size: 0.9375rem;
+  }
+
+  .starters {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .starter {
+    grid-template-columns: 1fr;
+    padding: 0.625rem 0.75rem;
+  }
+
+  .picture {
+    height: 4.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .starter b {
+    font-size: 1.0625rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen,
+  .starter {
+    animation: none;
+    transition: none;
+  }
+}

@@ -85,15 +85,15 @@ export const WEBSITES: WebsiteEntry[] = [
   },
   {
     path: "/beat-maker",
-    lastModified: "2026-12-22",
+    lastModified: "2026-12-26",
     title: "Beat Maker",
     category: "audio",
-    blurb: "A rhythm sequencer.",
+    blurb: "A beat studio in your browser.",
     accent: "from-fuchsia-300/75 via-pink-400/70 to-rose-500/70",
     metadata: {
-      title: "Beat Maker - Browser Beat Sequencer",
+      title: "Beat Maker - Beat Studio in Your Browser",
       description:
-        "Build beats with an intuitive step sequencer, swappable drum sounds, an 808 bass editor, and mixer controls. No download required.",
+        "Make beats online. Pick a style, program drums, slide 808s, chop your own samples, jam with patterns, build a song, and save it as WAV. No download required.",
     },
   },
   {
