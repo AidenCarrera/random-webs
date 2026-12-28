@@ -8,7 +8,7 @@ export type Colors = {
 
 export const SCHEMES: Record<string, Colors> = {
   Lagoon: { walls: "#264a2e", start: "#e8f0a4", end: "#5b8fd4" },
-  Sunset: { walls: "#264a2e", start: "#ffe28c", end: "#8b5cf6" },
+  Sunset: { walls: "#5c2460", start: "#ffe28c", end: "#8b5cf6" },
   Clay: { walls: "#6e3325", start: "#ffe3b0", end: "#e0685a" },
   Dusk: { walls: "#24406e", start: "#ffdbe0", end: "#6f92f0" },
   Night: { walls: "#a9b8ff", start: "#33428c", end: "#b8428f" },
