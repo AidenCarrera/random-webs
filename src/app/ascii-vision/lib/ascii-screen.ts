@@ -198,7 +198,8 @@ export class AsciiScreen {
       const color = settings.usesPhotoColors
         ? toFullBrightness(red, green, blue)
         : ink;
-      const glow = noise * 140;
+      // Only photo colors need this, or noise over black would be invisible.
+      const glow = settings.usesPhotoColors ? noise * 140 : 0;
       data[offset] = color[0] + glow;
       data[offset + 1] = color[1] + glow;
       data[offset + 2] = color[2] + glow;
