@@ -33,7 +33,7 @@
     "@vercel/analytics": "^2.0.1",
     "canvas-confetti": "^1.9.4",
     "gifenc": "^1.0.3",
-    "lucide-react": "^1.94.0",
+    "lucide-react": "^1.95.0",
     "matter-js": "^0.20.0",
     "motion": "^15.0.3",
     "next": "^16.5.3",
