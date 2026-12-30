@@ -254,16 +254,16 @@ const DISCUS_THROWER: Pose = {
     [-0.35, -0.2, 0.16],
   ],
 };
-const TORCH_BEARER: Pose = {
+const ORB_BEARER: Pose = {
   rightArm: [
     [0, 0.2, 1.42],
-    [0.06, 0.34, 1.66],
-    [0.1, 0.3, 2],
+    [0.18, 0.28, 1.14],
+    [0.45, 0.1, 1.24],
   ],
   leftArm: [
     [0, -0.2, 1.42],
-    [0.06, -0.3, 1.14],
-    [0.24, -0.16, 1.06],
+    [0.18, -0.28, 1.14],
+    [0.45, -0.1, 1.24],
   ],
 };
 const THINKER: Pose = {
@@ -309,21 +309,8 @@ export const discusThrower = () =>
     0.6,
   );
 
-export const torchBearer = () =>
-  onPedestal(
-    [
-      ...person(TORCH_BEARER),
-      ...chain(
-        [
-          [0.1, 0.3, 1.95],
-          [0.1, 0.3, 2.3],
-        ],
-        0.035,
-      ),
-      ball([0.1, 0.3, 2.38], 0.09),
-    ],
-    0.5,
-  );
+/** Holds out both hands, for a beacon at eye level. */
+export const orbBearer = () => onPedestal(person(ORB_BEARER), 0.2);
 
 export const thinker = () => {
   const seat = block([-0.05, 0, 0.6], [0.5, 0.6, 0.4]);
@@ -376,10 +363,9 @@ export function harp(): Solid[] {
   ];
 }
 
-/** Planets on wires, in the order they circle the sun. */
+/** Planets on wires, in the order they circle the sun, which is a beacon. */
 export function planets(): Solid[] {
   const spheres = [
-    { at: [0, 0, 2.2], size: 0.5 },
     { at: [1.1, 0.5, 2.3], size: 0.09 },
     { at: [1.3, -1, 2.1], size: 0.15 },
     { at: [2.2, 0.8, 2.25], size: 0.17 },
@@ -402,6 +388,7 @@ export function planets(): Solid[] {
       ball(at, size),
       bone([at[0], at[1], at[2] + size], [at[0], at[1], 3.4], 0.006),
     ]),
+    bone([0, 0, 2.4], [0, 0, 3.4], 0.006),
     ...chain(ring, 0.03),
   ];
 }
@@ -451,6 +438,33 @@ export function sarcophagus(): Solid[] {
     bone([0.15, -0.2, 1.08], [0.4, 0.12, 1.12], 0.045),
     bone([0.15, 0.2, 1.08], [0.4, -0.12, 1.12], 0.045),
   ];
+}
+
+/** Somebody pushed the lid aside. There's room for a beacon at its east end. */
+export function openSarcophagus(): Solid[] {
+  return [
+    block([0, 0, 0.06], [2.3, 0.95, 0.12]),
+    ...[-0.43, 0.43].map((y) => block([0, y, 0.34], [2.3, 0.09, 0.56])),
+    ...[-1.1, 1.1].map((x) => block([x, 0, 0.34], [0.09, 0.95, 0.56])),
+    block([-0.75, 0.1, 0.67], [1.5, 1.05, 0.09], { turn: 0.22 }),
+  ];
+}
+
+/** Eggs in a ring of branches, with a gap in the middle for one more. */
+export function nest(): Solid[] {
+  const ring = Array.from({ length: 13 }, (_, index): Vec3 => {
+    const angle = (index / 12) * Math.PI * 2;
+    return [
+      Math.cos(angle) * 0.6,
+      Math.sin(angle) * 0.6,
+      0.09 + 0.04 * Math.sin(index * 2.6),
+    ];
+  });
+  const eggs = [0.4, 1.7, 2.8, 4.1, 5.3].map((angle) => {
+    const [x, y] = [Math.cos(angle) * 0.34, Math.sin(angle) * 0.34];
+    return bone([x, y, 0.13], [x * 0.9, y * 0.9, 0.2], 0.1);
+  });
+  return [...chain(ring, 0.09), ...eggs];
 }
 
 /** Sits up straight, facing east. */

@@ -5,7 +5,6 @@ import {
   cast,
   EXIT,
   isBlocked,
-  measureSteps,
   START,
 } from "../../src/app/blackout/lib/museum";
 import {
@@ -18,6 +17,7 @@ import {
   type Vec3,
 } from "../../src/app/blackout/lib/solids";
 import { Stalker } from "../../src/app/blackout/lib/stalker";
+import { BEACON_REACH } from "../../src/app/blackout/lib/survey";
 
 const EAST: Vec3 = [1, 0, 0];
 
@@ -68,16 +68,33 @@ describe("the museum", () => {
   });
 
   it("can be crossed to every beacon and to the exit", () => {
-    const steps = measureSteps(START.x, START.y);
-    for (const { x, y } of [...BEACONS, EXIT]) {
-      expect(isBlocked(x, y)).toBe(false);
-      expect(steps[Math.floor(y)][Math.floor(x)]).toBeLessThan(100);
+    // Walks everywhere there's room, a quarter of a meter at a time.
+    const spots = [{ x: START.x, y: START.y }];
+    const visited = new Set<string>();
+    for (const { x, y } of spots) {
+      for (const [stepX, stepY] of [
+        [0.25, 0],
+        [-0.25, 0],
+        [0, 0.25],
+        [0, -0.25],
+      ]) {
+        const next = { x: x + stepX, y: y + stepY };
+        const key = `${next.x} ${next.y}`;
+        if (visited.has(key) || isBlocked(next.x, next.y)) continue;
+        visited.add(key);
+        spots.push(next);
+      }
+    }
+    for (const goal of [...BEACONS, EXIT]) {
+      const gaps = spots.map(({ x, y }) => Math.hypot(goal.x - x, goal.y - y));
+      expect(Math.min(...gaps)).toBeLessThan(BEACON_REACH);
     }
   });
 
   it("shows beacons and the exit to the scanner", () => {
-    BEACONS.forEach(({ x, y }, index) => {
-      const hit = cast([x - 1.5, y, 0.62], EAST, 5);
+    const down = -Math.SQRT1_2;
+    BEACONS.forEach(({ x, y, z }, index) => {
+      const hit = cast([x - 0.6, y, z + 0.6], [-down, 0, down], 5);
       expect(hit?.surface).toEqual({ kind: "beacon", index });
     });
     expect(cast([EXIT.x - 2, EXIT.y, 2.27], EAST, 5)?.surface.kind).toBe(

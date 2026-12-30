@@ -195,6 +195,12 @@ export default function Blackout() {
                 Power on the scanner
               </button>
               <Legend />
+              <p className={styles.credits}>
+                Sounds by Oculus{" "}
+                <a href="/blackout/CREDITS.txt" target="_blank">
+                  and others
+                </a>
+              </p>
             </>
           )}
         </section>

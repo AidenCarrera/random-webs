@@ -54,10 +54,16 @@ export class Viewer {
     onEvent: (event: SurveyEvent, foundCount: number) => void,
   ) {
     this.sound ??= new Sound();
+    this.sound.begin();
     this.cloud.clear();
     this.height = 0;
     this.revealTime = 0;
     this.survey = new Survey(this.cloud, this.sound, hasStalker, onEvent);
+  }
+
+  /** Browsers stop drawing hidden pages, but they keep playing sound. */
+  hide() {
+    this.sound?.setPaused(true);
   }
 
   setMuted(isMuted: boolean) {
@@ -79,6 +85,7 @@ export class Viewer {
     }
 
     const isMap = controls === null && (!survey.isCaught || survey.isOver);
+    this.sound?.setPaused(isMap && !survey.isOver);
     if (survey.isCaught) survey.stepDeath(seconds);
     else if (controls) survey.step(seconds, controls);
     if (isMap) {

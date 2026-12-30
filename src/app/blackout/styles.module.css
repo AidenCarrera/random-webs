@@ -35,12 +35,20 @@
 
 .hud {
   position: absolute;
-  top: calc(1rem + env(safe-area-inset-top, 0px));
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
   left: calc(1.25rem + env(safe-area-inset-left, 0px));
   display: flex;
   align-items: center;
   gap: 0.5rem;
   pointer-events: none;
+}
+
+/* The bottom has the controls on phones, so the home link's old corner it is. */
+@media (max-width: 639px), (pointer: coarse) {
+  .hud {
+    inset: calc(1rem + env(safe-area-inset-top, 0px))
+      calc(1.25rem + env(safe-area-inset-right, 0px)) auto auto;
+  }
 }
 
 .beacon {
@@ -154,8 +162,18 @@
   font-size: 0.875rem;
 }
 
-.legend:nth-last-child(1) {
+.legend + .legend {
   display: none;
+}
+
+.credits {
+  color: rgb(217 247 255 / 0.5);
+  font-size: 0.75rem;
+}
+
+.credits a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .legend div {
@@ -242,7 +260,12 @@
     display: none;
   }
 
-  .legend:nth-last-child(1) {
+  /* Below the beacons. */
+  .panel .legend {
+    top: 3.25rem;
+  }
+
+  .legend + .legend {
     display: grid;
   }
 

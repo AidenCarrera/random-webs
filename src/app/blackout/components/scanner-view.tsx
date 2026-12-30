@@ -110,24 +110,36 @@ export function ScannerView({
     input.pressKey(event.code);
   });
 
+  const handleLeave = useEffectEvent(() => {
+    input.releaseAll();
+    if (isOnGround) onMapToggle();
+  });
+
   const handleLockChange = useEffectEvent(() => {
     onLockChange(document.pointerLockElement === canvasRef.current);
   });
 
   useEffect(() => {
     const release = (event: KeyboardEvent) => input.releaseKey(event.code);
-    const releaseAll = () => input.releaseAll();
+    const leave = () => handleLeave();
+    const hide = () => {
+      if (!document.hidden) return;
+      viewerRef.current?.hide();
+      handleLeave();
+    };
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("keyup", release);
-    window.addEventListener("blur", releaseAll);
+    window.addEventListener("blur", leave);
+    document.addEventListener("visibilitychange", hide);
     document.addEventListener("pointerlockchange", handleLockChange);
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", release);
-      window.removeEventListener("blur", releaseAll);
+      window.removeEventListener("blur", leave);
+      document.removeEventListener("visibilitychange", hide);
       document.removeEventListener("pointerlockchange", handleLockChange);
     };
-  }, [input]);
+  }, [input, viewerRef]);
 
   return (
     <canvas

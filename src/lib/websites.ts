@@ -106,8 +106,6 @@ export const WEBSITES: WebsiteEntry[] = [
     category: "games",
     blurb: "Scan the dark.",
     colors: ["#33383a", "#000000"],
-    homeLink: "bottom-left",
-    homeLinkMobile: "top-right",
     metadata: {
       title: "Blackout",
       description:

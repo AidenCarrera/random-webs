@@ -4,7 +4,7 @@ import { dot, type Vec3 } from "./solids";
 const POINTS_PER_CELL = 3;
 const CELLS_PER_METER = 30;
 const CELL_COUNT = 2 ** 23;
-const MAX_SPARKS = 6000;
+const MAX_SPARKS = 12_000;
 const MAX_SHADOWS = 1000;
 const FRESH: Vec3 = [190, 200, 210];
 const FLOATS_PER_POINT = 5;
@@ -13,6 +13,11 @@ const BYTES_PER_POINT = FLOATS_PER_POINT * 4;
 export const FIELD_OF_VIEW = 1.05;
 const ZOOM = 1 / Math.tan(FIELD_OF_VIEW / 2);
 const BACKGROUND: Vec3 = [0.016, 0.012, 0.02];
+/** How far the light of a found beacon reaches, in meters. */
+const LAMP_RANGE = 11;
+/** How fast it gets there, in meters per second. */
+export const LAMP_SPEED = 9;
+const MAX_LAMPS = 4;
 const NEAR = 0.08;
 const FAR = 120;
 const MAX_PIXEL_RATIO = 2;
@@ -24,6 +29,7 @@ uniform float pointScale; // The height of the screen in pixels.
 uniform float height; // 0 on the ground, 1 when looking down from above.
 uniform float reach; // How far away paint can still be seen.
 uniform bool isShadow;
+uniform vec4 lamps[${MAX_LAMPS}]; // Where found beacons are, and since when.
 in vec3 position;
 in vec4 color; // Its alpha is 0 for ceilings.
 in float born; // For shadows, their radius.
@@ -45,6 +51,19 @@ void main() {
   float haze = mix(exp(-distance * 0.035), 1.0, height);
   light = mix(color.rgb * haze, vec3(1), flash * 0.75);
   light *= 1.0 - smoothstep(reach * 0.5, reach, distance);
+
+  float glow = 0.0;
+  float wave = 0.0;
+  for (int i = 0; i < ${MAX_LAMPS}; i++) {
+    float gap = length(position - lamps[i].xyz);
+    float front = max(0.0, time - lamps[i].w) * ${LAMP_SPEED}.0;
+    float near = 1.0 - smoothstep(0.0, ${LAMP_RANGE}.0, gap);
+    glow = max(glow, near * smoothstep(gap, gap + 4.0, front));
+    // A bright front rolls outward, and gets weaker on the way.
+    float edge = 1.0 - smoothstep(0.0, 3.0, abs(gap - front));
+    wave = max(wave, edge * exp(-front * 0.09) * step(0.01, front));
+  }
+  light = mix(light * (1.0 + 1.6 * glow), vec3(1), wave * 0.8);
 
   float size = mix(0.012, 0.055, height) / distance;
   gl_PointSize = pointScale * clamp(size, 0.0026, 0.0075) * (1.0 + flash * 0.6);
@@ -216,6 +235,7 @@ const UNIFORMS = [
   "height",
   "reach",
   "isShadow",
+  "lamps",
 ] as const;
 
 /** Everything that was scanned, as points hanging in the dark. */
@@ -235,6 +255,7 @@ export class Cloud {
   /** The cube that every painted point is in, starting with the oldest. */
   private cells: Uint32Array;
   private nextCell = 0;
+  private lamps: number[][] = [];
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -260,16 +281,28 @@ export class Cloud {
     return this.paint.count;
   }
 
-  /** Leaves a point for good. `born` can be later, for paint on its way. */
+  get capacity() {
+    return this.paint.capacity;
+  }
+
+  /** Makes the paint around a point brighter from now on. */
+  addLamp([x, y, z]: Vec3, since: number) {
+    this.lamps.push([x, y, z, since]);
+  }
+
+  /**
+   * Leaves a point for good. `born` can be later, for paint on its way. Paint
+   * that's already there sparkles when it's hit again, unless it's quiet.
+   */
   add(
     position: Vec3,
     color: Vec3,
     born: number,
-    { isCeiling = false, isOnTop = false } = {},
+    { isCeiling = false, isOnTop = false, isQuiet = false } = {},
   ) {
     const cell = hashCell(position);
     if (this.thickness[cell] >= POINTS_PER_CELL && !isOnTop) {
-      this.addSpark(position, FRESH);
+      if (!isQuiet) this.addSpark(position, FRESH);
       return;
     }
     // Replaces the oldest point once there's no room, so its cube has some.
@@ -295,6 +328,7 @@ export class Cloud {
     this.paint.clear();
     this.thickness.fill(0);
     this.nextCell = 0;
+    this.lamps = [];
   }
 
   draw(camera: Camera, time: number, height: number, reach = FAR * 2) {
@@ -316,6 +350,12 @@ export class Cloud {
     gl.uniform1f(uniforms.pointScale, canvasHeight);
     gl.uniform1f(uniforms.height, height);
     gl.uniform1f(uniforms.reach, reach);
+    // The rest are never switched on.
+    const lamps = Array.from(
+      { length: MAX_LAMPS },
+      (_, index) => this.lamps[index] ?? [0, 0, 0, 1e9],
+    );
+    gl.uniform4fv(uniforms.lamps, lamps.flat());
     gl.uniform1i(uniforms.isShadow, 1);
     this.shadows.draw();
     this.shadows.clear();
