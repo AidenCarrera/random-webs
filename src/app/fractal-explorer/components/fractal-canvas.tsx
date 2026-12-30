@@ -100,7 +100,8 @@ export function FractalCanvas({
       if (view !== last.view || isDiving !== last.isDiving) handleMove();
       if (isMoving || current !== last.settings) renderer.restart();
       last = { view, settings: current, isDiving };
-      stillSeconds = renderer.passes === 0 ? 0 : stillSeconds + seconds;
+      // Real time, because capped frames would let slow devices go on for longer.
+      stillSeconds = renderer.passes === 0 ? 0 : stillSeconds + elapsed;
       shift -= seconds * (current.flow / 100) * FLOW_SPEED;
 
       if (isMoving) {

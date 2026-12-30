@@ -8,8 +8,11 @@ test("every box can be typed in, and the wheel cracks a secret", async ({
     page.getByRole("textbox", { name, exact: true });
   await expect(box("Hexadecimal")).toHaveValue(/^4E 6F 74 68/);
 
-  await box("Base64").fill("SGk=");
-  await expect(box("Text")).toHaveValue("Hi");
+  // Hydration drops the selection that filling replaces, so try again.
+  await expect(async () => {
+    await box("Base64").fill("SGk=");
+    await expect(box("Text")).toHaveValue("Hi", { timeout: 1000 });
+  }).toPass();
   await expect(box("ROT47")).toHaveValue("w:");
 
   // Flipping the sixth bit of the i turns it into an m.
@@ -38,10 +41,15 @@ test("a secret gets cracked, and can be decrypted by hand", async ({
   page,
 }) => {
   await page.goto("/text-converter");
-  await page.getByRole("button", { name: "Decrypt" }).click();
   const box = (name: string) =>
     page.getByRole("textbox", { name, exact: true });
-  await expect(box("Best guess")).toHaveValue(/^The treasure is buried/);
+  // A click before hydration does nothing.
+  await expect(async () => {
+    await page.getByRole("button", { name: "Decrypt" }).click();
+    await expect(box("Best guess")).toHaveValue(/^The treasure is buried/, {
+      timeout: 1000,
+    });
+  }).toPass();
 
   await box("Secret").fill("Zisg zi og zmravkvg.");
   await expect(box("Best guess")).toHaveValue("Meet me at midnight.");

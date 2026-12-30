@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // Without a GPU every pixel counts.
-test.use({ viewport: { width: 720, height: 600 } });
+test.use({ viewport: { width: 400, height: 600 } });
 
 test("opens a link, visits a place, zooms, and shares the picture", async ({
   page,
