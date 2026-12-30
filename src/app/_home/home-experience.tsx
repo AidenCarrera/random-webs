@@ -25,7 +25,7 @@ export function HomeExperience({ websites }: HomeExperienceProps) {
         <h1 className="pl-[0.32em] text-center text-xl font-black tracking-[0.32em] uppercase sm:pl-[0.4em] sm:text-3xl sm:tracking-[0.4em]">
           Random Webs
         </h1>
-        <ExploreButton destination={destination?.title} onClick={visitRandom} />
+        <ExploreButton isLeaving={destination !== null} onClick={visitRandom} />
       </section>
 
       <section className="mx-auto max-w-7xl px-3 sm:px-8 lg:px-12">

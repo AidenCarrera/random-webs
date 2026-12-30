@@ -4,11 +4,9 @@ import { Shuffle } from "lucide-react";
 import type { PointerEvent } from "react";
 
 import styles from "./explore-button.module.css";
-import { ScrambleText } from "./scramble-text";
 
 type ExploreButtonProps = {
-  /** Title of the website being opened, if any. */
-  destination: string | undefined;
+  isLeaving: boolean;
   onClick: () => void;
 };
 
@@ -27,9 +25,7 @@ function release({ currentTarget: button }: PointerEvent<HTMLButtonElement>) {
   button.style.removeProperty("--pull-y");
 }
 
-export function ExploreButton({ destination, onClick }: ExploreButtonProps) {
-  const isLeaving = destination !== undefined;
-
+export function ExploreButton({ isLeaving, onClick }: ExploreButtonProps) {
   return (
     <button
       type="button"
@@ -54,7 +50,7 @@ export function ExploreButton({ destination, onClick }: ExploreButtonProps) {
           <span className={isLeaving ? "invisible" : undefined}>
             Explore Random Website
           </span>
-          {isLeaving && <ScrambleText text={destination} />}
+          {isLeaving && <span>Finding a website</span>}
         </span>
       </span>
     </button>

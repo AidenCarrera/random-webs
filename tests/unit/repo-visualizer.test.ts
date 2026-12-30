@@ -357,13 +357,16 @@ describe("histories", () => {
   });
 
   test("remember their busiest day and longest streak", () => {
-    const commits = [1, 9, 2, 3, 3, 8].map((day) => ({
+    const commits = [1, 9, 3, 3, 2, 8].map((day) => ({
       ...COMMITS[0],
       date: new Date(2026, 0, day, 12).toISOString(),
     }));
-    expect(getRecords(commits)).toMatchObject({
+    const records = getRecords(commits);
+    expect(records.map(({ longestStreak }) => longestStreak)).toEqual([
+      1, 1, 1, 1, 3, 3,
+    ]);
+    expect(records.at(-1)).toMatchObject({
       busiest: { date: commits[3].date, commits: 2 },
-      longestStreak: 3,
       age: 9,
     });
   });

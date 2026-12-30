@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 
 import { FILE_TYPES } from "../lib/file-types";
 import type { History } from "../lib/history";
@@ -50,10 +50,12 @@ export function Statistics({ history, summary }: StatisticsProps) {
     .slice(0, MAX_LANGUAGES);
   const codeFiles = languages.reduce((total, { files }) => total + files, 0);
 
-  // ponytail: starts over for every commit. Keep running totals if logs with
-  // hundreds of thousands of commits stutter while this is shown.
-  const commits = history.commits.slice(0, summary.cursor);
-  const records = commits.length > 0 ? getRecords(commits) : null;
+  // Memoized, so a long log is only gone through once.
+  const allRecords = useMemo(
+    () => getRecords(history.commits),
+    [history.commits],
+  );
+  const records = allRecords[summary.cursor - 1];
 
   /** Half the files out there are called index, so the folder helps. */
   const shorten = ({ path }: TopFile) => path.split("/").slice(-2).join("/");

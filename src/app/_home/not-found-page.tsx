@@ -23,7 +23,7 @@ export default function NotFoundPage() {
       </div>
 
       <div className="relative z-10 mt-10 flex w-full max-w-3xl flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center">
-        <ExploreButton destination={destination?.title} onClick={visitRandom} />
+        <ExploreButton isLeaving={destination !== null} onClick={visitRandom} />
 
         <Link
           href="/"
