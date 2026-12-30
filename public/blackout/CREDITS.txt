@@ -13,8 +13,8 @@ heartbeat.mp3
 heavy-*.mp3, piano.mp3, harp-*.mp3, most of cave-*.mp3, and the bass drum in
 death.mp3
   Versilian Community Sample Library (a Steinway B, a concert harp, a bass
-  drum, a bowed brake drum, gongs, wine glasses, a didgeridoo, hand chimes, and
-  a psaltery), https://github.com/sgossner/VCSL
+  drum, gongs, wine glasses, a didgeridoo, and a psaltery),
+  https://github.com/sgossner/VCSL
   CC0 1.0
 
 The scanner and the beacons' calls are made in code.

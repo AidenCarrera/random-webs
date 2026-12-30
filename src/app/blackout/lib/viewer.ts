@@ -2,7 +2,7 @@ import { canvasToBlob } from "@/lib/canvasExport";
 
 import { Cloud, normalize, type Camera } from "./cloud";
 import { tyrannosaurus } from "./exhibits";
-import { DEPTH, WIDTH } from "./museum";
+import { DEPTH, getWalls, WIDTH } from "./museum";
 import { getSpectrumColor, mix, scale, toDirection } from "./paint";
 import { along, getBounds, hitSolid, type Solid, type Vec3 } from "./solids";
 import { Sound } from "./sound";
@@ -19,8 +19,10 @@ const INTRO_RAYS_PER_SECOND = 60_000;
 const SWEEP_SECONDS = 9;
 const SWEEP_REACH = 5.8;
 const LASER_WIDTH = 0.25;
+/** How far the floor under the skeleton goes to either side, in meters. */
+const FLOOR_REACH = 4.5;
 
-/** Decides what's on the screen: the intro, the survey, or its map. */
+/** Decides what's on the screen: the intro, the survey, or the map at its end. */
 export class Viewer {
   survey: Survey | null = null;
   private cloud: Cloud;
@@ -44,10 +46,6 @@ export class Viewer {
     this.cloud = new Cloud(canvas, maxPoints);
   }
 
-  get pointCount() {
-    return this.cloud.size;
-  }
-
   /** Has to follow a click, or the browser won't play any sound. */
   begin(
     hasStalker: boolean,
@@ -56,9 +54,18 @@ export class Viewer {
     this.sound ??= new Sound();
     this.sound.begin();
     this.cloud.clear();
+    this.cloud.setWalls(getWalls());
     this.height = 0;
     this.revealTime = 0;
     this.survey = new Survey(this.cloud, this.sound, hasStalker, onEvent);
+  }
+
+  /** Gives up on the visit, and goes back to the intro. */
+  leave() {
+    this.sound?.setPaused(true);
+    this.survey = null;
+    this.cloud.clear();
+    this.cloud.setWalls(new Float32Array());
   }
 
   /** Browsers stop drawing hidden pages, but they keep playing sound. */
@@ -66,17 +73,17 @@ export class Viewer {
     this.sound?.setPaused(true);
   }
 
-  setMuted(isMuted: boolean) {
-    this.sound?.setMuted(isMuted);
+  setVolume(volume: number) {
+    this.sound?.setVolume(volume);
   }
 
   /** Turns the visitor's head, or the whole map. */
-  look(turn: number, tilt: number, isMap: boolean) {
-    if (isMap) this.mapTurn += turn;
+  look(turn: number, tilt: number) {
+    if (this.survey?.isOver) this.mapTurn += turn;
     else this.survey?.look(turn, tilt);
   }
 
-  /** Without controls, the visit is on hold and the map is up. */
+  /** Without controls, the visit is on hold. The map is only for afterwards. */
   update(seconds: number, controls: Controls | null) {
     const { survey, cloud } = this;
     if (!survey) {
@@ -84,8 +91,8 @@ export class Viewer {
       return;
     }
 
-    const isMap = controls === null && (!survey.isCaught || survey.isOver);
-    this.sound?.setPaused(isMap && !survey.isOver);
+    const isMap = survey.isOver;
+    this.sound?.setPaused(!controls && !survey.isCaught && !isMap);
     if (survey.isCaught) survey.stepDeath(seconds);
     else if (controls) survey.step(seconds, controls);
     if (isMap) {
@@ -166,7 +173,7 @@ export class Viewer {
     const side = Math.random() < 0.5 ? 1 : -1;
     const isFromAbove = Math.random() < 0.3;
     const origin: Vec3 = isFromAbove
-      ? [x, (Math.random() - 0.5) * 8, 9]
+      ? [x, (Math.random() - 0.5) * 2 * FLOOR_REACH, 9]
       : [x, side * 9, Math.random() * 5.6];
     const direction: Vec3 = isFromAbove ? [0, 0, -1] : [0, -side, 0];
 
@@ -178,12 +185,19 @@ export class Viewer {
     if (distance === Infinity) return;
 
     const point = along(origin, direction, distance);
-    const isFloor = point[2] < 0.01;
+    let fade = 1;
+    if (point[2] < 0.01) {
+      // The floor fades into the dark, so its edges don't show.
+      const edge = Math.hypot(point[0] / SWEEP_REACH, point[1] / FLOOR_REACH);
+      fade = Math.max(0, 1 - edge) ** 1.5;
+      // Fresh paint is always bright, so there has to be less of it as well.
+      if (Math.random() > fade) return;
+    }
     // Colored as if the scanner stood in front of it.
     const color = getSpectrumColor(
       Math.hypot(point[0] - 7, point[1], point[2]),
     );
-    this.cloud.add(point, scale(color, isFloor ? 0.3 : 1), time);
+    this.cloud.add(point, scale(color, fade), time);
   }
 
   /** WebGL clears the canvas between frames, so this draws one to save. */

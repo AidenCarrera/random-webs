@@ -70,6 +70,36 @@ const getCeiling = (column: number, row: number) =>
   CEILINGS[PLAN[row]?.[column] ?? "#"] ?? NORMAL_CEILING;
 const isWall = (column: number, row: number) => getCeiling(column, row) === 0;
 
+/** Two triangles for every meter of wall, up to the highest ceiling. */
+export function getWalls() {
+  const top = Math.max(...Object.values(CEILINGS));
+  const corners: number[] = [];
+  const addWall = (x: number, y: number, toX: number, toY: number, z: number) =>
+    corners.push(
+      ...[
+        [x, y, z],
+        [toX, toY, z],
+        [x, y, top],
+        [x, y, top],
+        [toX, toY, z],
+        [toX, toY, top],
+      ].flat(),
+    );
+  for (let row = 1; row < DEPTH; row++) {
+    for (let column = 1; column < WIDTH; column++) {
+      const here = getCeiling(column, row);
+      const west = getCeiling(column - 1, row);
+      const north = getCeiling(column, row - 1);
+      // Doorways only have a wall above them.
+      if (here !== west)
+        addWall(column, row, column, row + 1, Math.min(here, west));
+      if (here !== north)
+        addWall(column, row, column + 1, row, Math.min(here, north));
+    }
+  }
+  return new Float32Array(corners);
+}
+
 const find = (mark: string) => {
   const row = PLAN.findIndex((line) => line.includes(mark));
   return { x: PLAN[row].indexOf(mark) + 0.5, y: row + 0.5 };

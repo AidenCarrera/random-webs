@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+import type { Cloud } from "../../src/app/blackout/lib/cloud";
 import {
   BEACONS,
   cast,
@@ -7,6 +8,7 @@ import {
   isBlocked,
   START,
 } from "../../src/app/blackout/lib/museum";
+import { getScore } from "../../src/app/blackout/lib/score";
 import {
   ball,
   block,
@@ -16,8 +18,9 @@ import {
   place,
   type Vec3,
 } from "../../src/app/blackout/lib/solids";
+import type { Sound } from "../../src/app/blackout/lib/sound";
 import { Stalker } from "../../src/app/blackout/lib/stalker";
-import { BEACON_REACH } from "../../src/app/blackout/lib/survey";
+import { BEACON_REACH, Survey } from "../../src/app/blackout/lib/survey";
 
 const EAST: Vec3 = [1, 0, 0];
 
@@ -135,6 +138,26 @@ describe("the thing in the dark", () => {
     }
   });
 
+  it("walks around the walls and exhibits, wherever someone hides", () => {
+    for (const { x, y } of [...BEACONS, EXIT, { x: 9.6, y: 18.6 }]) {
+      const stalker = new Stalker({ x, y });
+      const gaze: { eye: Vec3; forward: Vec3 } = {
+        eye: [x, y, 1.6],
+        forward: [0, 0, 1],
+      };
+      let stepsInside = 0;
+      let seconds = 0;
+      while (seconds < 90 && stalker.step(1 / 60, gaze) !== "caught") {
+        seconds += 1 / 60;
+        const { position } = stalker;
+        if (isBlocked(position.x, position.y)) stepsInside++;
+      }
+      expect(seconds).toBeLessThan(90);
+      // It can brush past a corner.
+      expect(stepsInside / (seconds * 60)).toBeLessThan(0.02);
+    }
+  });
+
   it("stands still when it's looked at, but not for long", () => {
     const stalker = new Stalker(START);
     approach(stalker, 5);
@@ -162,5 +185,67 @@ describe("the thing in the dark", () => {
     expect(shine()).not.toBe("sighted");
     for (let i = 0; i < 60 * 20; i++) if (shine() === "caught") return;
     expect.unreachable();
+  });
+});
+
+describe("running", () => {
+  it("runs out, and only comes back after a rest and a new press", () => {
+    vi.stubGlobal("window", { matchMedia: () => ({ matches: false }) });
+    const ignore = () => undefined;
+    const sound = new Proxy({}, { get: () => ignore }) as Sound;
+    const survey = new Survey({} as Cloud, sound, false, ignore);
+    vi.unstubAllGlobals();
+    /** Returns how fast it ends up, in meters per second. */
+    const go = (seconds: number, isRunning: boolean, forward = 1) => {
+      const controls = { forward, strafe: 0, turn: 0, isRunning };
+      for (let i = 0; i < seconds * 60; i++)
+        survey.step(1 / 60, { ...controls, isScanning: false, spread: 0.1 });
+      return Math.hypot(survey["velocity"].x, survey["velocity"].y);
+    };
+
+    const walking = go(1, false);
+    const running = go(1, true);
+    expect(running).toBeGreaterThan(walking);
+    // However long the key is held.
+    for (let i = 0; i < 30; i++) go(1, true);
+    expect(go(1, true)).toBeCloseTo(walking);
+    go(1, false);
+    expect(go(1, true)).toBeCloseTo(running);
+    go(5, true);
+    go(3, false);
+    expect(go(1, true)).toBeCloseTo(walking);
+  });
+});
+
+describe("the score", () => {
+  it("only counts a wall once, and beacon light not at all", () => {
+    vi.stubGlobal("window", { matchMedia: () => ({ matches: false }) });
+    const ignore = () => undefined;
+    const sound = new Proxy({}, { get: () => ignore }) as Sound;
+    const cloud = { capacity: 900_000, add: ignore, addLamp: ignore };
+    const survey = new Survey(cloud as unknown as Cloud, sound, false, ignore);
+    const wait = (seconds: number, isScanning: boolean) => {
+      const still = { forward: 0, strafe: 0, turn: 0, isRunning: false };
+      for (let i = 0; i < seconds * 60; i++)
+        survey.step(1 / 60, { ...still, isScanning, spread: 0.1 });
+      return survey.scanned;
+    };
+
+    const once = wait(5, true);
+    expect(once).toBeGreaterThan(0);
+    expect(wait(5, true)).toBeLessThan(once * 1.2);
+
+    const before = survey.scanned;
+    Object.assign(survey["player"], { x: BEACONS[3].x, y: BEACONS[3].y });
+    expect(wait(5, false)).toBe(before);
+    expect(survey.found.size).toBe(1);
+    vi.unstubAllGlobals();
+  });
+
+  it("only pays for speed at the exit, and never less than nothing", () => {
+    const visit = { scanned: 100, found: 4, seconds: 60 };
+    const { total } = getScore(visit, false);
+    expect(getScore(visit, true).total).toBeGreaterThan(total);
+    expect(getScore({ ...visit, seconds: 1e5 }, true).total).toBe(total);
   });
 });

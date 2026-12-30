@@ -1,5 +1,6 @@
 import { pickFacePoint } from "./face";
-import { cast, measureSteps } from "./museum";
+import { cast } from "./museum";
+import { Route } from "./navigation";
 import {
   along,
   bone,
@@ -25,8 +26,10 @@ const STRIDE = 0.95;
 const REACH = 0.95;
 const FIRST_REST_SECONDS = 20;
 const START_DISTANCE = 14;
+/** How often it checks where you went. */
+const ROUTE_SECONDS = 0.25;
 const GLIMPSE_SECONDS = 1.2;
-const SIGHTING = { distance: 12, hits: 25, pause: 10 };
+const SIGHTING = { distance: 12, hits: 7, pause: 10 };
 
 const side = (y: number): Solid[] => [
   bone([0, y * 0.5, 1.2], [0.05, y * 0.6, 0.62], 0.06),
@@ -117,21 +120,16 @@ export class Stalker {
   private unlitFor = Infinity;
   private walked = 0;
   private facing = 0;
-  private route: number[][] = [];
-  private routeAge = Infinity;
+  private route: Route;
+  private routeAge = 0;
 
   constructor(player: Point) {
-    const spots = measureSteps(player.x, player.y)
-      .flatMap((row, y) =>
-        row.flatMap((steps, x) =>
-          steps >= START_DISTANCE && steps < Infinity
-            ? [{ x: x + 0.5, y: y + 0.5 }]
-            : [],
-        ),
-      )
-      // Nobody gets to watch it appear.
-      .filter((spot) => !canSee([player.x, player.y, 1.6], spot));
-    this.position = spots[Math.floor(Math.random() * spots.length)];
+    this.route = new Route(player);
+    const spots = this.route.getFarPlaces(START_DISTANCE);
+    // Nobody gets to watch it appear.
+    do {
+      this.position = spots[Math.floor(Math.random() * spots.length)];
+    } while (canSee([player.x, player.y, 1.6], this.position));
   }
 
   getDistance({ x, y }: Point) {
@@ -180,8 +178,11 @@ export class Stalker {
       0,
     ];
     const isInSight = canSee(gaze.eye, this.position);
+    // From further away nobody can tell, and it would only seem stuck.
     const isWatched =
-      isInSight && dot(gaze.forward, toward) > Math.cos(VIEW_ANGLE);
+      isInSight &&
+      distance < SIGHTING.distance &&
+      dot(gaze.forward, toward) > Math.cos(VIEW_ANGLE);
     this.watchedFor = Math.max(
       0,
       this.watchedFor + (isWatched ? seconds : -seconds),
@@ -195,7 +196,7 @@ export class Stalker {
           ? CATCH_UP.speed
           : SPEED + SPEED_PER_BEACON * beacons;
       const speed = isWatched ? WATCHED_SPEED : following;
-      event = this.walk(speed * seconds, seconds, player, isInSight);
+      event = this.walk(speed * seconds, seconds, player);
     }
     if (isInSight) this.face(player);
     this.placeBody();
@@ -256,45 +257,27 @@ export class Stalker {
     return isSighting;
   }
 
-  /** Straight ahead if it can, or along squares that are fewer steps away. */
-  private walk(
-    length: number,
-    seconds: number,
-    player: Point,
-    isInSight: boolean,
-  ): StalkerEvent {
-    this.face(isInSight ? player : this.findWay(seconds, player));
+  /** Around whatever is in the way, just like the visitor has to. */
+  private walk(length: number, seconds: number, player: Point): StalkerEvent {
+    this.routeAge += seconds;
+    if (this.routeAge > ROUTE_SECONDS) {
+      this.route = new Route(player);
+      this.routeAge = 0;
+    }
+    const next = this.route.getNext(this.position);
+    const gap = this.getDistance(next);
+    if (gap === 0) return null;
+    this.face(next);
+    const share = Math.min(1, length / gap);
     this.position = {
-      x: this.position.x + Math.cos(this.facing) * length,
-      y: this.position.y + Math.sin(this.facing) * length,
+      x: this.position.x + (next.x - this.position.x) * share,
+      y: this.position.y + (next.y - this.position.y) * share,
     };
     this.walked += length;
     if (this.walked < STRIDE) return null;
     this.walked = 0;
     this.trail.push([this.position.x, this.position.y, 0.05]);
     return "step";
-  }
-
-  private findWay(seconds: number, player: Point): Point {
-    this.routeAge += seconds;
-    if (this.routeAge > 0.5) {
-      this.route = measureSteps(player.x, player.y);
-      this.routeAge = 0;
-    }
-    const column = Math.floor(this.position.x);
-    const row = Math.floor(this.position.y);
-    if (this.route[row][column] === 0) return player;
-    const [nextColumn, nextRow] = [
-      [column + 1, row],
-      [column - 1, row],
-      [column, row + 1],
-      [column, row - 1],
-    ].reduce((best, square) =>
-      this.route[square[1]][square[0]] < this.route[best[1]][best[0]]
-        ? square
-        : best,
-    );
-    return { x: nextColumn + 0.5, y: nextRow + 0.5 };
   }
 
   /** Checks if a ray meets it first. It swallows all but the edges. */

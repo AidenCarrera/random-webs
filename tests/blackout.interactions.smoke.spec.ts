@@ -1,30 +1,26 @@
 import { expect, test } from "@playwright/test";
 
-test("scanning paints points, and the map puts the visit on hold", async ({
+test("a pulse lights up the room, and pausing holds the visit", async ({
   page,
 }) => {
   await page.goto("/blackout");
   await page.getByRole("button", { name: "Alone", exact: true }).click();
   await page.getByRole("button", { name: "Power on the scanner" }).click();
 
-  const points = page.getByText(/^[\d,]+ points in/);
-  const countPoints = async () =>
-    parseInt((await points.innerText()).replaceAll(",", ""));
+  const canvas = page.getByRole("img", { name: "A dark museum" });
+  const resume = page.getByRole("button", { name: "Resume" });
+  // The more there is to see, the bigger the picture.
+  const measureView = async () => (await canvas.screenshot()).length;
+  const dark = await measureView();
+
+  await page.keyboard.press("p");
+  await expect(resume).toBeVisible();
+  await page.keyboard.press("e");
+  await resume.click();
+  await expect(resume).toBeHidden();
+  await page.waitForTimeout(500);
+  expect(await measureView()).toBeLessThan(dark * 1.5);
 
   await page.keyboard.press("e");
-  await page.waitForTimeout(1500);
-
-  await page.keyboard.press("m");
-  const back = page.getByRole("button", { name: "Back to the ground" });
-  await expect(back).toBeVisible();
-  // The last bit of the count arrives just after the visit stops.
-  await page.waitForTimeout(400);
-  const painted = await countPoints();
-  expect(painted).toBeGreaterThan(1000);
-  await page.keyboard.press("e");
-  await page.waitForTimeout(400);
-  expect(await countPoints()).toBe(painted);
-
-  await back.click();
-  await expect(back).toBeHidden();
+  await expect.poll(measureView).toBeGreaterThan(dark * 2);
 });

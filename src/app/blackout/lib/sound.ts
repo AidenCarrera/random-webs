@@ -28,7 +28,7 @@ const CLIPS = {
   air: 1,
   drone: 1,
   // Now and then, from somewhere in the building.
-  cave: 12,
+  cave: 9,
   // When you walk into them.
   piano: 1,
   harp: 3,
@@ -45,7 +45,7 @@ const fadeWithDistance = ({ distance }: Source) =>
 /** Recordings of a dark museum. The scanner and the beacons are tones and noise. */
 export class Sound {
   private context = new AudioContext();
-  /** Everything on its way out. Zero when muted. */
+  /** Everything on its way out, at the volume that was picked. */
   private output = new GainNode(this.context);
   /** Everything but the end of the visit. */
   private world = new GainNode(this.context, { gain: 0.9 });
@@ -175,9 +175,11 @@ export class Sound {
     return { noise, filter, start };
   }
 
-  setMuted(isMuted: boolean) {
+  /** From 0 to 1. */
+  setVolume(volume: number) {
     const { gain } = this.output;
-    gain.setTargetAtTime(isMuted ? 0 : 1, this.context.currentTime, 0.03);
+    // Squared, because that's closer to how loud it seems.
+    gain.setTargetAtTime(volume ** 2, this.context.currentTime, 0.03);
   }
 
   /** Stops every sound right where it is. */

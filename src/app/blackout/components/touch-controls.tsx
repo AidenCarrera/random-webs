@@ -8,7 +8,7 @@ type TouchControlsProps = {
   input: Input;
   onLook: (turn: number, tilt: number) => void;
   onPulse: () => void;
-  onMap: () => void;
+  onPause: () => void;
 };
 
 /** A stick for the left thumb and buttons for the right one. */
@@ -16,7 +16,7 @@ export function TouchControls({
   input,
   onLook,
   onPulse,
-  onMap,
+  onPause,
 }: TouchControlsProps) {
   const { startDrag, drag } = useDragToLook(onLook);
 
@@ -52,8 +52,8 @@ export function TouchControls({
       />
       <div className={styles.buttons}>
         {/* A second finger only presses, and never clicks. */}
-        <button type="button" onPointerDown={onMap} onClick={onMap}>
-          Map
+        <button type="button" onPointerDown={onPause} onClick={onPause}>
+          Pause
         </button>
         <button type="button" onPointerDown={onPulse} onClick={onPulse}>
           Pulse
