@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { readRevealedWebsites } from "@/lib/revealed-websites";
 import type { WebsiteEntry } from "@/lib/websites";
 
-type Destination = Pick<WebsiteEntry, "path" | "title">;
+type Destination = Pick<WebsiteEntry, "path">;
 
-// Long enough to see where you are going.
+// Long enough to read the button.
 const DEPARTURE_MS = 900;
 
 // Prefers undiscovered websites, so nothing repeats until everything is found.
