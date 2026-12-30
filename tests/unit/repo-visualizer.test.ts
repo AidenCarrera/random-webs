@@ -20,6 +20,7 @@ import { SHAPES } from "../../src/app/repo-visualizer/lib/physics";
 import { getPulse } from "../../src/app/repo-visualizer/lib/pulse";
 import { Schedule } from "../../src/app/repo-visualizer/lib/schedule";
 import { Show } from "../../src/app/repo-visualizer/lib/show";
+import { getRecords } from "../../src/app/repo-visualizer/lib/statistics";
 import {
   receiveHistory,
   sendHistory,
@@ -94,7 +95,7 @@ Date:   2026-01-01T09:00:00+01:00
       ],
     });
     expect(second.changes).toEqual([
-      { kind: "moved", from: "src/old/a.css", path: "src/new/a.css" },
+      { kind: "moved", from: "src/old/a.css", path: "src/new/a.css", lines: 3 },
       { kind: "removed", path: "docs/one.md" },
     ]);
   });
@@ -220,6 +221,7 @@ describe("GitHub", () => {
           path: `src/${name}.ts`,
           type: "blob",
           sha: name,
+          size: 360,
         })),
       });
     });
@@ -240,7 +242,7 @@ describe("GitHub", () => {
     expect(commits.map(({ message }) => message)).toEqual(
       [0, 1, 2, 3, 4].map((index) => `Commit ${index}`),
     );
-    expect(commits[2].changes).toEqual([add("src/sha2.ts")]);
+    expect(commits[2].changes).toEqual([{ ...add("src/sha2.ts"), lines: 10 }]);
   });
 
   test("copes with a first commit without files", async () => {
@@ -354,6 +356,18 @@ describe("histories", () => {
     expect(new Schedule(commits).total).toBeLessThan(110);
   });
 
+  test("remember their busiest day and longest streak", () => {
+    const commits = [1, 9, 2, 3, 3, 8].map((day) => ({
+      ...COMMITS[0],
+      date: new Date(2026, 0, day, 12).toISOString(),
+    }));
+    expect(getRecords(commits)).toMatchObject({
+      busiest: { date: commits[3].date, commits: 2 },
+      longestStreak: 3,
+      age: 9,
+    });
+  });
+
   test("count a commit as started only once it has", () => {
     const schedule = new Schedule(COMMITS);
     expect(schedule.getCursor(0)).toBe(0);
@@ -446,6 +460,33 @@ describe("the show", () => {
     show.seek(3);
     expect(show.summary.authorCounts.get("ada")).toBe(0);
     expect(show.summary.authorCounts.get("grace")).toBe(1);
+  });
+
+  test("counts lines of code through edits, moves, and removals", () => {
+    const show = new Show({
+      name: "test",
+      commits: [
+        createCommit([
+          { ...add("a.js"), lines: 10 },
+          { ...add("b.css"), lines: 5 },
+        ]),
+        // The same file again, from another branch.
+        createCommit([{ ...add("a.js"), lines: 12 }]),
+        createCommit([
+          { kind: "moved", from: "a.js", path: "a.ts", lines: -2 },
+        ]),
+        createCommit([{ kind: "removed", path: "b.css", lines: -5 }]),
+        createCommit([{ ...add("b.css"), lines: 1 }]),
+      ],
+    });
+    const totals = [1, 2, 3, 4, 5, 1].map((cursor) => {
+      show.seek(cursor);
+      return show.summary.lines;
+    });
+    expect(totals).toEqual([15, 17, 15, 10, 11, 15]);
+    show.seek(5);
+    expect(show.summary.longest).toEqual({ path: "a.ts", count: 10 });
+    expect(show.summary.mostEdited).toEqual({ path: "a.ts", count: 3 });
   });
 
   test("goes back in time, and survives a jump in the middle of a commit", () => {

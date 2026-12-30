@@ -10,54 +10,139 @@ type Tone = {
   seconds: number;
   volume: number;
   source?: Source;
-  /** Seconds until it's at its loudest. */
-  attack?: number;
 };
 
-type Burst = {
-  /** The pitch of the noise, as a filter frequency. */
-  from: number;
-  to?: number;
-  sharpness?: number;
-  seconds: number;
-  volume: number;
-  source?: Source;
-  attack?: number;
+/** Recordings in public/blackout, and how many versions there are of each. */
+const CLIPS = {
+  step: 5,
+  run: 5,
+  heavy: 4,
+  heartbeat: 1,
+  "beacon-found": 1,
+  "exit-open": 1,
+  "exit-call": 1,
+  finish: 1,
+  sighting: 2,
+  death: 1,
+  "power-down": 1,
+  air: 1,
+  drone: 1,
+  // Now and then, from somewhere in the building.
+  cave: 9,
+  // When you walk into them.
+  piano: 1,
+  harp: 3,
+  debris: 1,
 };
+export type Clip = keyof typeof CLIPS;
 
-const ATTACK = 0.012;
+/** Loops repeat between these, which skips the silence MP3s start with. */
+const LOOP = { start: 0.5, end: 32.5 };
 
 const fadeWithDistance = ({ distance }: Source) =>
   Math.max(0, 1 - distance / HEARING_RANGE) ** 2;
 
-/** Every sound is made from tones and noise, echoing through empty rooms. */
+/** Recordings of a dark museum. The scanner and the beacons are tones and noise. */
 export class Sound {
   private context = new AudioContext();
-  private output = new GainNode(this.context, { gain: 0.9 });
-  /** Everything but what's right behind you. */
-  private world = new GainNode(this.context);
+  /** Everything on its way out, at the volume that was picked. */
+  private output = new GainNode(this.context);
+  /** Everything but the end of the visit. */
+  private world = new GainNode(this.context, { gain: 0.9 });
   private echo = new ConvolverNode(this.context);
-  private noise: AudioBuffer;
+  private noise = this.createNoise(2);
   private hiss = new GainNode(this.context, { gain: 0 });
+  /** Gets louder as things get worse. */
+  private dread = new GainNode(this.context, { gain: 0 });
+  private isPaused = false;
+  private clips = new Map<Clip, AudioBuffer[]>();
+  private last = new Map<Clip, AudioBuffer>();
 
   constructor() {
-    this.noise = this.createNoise(2);
     this.echo.buffer = this.createNoise(2.4, 4);
     const echoLevel = new GainNode(this.context, { gain: 0.35 });
     const limiter = new DynamicsCompressorNode(this.context);
-    this.world.connect(this.output);
     this.echo.connect(echoLevel).connect(this.world);
-    this.output.connect(limiter).connect(this.context.destination);
+    this.world.connect(limiter).connect(this.output);
+    this.output.connect(this.context.destination);
 
     const scanner = this.createNoiseSource(4200, 6);
     scanner.filter.connect(this.hiss).connect(this.world);
     scanner.start();
-    // The faint rumble of a big building with nobody in it.
-    const air = this.createNoiseSource(90, 0.7);
-    air.filter
-      .connect(new GainNode(this.context, { gain: 0.05 }))
+    // A faint rumble under the recorded air.
+    const rumble = this.createNoiseSource(90, 0.7);
+    rumble.filter
+      .connect(new GainNode(this.context, { gain: 0.02 }))
       .connect(this.world);
-    air.start();
+    rumble.start();
+    this.dread.connect(this.world);
+    void this.load();
+  }
+
+  private async load() {
+    const loading = Object.entries(CLIPS).map(async ([name, count]) => {
+      const files = Array.from({ length: count }, (_, index) =>
+        count === 1 ? name : `${name}-${index + 1}`,
+      );
+      const buffers = await Promise.all(
+        files.map(async (file) => {
+          const response = await fetch(`/blackout/${file}.mp3`);
+          if (!response.ok) throw new Error(`${file}: ${response.status}`);
+          return this.context.decodeAudioData(await response.arrayBuffer());
+        }),
+      );
+      this.clips.set(name as Clip, buffers);
+      if (name === "air") this.loop("air", this.world, 0.045);
+      if (name === "drone") this.loop("drone", this.dread);
+      if (name === "power-down") this.play("power-down", { volume: 0.6 });
+    });
+    for (const result of await Promise.allSettled(loading)) {
+      if (result.status === "rejected" && this.context.state !== "closed") {
+        console.error("Failed to load a sound:", result.reason);
+      }
+    }
+  }
+
+  private loop(clip: Clip, target: AudioNode, volume = 1) {
+    const [buffer] = this.clips.get(clip)!;
+    const source = new AudioBufferSourceNode(this.context, {
+      buffer,
+      loop: true,
+      loopStart: LOOP.start,
+      loopEnd: LOOP.end,
+    });
+    const level = new GainNode(this.context, { gain: 0 });
+    level.gain.setTargetAtTime(volume, this.context.currentTime, 1.5);
+    source.connect(level).connect(target);
+    source.start(0, LOOP.start);
+  }
+
+  /** Plays one of a clip's versions, quieter and duller from far away. */
+  play(clip: Clip, { volume = 1, source = HERE, isLoose = false } = {}) {
+    const buffers = this.clips.get(clip);
+    const level = volume * fadeWithDistance(source);
+    if (!buffers || level < 0.001) return;
+
+    const { context } = this;
+    // Never the same version twice in a row.
+    const others = buffers.filter((buffer) => buffer !== this.last.get(clip));
+    const buffer =
+      others[Math.floor(Math.random() * others.length)] ?? buffers[0];
+    this.last.set(clip, buffer);
+    const recording = new AudioBufferSourceNode(context, {
+      buffer,
+      // No two footsteps are the same.
+      playbackRate: isLoose ? 0.92 + Math.random() * 0.16 : 1,
+    });
+    const walls = new BiquadFilterNode(context, {
+      type: "lowpass",
+      frequency: 18_000 * Math.exp(-source.distance / 8),
+    });
+    const gain = new GainNode(context, { gain: level });
+    const pan = new StereoPannerNode(context, { pan: source.pan });
+    recording.connect(walls).connect(gain).connect(pan).connect(this.world);
+    pan.connect(this.echo);
+    recording.start();
   }
 
   private createNoise(seconds: number, decay = 0) {
@@ -90,60 +175,23 @@ export class Sound {
     return { noise, filter, start };
   }
 
-  /** A volume that rises fast and fades out, heard from the right direction. */
-  private createEnvelope(
-    seconds: number,
-    volume: number,
-    source: Source,
-    start: number,
-    attack = ATTACK,
-  ) {
-    const level = Math.max(0.0002, volume * fadeWithDistance(source));
-    const gain = new GainNode(this.context, { gain: 0 });
-    gain.gain.setValueAtTime(0, start);
-    gain.gain.linearRampToValueAtTime(level, start + attack);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + seconds);
-    const pan = new StereoPannerNode(this.context, { pan: source.pan });
-    gain.connect(pan).connect(this.world);
-    pan.connect(this.echo);
-    return gain;
-  }
-
-  private playTone({ from, to, seconds, volume, source = HERE, attack }: Tone) {
-    const start = this.context.currentTime + 0.01;
-    const tone = new OscillatorNode(this.context, { frequency: from });
-    tone.frequency.exponentialRampToValueAtTime(to, start + seconds);
-    tone.connect(this.createEnvelope(seconds, volume, source, start, attack));
-    tone.start(start);
-    tone.stop(start + seconds);
-  }
-
-  private playBurst(burst: Burst) {
-    const { from, to = from, sharpness = 1, seconds, volume } = burst;
-    const start = this.context.currentTime + 0.01;
-    const {
-      noise,
-      filter,
-      start: play,
-    } = this.createNoiseSource(from, sharpness);
-    filter.frequency.setValueAtTime(from, start);
-    filter.frequency.exponentialRampToValueAtTime(to, start + seconds);
-    filter.connect(
-      this.createEnvelope(
-        seconds,
-        volume,
-        burst.source ?? HERE,
-        start,
-        burst.attack,
-      ),
-    );
-    play(start);
-    noise.stop(start + seconds);
-  }
-
-  setMuted(isMuted: boolean) {
+  /** From 0 to 1. */
+  setVolume(volume: number) {
     const { gain } = this.output;
-    gain.setTargetAtTime(isMuted ? 0 : 0.9, this.context.currentTime, 0.03);
+    // Squared, because that's closer to how loud it seems.
+    gain.setTargetAtTime(volume ** 2, this.context.currentTime, 0.03);
+  }
+
+  /** Stops every sound right where it is. */
+  setPaused(isPaused: boolean) {
+    if (this.isPaused === isPaused) return;
+    this.isPaused = isPaused;
+    void (isPaused ? this.context.suspend() : this.context.resume());
+  }
+
+  /** Brings the building back after the end of a visit. */
+  begin() {
+    this.world.gain.setTargetAtTime(0.9, this.context.currentTime, 0.5);
   }
 
   setScanning(isScanning: boolean) {
@@ -151,80 +199,74 @@ export class Sound {
     this.hiss.gain.setTargetAtTime(volume, this.context.currentTime, 0.04);
   }
 
+  /** From 0 to 1. */
+  setDread(level: number) {
+    const { gain } = this.dread;
+    gain.setTargetAtTime(0.015 + 0.09 * level, this.context.currentTime, 0.8);
+  }
+
+  /** A volume that rises fast and fades out, heard from the right direction. */
+  private createEnvelope(
+    seconds: number,
+    volume: number,
+    source: Source,
+    start: number,
+  ) {
+    const level = Math.max(0.0002, volume * fadeWithDistance(source));
+    const gain = new GainNode(this.context, { gain: 0 });
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(level, start + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + seconds);
+    const pan = new StereoPannerNode(this.context, { pan: source.pan });
+    gain.connect(pan).connect(this.world);
+    pan.connect(this.echo);
+    return gain;
+  }
+
+  private playTone({ from, to, seconds, volume, source = HERE }: Tone) {
+    const start = this.context.currentTime + 0.01;
+    const tone = new OscillatorNode(this.context, { frequency: from });
+    tone.frequency.exponentialRampToValueAtTime(to, start + seconds);
+    tone.connect(this.createEnvelope(seconds, volume, source, start));
+    tone.start(start);
+    tone.stop(start + seconds);
+  }
+
   pulse() {
-    this.playBurst({ from: 7000, to: 900, seconds: 0.7, volume: 0.16 });
+    const start = this.context.currentTime + 0.01;
+    const { noise, filter, start: play } = this.createNoiseSource(7000, 1);
+    filter.frequency.setValueAtTime(7000, start);
+    filter.frequency.exponentialRampToValueAtTime(900, start + 0.7);
+    filter.connect(this.createEnvelope(0.7, 0.16, HERE, start));
+    play(start);
+    noise.stop(start + 0.7);
     this.playTone({ from: 220, to: 60, seconds: 0.8, volume: 0.2 });
-  }
-
-  step() {
-    this.playBurst({
-      from: 240 + Math.random() * 90,
-      seconds: 0.09,
-      volume: 0.1,
-    });
-  }
-
-  /** Slower and much heavier than yours. */
-  heavyStep(source: Source) {
-    this.playTone({ from: 74, to: 34, seconds: 0.34, volume: 0.6, source });
-    this.playBurst({ from: 130, seconds: 0.2, volume: 0.35, source });
-  }
-
-  heartbeat(closeness: number) {
-    this.playTone({ from: 62, to: 40, seconds: 0.16, volume: 0.5 * closeness });
   }
 
   beaconCall(source: Source) {
     this.playTone({ from: 990, to: 985, seconds: 0.5, volume: 0.07, source });
   }
 
+  /** The beacon answers, and then its power comes on. */
   beaconFound() {
     this.playTone({ from: 660, to: 1760, seconds: 0.6, volume: 0.3 });
+    this.play("beacon-found", { volume: 0.6 });
   }
 
-  exitHum(source: Source) {
-    this.playTone({ from: 160, to: 110, seconds: 1.2, volume: 0.4, source });
-  }
-
-  /** Your scanner just found it. Quiet, but sudden. */
-  sighting(source: Source) {
-    // Two notes that are almost the same rub against each other.
-    for (const from of [233, 247]) {
-      const to = from * 0.94;
-      this.playTone({ from, to, seconds: 2.6, volume: 0.22, attack: 0.05 });
-    }
-    this.playTone({ from: 58, to: 36, seconds: 1.8, volume: 0.6 });
-    this.playBurst({
-      from: 700,
-      to: 300,
-      sharpness: 3,
-      seconds: 1.4,
-      volume: 0.4,
-      attack: 0.3,
-      source,
-    });
-  }
-
-  /** The whole building goes silent, except for one breath. */
-  death(seconds: number) {
+  /** The whole building goes silent, except for how the visit ends. */
+  end(clip: "death" | "finish") {
     const { context, world } = this;
-    const now = context.currentTime;
-    world.gain.setTargetAtTime(0, now, 0.04);
-    world.gain.setTargetAtTime(1, now + seconds, 0.6);
+    const fade = clip === "death" ? 0.01 : 0.15;
+    world.gain.setTargetAtTime(0, context.currentTime, fade);
 
-    const breath = this.createNoiseSource(420, 1.2);
-    const level = new GainNode(context, { gain: 0 });
-    level.gain.setValueAtTime(0, now + 0.5);
-    level.gain.linearRampToValueAtTime(0.3, now + 1.3);
-    level.gain.linearRampToValueAtTime(0, now + 2.2);
-    breath.filter.connect(level).connect(this.output);
-    breath.start(now + 0.5);
-    breath.noise.stop(now + 2.2);
-  }
-
-  finish() {
-    this.playTone({ from: 440, to: 880, seconds: 1.2, volume: 0.3 });
-    this.playTone({ from: 660, to: 1320, seconds: 1.8, volume: 0.2 });
+    const buffer = this.clips.get(clip)?.[0];
+    if (!buffer) return;
+    // Past the limiter, which would take the shock out of dying.
+    const recording = new AudioBufferSourceNode(context, { buffer });
+    const gain = clip === "death" ? 1 : 0.3;
+    const level = new GainNode(context, { gain });
+    recording.connect(level).connect(this.output);
+    recording.start();
   }
 
   close() {

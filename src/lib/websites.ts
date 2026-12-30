@@ -52,8 +52,6 @@ export const WEBSITES: WebsiteEntry[] = [
     category: "simulations",
     blurb: "Algorithms race to the finish.",
     colors: ["#ffffff", "#498bf6", "#22be8c", "#f5a61e", "#f54c6a"],
-    homeLink: "bottom-left",
-    homeLinkMobile: "top-left",
     metadata: {
       title: "Algo Race - Sorting Algorithm Visualizer",
       description:
@@ -106,8 +104,6 @@ export const WEBSITES: WebsiteEntry[] = [
     category: "games",
     blurb: "Scan the dark.",
     colors: ["#33383a", "#000000"],
-    homeLink: "bottom-left",
-    homeLinkMobile: "top-right",
     metadata: {
       title: "Blackout",
       description:
@@ -486,7 +482,6 @@ export const WEBSITES: WebsiteEntry[] = [
     category: "utilities",
     blurb: "Watch a repository grow.",
     colors: ["#5f88de", "#1f3a78"],
-    homeLink: "top-right",
     metadata: {
       title: "Repo Visualizer - GitHub History Visualizer",
       description:

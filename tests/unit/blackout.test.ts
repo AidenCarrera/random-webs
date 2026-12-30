@@ -1,13 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+import type { Cloud } from "../../src/app/blackout/lib/cloud";
 import {
   BEACONS,
   cast,
   EXIT,
   isBlocked,
-  measureSteps,
   START,
 } from "../../src/app/blackout/lib/museum";
+import { getScore } from "../../src/app/blackout/lib/score";
 import {
   ball,
   block,
@@ -17,7 +18,9 @@ import {
   place,
   type Vec3,
 } from "../../src/app/blackout/lib/solids";
+import type { Sound } from "../../src/app/blackout/lib/sound";
 import { Stalker } from "../../src/app/blackout/lib/stalker";
+import { BEACON_REACH, Survey } from "../../src/app/blackout/lib/survey";
 
 const EAST: Vec3 = [1, 0, 0];
 
@@ -68,16 +71,33 @@ describe("the museum", () => {
   });
 
   it("can be crossed to every beacon and to the exit", () => {
-    const steps = measureSteps(START.x, START.y);
-    for (const { x, y } of [...BEACONS, EXIT]) {
-      expect(isBlocked(x, y)).toBe(false);
-      expect(steps[Math.floor(y)][Math.floor(x)]).toBeLessThan(100);
+    // Walks everywhere there's room, a quarter of a meter at a time.
+    const spots = [{ x: START.x, y: START.y }];
+    const visited = new Set<string>();
+    for (const { x, y } of spots) {
+      for (const [stepX, stepY] of [
+        [0.25, 0],
+        [-0.25, 0],
+        [0, 0.25],
+        [0, -0.25],
+      ]) {
+        const next = { x: x + stepX, y: y + stepY };
+        const key = `${next.x} ${next.y}`;
+        if (visited.has(key) || isBlocked(next.x, next.y)) continue;
+        visited.add(key);
+        spots.push(next);
+      }
+    }
+    for (const goal of [...BEACONS, EXIT]) {
+      const gaps = spots.map(({ x, y }) => Math.hypot(goal.x - x, goal.y - y));
+      expect(Math.min(...gaps)).toBeLessThan(BEACON_REACH);
     }
   });
 
   it("shows beacons and the exit to the scanner", () => {
-    BEACONS.forEach(({ x, y }, index) => {
-      const hit = cast([x - 1.5, y, 0.62], EAST, 5);
+    const down = -Math.SQRT1_2;
+    BEACONS.forEach(({ x, y, z }, index) => {
+      const hit = cast([x - 0.6, y, z + 0.6], [-down, 0, down], 5);
       expect(hit?.surface).toEqual({ kind: "beacon", index });
     });
     expect(cast([EXIT.x - 2, EXIT.y, 2.27], EAST, 5)?.surface.kind).toBe(
@@ -118,6 +138,31 @@ describe("the thing in the dark", () => {
     }
   });
 
+  it("walks around the walls and exhibits, wherever someone hides", () => {
+    // It can brush past a corner, but there has to be room right next to it.
+    const isInside = ({ x, y }: { x: number; y: number }) =>
+      isBlocked(x, y) &&
+      [0, 1, 2, 3, 4, 5, 6, 7].every((turn) => {
+        const angle = (turn * Math.PI) / 4;
+        return isBlocked(x + Math.cos(angle) * 0.2, y + Math.sin(angle) * 0.2);
+      });
+    for (const { x, y } of [...BEACONS, EXIT, { x: 9.6, y: 18.6 }]) {
+      const stalker = new Stalker({ x, y });
+      const gaze: { eye: Vec3; forward: Vec3 } = {
+        eye: [x, y, 1.6],
+        forward: [0, 0, 1],
+      };
+      let stepsInside = 0;
+      let seconds = 0;
+      while (seconds < 90 && stalker.step(1 / 60, gaze) !== "caught") {
+        seconds += 1 / 60;
+        if (isInside(stalker.position)) stepsInside++;
+      }
+      expect(seconds).toBeLessThan(90);
+      expect(stepsInside).toBe(0);
+    }
+  });
+
   it("stands still when it's looked at, but not for long", () => {
     const stalker = new Stalker(START);
     approach(stalker, 5);
@@ -145,5 +190,67 @@ describe("the thing in the dark", () => {
     expect(shine()).not.toBe("sighted");
     for (let i = 0; i < 60 * 20; i++) if (shine() === "caught") return;
     expect.unreachable();
+  });
+});
+
+describe("running", () => {
+  it("runs out, and only comes back after a rest and a new press", () => {
+    vi.stubGlobal("window", { matchMedia: () => ({ matches: false }) });
+    const ignore = () => undefined;
+    const sound = new Proxy({}, { get: () => ignore }) as Sound;
+    const survey = new Survey({} as Cloud, sound, false, ignore);
+    vi.unstubAllGlobals();
+    /** Returns how fast it ends up, in meters per second. */
+    const go = (seconds: number, isRunning: boolean, forward = 1) => {
+      const controls = { forward, strafe: 0, turn: 0, isRunning };
+      for (let i = 0; i < seconds * 60; i++)
+        survey.step(1 / 60, { ...controls, isScanning: false, spread: 0.1 });
+      return Math.hypot(survey["velocity"].x, survey["velocity"].y);
+    };
+
+    const walking = go(1, false);
+    const running = go(1, true);
+    expect(running).toBeGreaterThan(walking);
+    // However long the key is held.
+    for (let i = 0; i < 30; i++) go(1, true);
+    expect(go(1, true)).toBeCloseTo(walking);
+    go(1, false);
+    expect(go(1, true)).toBeCloseTo(running);
+    go(5, true);
+    go(3, false);
+    expect(go(1, true)).toBeCloseTo(walking);
+  });
+});
+
+describe("the score", () => {
+  it("only counts a wall once, and beacon light not at all", () => {
+    vi.stubGlobal("window", { matchMedia: () => ({ matches: false }) });
+    const ignore = () => undefined;
+    const sound = new Proxy({}, { get: () => ignore }) as Sound;
+    const cloud = { capacity: 900_000, add: ignore, addLamp: ignore };
+    const survey = new Survey(cloud as unknown as Cloud, sound, false, ignore);
+    const wait = (seconds: number, isScanning: boolean) => {
+      const still = { forward: 0, strafe: 0, turn: 0, isRunning: false };
+      for (let i = 0; i < seconds * 60; i++)
+        survey.step(1 / 60, { ...still, isScanning, spread: 0.1 });
+      return survey.scanned;
+    };
+
+    const once = wait(5, true);
+    expect(once).toBeGreaterThan(0);
+    expect(wait(5, true)).toBeLessThan(once * 1.2);
+
+    const before = survey.scanned;
+    Object.assign(survey["player"], { x: BEACONS[3].x, y: BEACONS[3].y });
+    expect(wait(5, false)).toBe(before);
+    expect(survey.found.size).toBe(1);
+    vi.unstubAllGlobals();
+  });
+
+  it("only pays for speed at the exit, and never less than nothing", () => {
+    const visit = { scanned: 100, found: 4, seconds: 60 };
+    const { total } = getScore(visit, false);
+    expect(getScore(visit, true).total).toBeGreaterThan(total);
+    expect(getScore({ ...visit, seconds: 1e5 }, true).total).toBe(total);
   });
 });

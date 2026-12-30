@@ -6,12 +6,14 @@ import { useRef, useState } from "react";
 import { downloadBlob } from "@/lib/canvasExport";
 
 import { Legend } from "./components/legend";
-import { ScannerView, type Progress } from "./components/scanner-view";
+import { PauseMenu } from "./components/pause-menu";
+import { ScannerView } from "./components/scanner-view";
 import { TouchControls } from "./components/touch-controls";
 import { FIELD_OF_VIEW } from "./lib/cloud";
 import { Input } from "./lib/input";
 import { BEACONS } from "./lib/museum";
 import { lockPointer, unlockPointer } from "./lib/pointer-lock";
+import { getScore, type Progress } from "./lib/score";
 import type { SurveyEvent } from "./lib/survey";
 import type { Viewer } from "./lib/viewer";
 import styles from "./styles.module.css";
@@ -21,13 +23,15 @@ const saira = localFont({
   weight: "100 900",
 });
 
-const SPREAD = { min: 0.04, max: 0.5, start: 0.2 };
+const SPREAD = { min: 0.04, max: 0.2, start: 0.14 };
 
 /** Only for screen readers, since everyone else can see it happen. */
 const ANNOUNCEMENTS: Partial<Record<SurveyEvent, (found: number) => string>> = {
   beacon: (found) => `Beacon found. ${found} of ${BEACONS.length}.`,
   opened: () => "All beacons found. The exit is open.",
 };
+
+const formatPoints = (points: number) => points.toLocaleString("en-US");
 
 const formatTime = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
@@ -39,31 +43,36 @@ export default function Blackout() {
   const [stage, setStage] = useState<
     "intro" | "exploring" | "caught" | "dead" | "finished"
   >("intro");
-  const [isMap, setIsMap] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
   const [isLocked, setIsLocked] = useState(false);
   const [isAlone, setIsAlone] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
+  const [volume, setVolume] = useState(1);
+  const [lookSpeed, setLookSpeed] = useState(1);
   const [spread, setSpread] = useState(SPREAD.start);
   const [progress, setProgress] = useState<Progress>({
-    points: 0,
+    scanned: 0,
     found: 0,
     seconds: 0,
   });
   const [announcement, setAnnouncement] = useState("");
   const [hasFailed, setHasFailed] = useState(false);
   const isExploring = stage === "exploring";
-  const isOnGround = isExploring && !isMap;
+  const isPlaying = isExploring && !isPaused;
 
-  const land = () => {
-    // Whatever was held on the way up may have been let go of since.
+  const resume = () => {
+    // Whatever was held before the pause may have been let go of since.
     input.releaseAll();
-    setIsMap(false);
+    setIsPaused(false);
     lockPointer(canvasRef.current!);
   };
 
-  const liftOff = () => {
-    setIsMap(true);
+  const pause = () => {
+    setIsPaused(true);
     unlockPointer();
+  };
+
+  const look = (turn: number, tilt: number) => {
+    if (!isPaused) viewerRef.current?.look(turn * lookSpeed, tilt * lookSpeed);
   };
 
   const explore = () => {
@@ -71,11 +80,17 @@ export default function Blackout() {
       setAnnouncement(ANNOUNCEMENTS[event]?.(found) ?? "");
       if (event === "beacon" || event === "opened") return;
       setStage(event);
-      if (event !== "caught") liftOff();
+      if (event !== "caught") unlockPointer();
     });
-    viewerRef.current?.setMuted(isMuted);
+    viewerRef.current?.setVolume(volume);
     setStage("exploring");
-    land();
+    resume();
+  };
+
+  const leave = () => {
+    viewerRef.current?.leave();
+    setIsPaused(false);
+    setStage("intro");
   };
 
   const saveMap = async () => {
@@ -83,9 +98,9 @@ export default function Blackout() {
     if (blob) downloadBlob(blob, "blackout-map.png");
   };
 
-  const toggleSound = () => {
-    setIsMuted(!isMuted);
-    viewerRef.current?.setMuted(!isMuted);
+  const changeVolume = (next: number) => {
+    setVolume(next);
+    viewerRef.current?.setVolume(next);
   };
 
   const options = (
@@ -107,7 +122,8 @@ export default function Blackout() {
     </div>
   );
 
-  const score = `${progress.points.toLocaleString("en-US")} points in ${formatTime(progress.seconds)}`;
+  const score = getScore(progress, stage === "finished");
+  const result = `${formatPoints(score.total)} points in ${formatTime(progress.seconds)}`;
 
   return (
     <main className={`${saira.className} ${styles.page}`}>
@@ -122,17 +138,19 @@ export default function Blackout() {
           )
         }
         isExploring={isExploring}
-        isMap={isMap}
-        onMapToggle={isMap ? land : liftOff}
+        isPaused={isPaused}
+        onLook={look}
+        onPause={pause}
+        onResume={resume}
         onLockChange={(next) => {
           setIsLocked(next);
-          if (!next && isExploring) setIsMap(true);
+          if (!next && isExploring) setIsPaused(true);
         }}
         onProgress={setProgress}
         onError={() => setHasFailed(true)}
       />
 
-      {isOnGround && (
+      {isPlaying && (
         <>
           <div
             aria-hidden="true"
@@ -148,14 +166,14 @@ export default function Blackout() {
           )}
           <TouchControls
             input={input}
-            onLook={(turn, tilt) => viewerRef.current?.look(turn, tilt, false)}
+            onLook={look}
             onPulse={() => viewerRef.current?.survey?.sendPulse()}
-            onMap={liftOff}
+            onPause={pause}
           />
         </>
       )}
 
-      {isExploring && (
+      {isPlaying && (
         <p
           className={styles.hud}
           data-open={progress.found === BEACONS.length || undefined}
@@ -179,8 +197,7 @@ export default function Blackout() {
 
       {stage === "intro" && (
         <section className={styles.intro}>
-          <p className={styles.kicker}>Blackout</p>
-          <h1>Scan the dark.</h1>
+          <h1>Blackout</h1>
           {hasFailed ? (
             <p role="alert">This browser can&apos;t draw the museum.</p>
           ) : (
@@ -195,24 +212,27 @@ export default function Blackout() {
                 Power on the scanner
               </button>
               <Legend />
+              <p className={styles.credits}>
+                Sounds by Oculus{" "}
+                <a href="/blackout/CREDITS.txt" target="_blank">
+                  and others
+                </a>
+              </p>
             </>
           )}
         </section>
       )}
 
-      {isExploring && isMap && (
-        <section aria-label="Paused" className={styles.panel}>
-          <h2>{score}</h2>
-          <div className={styles.actions}>
-            <button type="button" onClick={land} className={styles.primary}>
-              Back to the ground
-            </button>
-            <button type="button" onClick={toggleSound}>
-              {isMuted ? "Unmute" : "Mute"}
-            </button>
-          </div>
-          <Legend />
-        </section>
+      {isExploring && isPaused && (
+        <PauseMenu
+          volume={volume}
+          onVolumeChange={changeVolume}
+          lookSpeed={lookSpeed}
+          onLookSpeedChange={setLookSpeed}
+          onResume={resume}
+          onRestart={explore}
+          onLeave={leave}
+        />
       )}
 
       {stage === "dead" && (
@@ -228,7 +248,19 @@ export default function Blackout() {
       {stage === "finished" && (
         <section className={styles.panel}>
           <h2>You found the way out.</h2>
-          <p>{score}</p>
+          <p>{result}</p>
+          <dl className={styles.tally}>
+            {[
+              { name: "Scanned", points: progress.scanned },
+              { name: "Beacons", points: score.beacons },
+              { name: "Time", points: score.time },
+            ].map(({ name, points }) => (
+              <div key={name}>
+                <dt>{name}</dt>
+                <dd>{formatPoints(points)}</dd>
+              </div>
+            ))}
+          </dl>
           {options}
           <div className={styles.actions}>
             <button type="button" onClick={explore} className={styles.primary}>

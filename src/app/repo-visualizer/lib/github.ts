@@ -1,3 +1,4 @@
+import { estimateLines } from "./file-types";
 import { limitFiles, type Change, type Commit, type History } from "./history";
 
 const API = "https://api.github.com/repos";
@@ -25,7 +26,7 @@ type GithubCommit = {
   parents: { sha: string }[];
 };
 type GithubTree = {
-  tree: { path: string; type: string; sha: string }[];
+  tree: { path: string; type: string; sha: string; size?: number }[];
   truncated: boolean;
 };
 /** The content hash of every file, by path. */
@@ -200,6 +201,8 @@ export async function loadGithubHistory(
 ): Promise<History> {
   let isLimited = false;
   let isTruncated = false;
+  /** In bytes, by content hash. */
+  const sizes = new Map<string, number>();
 
   const request = async (path: string) => {
     const response = await fetch(`${API}/${repository}${path}`, {
@@ -227,12 +230,12 @@ export async function loadGithubHistory(
     const response = await request(`/git/trees/${sha}?recursive=1`);
     const { tree, truncated }: GithubTree = await response.json();
     isTruncated ||= truncated;
-    return new Map(
-      tree
-        .filter(({ type }) => type === "blob")
-        .map((entry) => [entry.path, entry.sha]),
-    );
+    const files = tree.filter(({ type }) => type === "blob");
+    for (const { sha: hash, size = 0 } of files) sizes.set(hash, size);
+    return new Map(files.map((file) => [file.path, file.sha]));
   };
+  const countLines = (snapshot: Snapshot, path: string) =>
+    estimateLines(path, sizes.get(snapshot.get(path) ?? "") ?? 0);
 
   const about = await request("");
   const { full_name: name, html_url: url }: GithubRepository =
@@ -302,7 +305,12 @@ export async function loadGithubHistory(
     const after = snapshots.get(stop)!;
     const stretch = commits.slice(stop, start).toReversed();
     isSampled ||= stretch.length > 1;
-    history.push(...shareOut(stretch, compare(before, after)));
+    const changes = compare(before, after).map((change) => {
+      const from = change.kind === "moved" ? change.from : change.path;
+      const lines = countLines(after, change.path) - countLines(before, from);
+      return lines ? { ...change, lines } : change;
+    });
+    history.push(...shareOut(stretch, changes));
     before = after;
     start = stop;
   }

@@ -12,21 +12,26 @@ export const getInitials = (name: string) =>
     .map(([letter]) => letter.toUpperCase())
     .join("");
 
-export type Change =
-  | { kind: "added" | "modified" | "removed"; path: string }
-  | { kind: "moved"; path: string; from: string };
+export type Change = {
+  path: string;
+  /** How many lines of code the file gained, or lost if negative. */
+  lines?: number;
+} & (
+  { kind: "added" | "modified" | "removed" } | { kind: "moved"; from: string }
+);
 
 export type Commit = {
   date: string;
   message: string;
   author: Author;
   changes: Change[];
-  /** Only git logs know how many lines changed. */
+  /** In any kind of file. Only git logs know. */
   lines?: { added: number; removed: number };
 };
 
 export type History = {
   name: string;
+  /** Only for GitHub, where lines of code are an estimate. */
   url?: string;
   /** Oldest first. */
   commits: Commit[];

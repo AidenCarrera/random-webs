@@ -1,10 +1,9 @@
 import { useEffect, useEffectEvent, type RefObject } from "react";
 
-import { isTypingTarget } from "@/lib/keyboard";
-
 import { useDragToLook } from "../hooks/use-drag-to-look";
 import type { Input } from "../lib/input";
 import { lockPointer } from "../lib/pointer-lock";
+import type { Progress } from "../lib/score";
 import { Viewer } from "../lib/viewer";
 import styles from "../styles.module.css";
 
@@ -17,8 +16,6 @@ const SPREAD_PER_PIXEL = 0.0004;
 const getMaxPoints = () =>
   window.matchMedia("(pointer: coarse)").matches ? 350_000 : 900_000;
 
-export type Progress = { points: number; found: number; seconds: number };
-
 type ScannerViewProps = {
   canvasRef: RefObject<HTMLCanvasElement | null>;
   viewerRef: RefObject<Viewer | null>;
@@ -26,9 +23,10 @@ type ScannerViewProps = {
   spread: number;
   onSpreadChange: (change: number) => void;
   isExploring: boolean;
-  /** Also how the visit gets paused. */
-  isMap: boolean;
-  onMapToggle: () => void;
+  isPaused: boolean;
+  onLook: (turn: number, tilt: number) => void;
+  onPause: () => void;
+  onResume: () => void;
   onLockChange: (isLocked: boolean) => void;
   onProgress: (progress: Progress) => void;
   onError: () => void;
@@ -42,26 +40,26 @@ export function ScannerView({
   spread,
   onSpreadChange,
   isExploring,
-  isMap,
-  onMapToggle,
+  isPaused,
+  onLook,
+  onPause,
+  onResume,
   onLockChange,
   onProgress,
   onError,
 }: ScannerViewProps) {
-  const isOnGround = isExploring && !isMap;
-  const look = (turn: number, tilt: number) =>
-    viewerRef.current?.look(turn, tilt, isMap);
-  const { startDrag, drag } = useDragToLook(look);
+  const isPlaying = isExploring && !isPaused;
+  const { startDrag, drag } = useDragToLook(onLook);
   const handleError = useEffectEvent(onError);
 
   const advance = useEffectEvent((viewer: Viewer, seconds: number) =>
-    viewer.update(seconds, isOnGround ? input.read(spread) : null),
+    viewer.update(seconds, isPlaying ? input.read(spread) : null),
   );
 
-  const reportProgress = useEffectEvent(({ survey, pointCount }: Viewer) => {
+  const reportProgress = useEffectEvent(({ survey }: Viewer) => {
     if (!survey) return;
     onProgress({
-      points: pointCount,
+      scanned: survey.scanned,
       found: survey.found.size,
       seconds: survey.seconds,
     });
@@ -96,10 +94,17 @@ export function ScannerView({
   }, [canvasRef, viewerRef]);
 
   const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    if (!isExploring || isTypingTarget(event.target)) return;
+    if (!isExploring) return;
     if (event.ctrlKey || event.metaKey || event.altKey) return;
-    if (event.code === "KeyM" && !event.repeat) onMapToggle();
-    if (isMap) return;
+    if (event.code === "KeyP" && !event.repeat) {
+      if (isPaused) onResume();
+      else onPause();
+      return;
+    }
+    if (isPaused) return;
+    // Never resumes, since it also releases the mouse, and some browsers
+    // report both.
+    if (event.code === "Escape") onPause();
 
     if (event.code === "Space" || event.code.startsWith("Arrow")) {
       event.preventDefault();
@@ -110,24 +115,36 @@ export function ScannerView({
     input.pressKey(event.code);
   });
 
+  const handleLeave = useEffectEvent(() => {
+    input.releaseAll();
+    if (isPlaying) onPause();
+  });
+
   const handleLockChange = useEffectEvent(() => {
     onLockChange(document.pointerLockElement === canvasRef.current);
   });
 
   useEffect(() => {
     const release = (event: KeyboardEvent) => input.releaseKey(event.code);
-    const releaseAll = () => input.releaseAll();
+    const leave = () => handleLeave();
+    const hide = () => {
+      if (!document.hidden) return;
+      viewerRef.current?.hide();
+      handleLeave();
+    };
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("keyup", release);
-    window.addEventListener("blur", releaseAll);
+    window.addEventListener("blur", leave);
+    document.addEventListener("visibilitychange", hide);
     document.addEventListener("pointerlockchange", handleLockChange);
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", release);
-      window.removeEventListener("blur", releaseAll);
+      window.removeEventListener("blur", leave);
+      document.removeEventListener("visibilitychange", hide);
       document.removeEventListener("pointerlockchange", handleLockChange);
     };
-  }, [input]);
+  }, [input, viewerRef]);
 
   return (
     <canvas
@@ -135,13 +152,13 @@ export function ScannerView({
       role="img"
       aria-label="A dark museum, drawn with the points that were scanned"
       className={styles.canvas}
-      data-aiming={isOnGround || undefined}
+      data-aiming={isPlaying || undefined}
       onPointerDown={(event) => {
-        if (event.pointerType === "touch" || isMap) startDrag(event);
+        if (event.pointerType === "touch" || !isPlaying) startDrag(event);
       }}
       // Pointer events leave out a second button, and these don't.
       onMouseDown={(event) => {
-        if (!isOnGround) return;
+        if (!isPlaying) return;
         if (document.pointerLockElement !== event.currentTarget) {
           lockPointer(event.currentTarget);
           return;
@@ -154,13 +171,13 @@ export function ScannerView({
       }}
       onPointerMove={(event) => {
         if (document.pointerLockElement === event.currentTarget) {
-          look(event.movementX * MOUSE_SPEED, -event.movementY * MOUSE_SPEED);
+          onLook(event.movementX * MOUSE_SPEED, -event.movementY * MOUSE_SPEED);
         } else {
           drag(event);
         }
       }}
       onWheel={(event) => {
-        if (isOnGround) onSpreadChange(event.deltaY * SPREAD_PER_PIXEL);
+        if (isPlaying) onSpreadChange(event.deltaY * SPREAD_PER_PIXEL);
       }}
       onContextMenu={(event) => event.preventDefault()}
     />

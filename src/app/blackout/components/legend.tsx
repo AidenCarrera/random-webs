@@ -1,12 +1,13 @@
 import styles from "../styles.module.css";
 
+// Space, E, and P work too.
 const KEYS = [
-  { keys: ["Hold click", "Space"], action: "Scan" },
-  { keys: ["Right click", "E"], action: "Send a pulse" },
+  { keys: ["Hold click"], action: "Scan" },
+  { keys: ["Right click"], action: "Send a pulse" },
   { keys: ["W", "A", "S", "D"], action: "Walk" },
   { keys: ["Shift"], action: "Run" },
   { keys: ["Scroll"], action: "Focus the beam" },
-  { keys: ["M"], action: "Map and pause" },
+  { keys: ["Esc"], action: "Pause" },
 ];
 
 const TOUCHES = [

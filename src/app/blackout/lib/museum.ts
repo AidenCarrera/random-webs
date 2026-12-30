@@ -7,6 +7,9 @@ import {
   desk,
   discusThrower,
   harp,
+  nest,
+  openSarcophagus,
+  orbBearer,
   painting,
   pterosaur,
   piano,
@@ -15,13 +18,11 @@ import {
   sarcophagus,
   shelves,
   thinker,
-  torchBearer,
   tyrannosaurus,
 } from "./exhibits";
 import {
   ball,
   block,
-  bone,
   dot,
   getBounds,
   getDistance,
@@ -30,9 +31,9 @@ import {
   type Solid,
   type Vec3,
 } from "./solids";
+import type { Clip } from "./sound";
 
-// One square meter per character. S is the start, E the exit, and the numbers
-// are beacons.
+// One square meter per character. S is the start and E the exit.
 const PLAN = [
   "##############################################",
   "#........#,,,,,,,,,,,,,,,,,,,,,,,#...........#",
@@ -40,15 +41,15 @@ const PLAN = [
   "#........:,,,,,,,,,,,,,,,,,,,,,,,:...........#",
   "#.S......:,,,,,,,,,,,,,,,,,,,,,,,:...........#",
   "#........#,,,,,,,,,,,,,,,,,,,,,,,#...........#",
-  "#........#,,,,,,,,,,,,,,,,,,,,,,,#........1..#",
+  "#........#,,,,,,,,,,,,,,,,,,,,,,,#...........#",
   "#........#,,,,,,,,,,,,,,,,,,,,,,,#...........#",
   "####::########::#########::############::#####",
   "#........#..........#.............#..........#",
   "#........#..........#.............#..........#",
   "#........:..........#.............:..........#",
   "#........:..........:.............:..........#",
-  "#........#..........:.............#......3...#",
-  "#..2.....#..........#.............#..........#",
+  "#........#..........:.............#..........#",
+  "#........#..........#.............#..........#",
   "#........#..........#.............#..........#",
   "######::########::#######::###########::######",
   "#............#..................#............#",
@@ -56,7 +57,7 @@ const PLAN = [
   "#............:..................:............#",
   "#............:..................:...........E#",
   "#............#..................#............#",
-  "#.4..........#..................#............#",
+  "#............#..................#............#",
   "##############################################",
 ];
 
@@ -69,6 +70,36 @@ const getCeiling = (column: number, row: number) =>
   CEILINGS[PLAN[row]?.[column] ?? "#"] ?? NORMAL_CEILING;
 const isWall = (column: number, row: number) => getCeiling(column, row) === 0;
 
+/** Two triangles for every meter of wall, up to the highest ceiling. */
+export function getWalls() {
+  const top = Math.max(...Object.values(CEILINGS));
+  const corners: number[] = [];
+  const addWall = (x: number, y: number, toX: number, toY: number, z: number) =>
+    corners.push(
+      ...[
+        [x, y, z],
+        [toX, toY, z],
+        [x, y, top],
+        [x, y, top],
+        [toX, toY, z],
+        [toX, toY, top],
+      ].flat(),
+    );
+  for (let row = 1; row < DEPTH; row++) {
+    for (let column = 1; column < WIDTH; column++) {
+      const here = getCeiling(column, row);
+      const west = getCeiling(column - 1, row);
+      const north = getCeiling(column, row - 1);
+      // Doorways only have a wall above them.
+      if (here !== west)
+        addWall(column, row, column, row + 1, Math.min(here, west));
+      if (here !== north)
+        addWall(column, row, column + 1, row, Math.min(here, north));
+    }
+  }
+  return new Float32Array(corners);
+}
+
 const find = (mark: string) => {
   const row = PLAN.findIndex((line) => line.includes(mark));
   return { x: PLAN[row].indexOf(mark) + 0.5, y: row + 0.5 };
@@ -76,7 +107,17 @@ const find = (mark: string) => {
 
 export const START = find("S");
 export const EXIT = find("E");
-export const BEACONS = ["1", "2", "3", "4"].map(find);
+/** Each one has taken the place of something on show. */
+export const BEACONS = [
+  // An egg in the nest, under the jaws of the tyrannosaurus.
+  { x: 17.25, y: 4.5, z: 0.3, radius: 0.17 },
+  // In a statue's hands, held out to whoever comes in.
+  { x: 42.25, y: 2.92, z: 1.64, radius: 0.18 },
+  // The sun, with the planets around it.
+  { x: 27, y: 12.4, z: 1.9, radius: 0.5 },
+  // Whatever was in the sarcophagus that's still in storage.
+  { x: 2.2, y: 20.75, z: 0.34, radius: 0.17 },
+];
 
 export type Surface =
   | { kind: "wall" | "floor" | "ceiling" | "exhibit" | "exit" }
@@ -86,6 +127,8 @@ type Exhibit = {
   surface: Surface;
   solids: Solid[];
   bounds: { center: Vec3; radius: number };
+  /** What it sounds like to walk into. */
+  touch?: Clip;
 };
 
 const install = (
@@ -99,17 +142,6 @@ const install = (
   const placed = solids.map((solid) => place(solid, [x, y, z], turn));
   return { surface, solids: placed, bounds: getBounds(placed) };
 };
-
-const beacon = (): Solid[] => [
-  ball([0, 0, 0.62], 0.13),
-  ...[0, 2.1, 4.2].map((angle) =>
-    bone(
-      [0, 0, 0.5],
-      [Math.cos(angle) * 0.24, Math.sin(angle) * 0.24, 0.02],
-      0.025,
-    ),
-  ),
-];
 
 const exitDoor = (): Solid[] => [
   block([0, -0.65, 1.1], [0.2, 0.14, 2.2]),
@@ -128,6 +160,7 @@ const EXHIBITS: Exhibit[] = [
 
   // Hall of giants
   install(tyrannosaurus(), 20.6, 4.4, Math.PI - 0.12),
+  install(nest(), 17.25, 4.5),
   install(pterosaur(), 29.2, 4.4, Math.PI - 0.5, 4.3),
   install(
     barrier([
@@ -154,7 +187,7 @@ const EXHIBITS: Exhibit[] = [
 
   // Sculptures
   install(discusThrower(), 37, 2.7, 1.2),
-  install(torchBearer(), 42.6, 2.6, 2.4),
+  install(orbBearer(), 42.6, 2.6, 2.4),
   install(thinker(), 36.8, 6.5, -0.7),
   install(bench(), 40, 4.6, QUARTER),
 
@@ -167,8 +200,8 @@ const EXHIBITS: Exhibit[] = [
   install(bench(), 5, 12.4),
 
   // Music
-  install(piano(), 14.6, 12.2, 0.4),
-  install(harp(), 18, 14.4, -2.2),
+  { ...install(piano(), 14.6, 12.2, 0.4), touch: "piano" },
+  { ...install(harp(), 18, 14.4, -2.2), touch: "harp" },
   install(bench(), 11.8, 14.9),
 
   // Space
@@ -183,8 +216,9 @@ const EXHIBITS: Exhibit[] = [
   install(column(NORMAL_CEILING), 35.8, 15.1),
 
   // Storage
-  install(shelves(), 4, 17.7),
-  install(shelves(), 9.6, 17.7),
+  { ...install(shelves(), 4, 17.7), touch: "debris" },
+  { ...install(shelves(), 9.6, 17.7), touch: "debris" },
+  install(openSarcophagus(), 2.2, 20.2, QUARTER),
   install(crates(), 5.2, 21.4, 0.5),
   install(crates(), 10.6, 21.2, 2),
 
@@ -206,8 +240,8 @@ const EXHIBITS: Exhibit[] = [
   ),
   install(exitDoor(), 44.88, EXIT.y, 0, 0, { kind: "exit" }),
 
-  ...BEACONS.map(({ x, y }, index) =>
-    install(beacon(), x, y, 0, 0, { kind: "beacon", index }),
+  ...BEACONS.map(({ x, y, z, radius }, index) =>
+    install([ball([0, 0, 0], radius)], x, y, 0, z, { kind: "beacon", index }),
   ),
 ];
 
@@ -290,8 +324,8 @@ export function cast(origin: Vec3, direction: Vec3, range: number) {
 const BODY_RADIUS = 0.27;
 const BODY_HEIGHTS = [0.3, 0.9, 1.5];
 
-/** Whether there's no room for a person to stand here. */
-export function isBlocked(x: number, y: number) {
+/** Finds what a person standing here would be bumping into. */
+export function findObstacle(x: number, y: number): "wall" | Exhibit | null {
   for (const column of [
     Math.floor(x - BODY_RADIUS),
     Math.floor(x + BODY_RADIUS),
@@ -300,21 +334,26 @@ export function isBlocked(x: number, y: number) {
       Math.floor(y - BODY_RADIUS),
       Math.floor(y + BODY_RADIUS),
     ]) {
-      if (isWall(column, row)) return true;
+      if (isWall(column, row)) return "wall";
     }
   }
-  return EXHIBITS.some(({ solids, bounds: { center, radius }, surface }) => {
-    // Beacons are picked up by walking into them.
-    if (surface.kind === "beacon") return false;
-    const gap = Math.hypot(center[0] - x, center[1] - y);
-    return (
-      gap < radius + BODY_RADIUS &&
-      solids.some((solid) =>
-        BODY_HEIGHTS.some((z) => getDistance(solid, [x, y, z]) < BODY_RADIUS),
-      )
-    );
-  });
+  const exhibit = EXHIBITS.find(
+    ({ solids, bounds: { center, radius }, surface }) => {
+      // Beacons are picked up by walking up to them.
+      if (surface.kind === "beacon") return false;
+      const gap = Math.hypot(center[0] - x, center[1] - y);
+      return (
+        gap < radius + BODY_RADIUS &&
+        solids.some((solid) =>
+          BODY_HEIGHTS.some((z) => getDistance(solid, [x, y, z]) < BODY_RADIUS),
+        )
+      );
+    },
+  );
+  return exhibit ?? null;
 }
+
+export const isBlocked = (x: number, y: number) => findObstacle(x, y) !== null;
 
 /** Counts how many steps every square of the building is away from a point. */
 export function measureSteps(x: number, y: number) {

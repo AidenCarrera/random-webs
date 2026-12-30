@@ -1,7 +1,7 @@
 "use client";
 
 import localFont from "next/font/local";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { isTypingTarget } from "@/lib/keyboard";
 
@@ -22,6 +22,7 @@ const MAX_MINUTES = 99;
 const twoDigits = (value: number) => value.toString().padStart(2, "0");
 
 export default function FocusTimer() {
+  const alarmRef = useRef<HTMLAudioElement>(null);
   const [duration, setDuration] = useState(25 * 60);
   const [remaining, setRemaining] = useState(duration);
   // When the countdown hits zero, or null while stopped.
@@ -43,16 +44,29 @@ export default function FocusTimer() {
   useEffect(() => {
     if (endsAt === null) return;
 
-    const timer = setInterval(() => {
+    const tick = () => {
       const left = Math.max(0, (endsAt - Date.now()) / 1000);
       setRemaining(left);
-      if (left === 0) setEndsAt(null);
-    }, tickDelay);
+      if (left > 0) return;
+      setEndsAt(null);
+      alarmRef.current!.volume = 0.7;
+      alarmRef.current!.play().catch(console.error);
+    };
+    const interval = setInterval(tick, tickDelay);
+    // Hidden tabs can slow intervals down to one a minute, but not this.
+    const timeout = setTimeout(tick, endsAt - Date.now() + 5);
 
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(interval);
+      clearTimeout(timeout);
+    };
   }, [endsAt, tickDelay]);
 
-  const tabTitle = isRunning ? `${minutes}:${seconds} - Focus` : null;
+  const tabTitle = isRunning
+    ? `${minutes}:${seconds} - Focus`
+    : isComplete
+      ? "Time's up - Focus"
+      : null;
 
   useEffect(() => {
     if (!tabTitle) return;
@@ -69,6 +83,7 @@ export default function FocusTimer() {
     setRemaining(nextDuration);
     setEndsAt(null);
     setDraft(null);
+    alarmRef.current!.pause();
   };
 
   const toggle = () => {
@@ -80,6 +95,8 @@ export default function FocusTimer() {
     const left = remaining || duration;
     setRemaining(left);
     setEndsAt(Date.now() + left * 1000);
+    // Safari only lets the alarm play later if a click or key loads it first.
+    alarmRef.current!.load();
   };
 
   const commitDraft = () => {
@@ -117,6 +134,7 @@ export default function FocusTimer() {
       style={{ "--elapsed": 1 - remaining / duration } as React.CSSProperties}
     >
       <h1 className="sr-only">Focus Timer</h1>
+      <audio ref={alarmRef} src="/focus-timer/alarm.mp3" preload="auto" />
 
       <div className={styles.face}>
         {draft === null ? (

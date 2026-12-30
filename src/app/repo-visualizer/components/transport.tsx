@@ -1,4 +1,11 @@
-import { Pause, Play, SkipBack, SkipForward } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
+  SkipBack,
+  SkipForward,
+} from "lucide-react";
 import type { RefObject } from "react";
 
 import type { Commit } from "../lib/history";
@@ -8,6 +15,8 @@ import { Timeline } from "./timeline";
 
 const STEP_BUTTON =
   "grid size-10 place-items-center rounded-full text-(--muted) transition-colors hover:text-white disabled:opacity-30 [&_svg]:size-4 [&_svg]:fill-current";
+const SPEED_BUTTON =
+  "grid h-10 w-7 place-items-center rounded-full text-(--muted) transition-colors hover:text-white disabled:opacity-30 [&_svg]:size-4";
 
 const formatDate = (date: string) =>
   new Date(date).toLocaleDateString("en", { dateStyle: "medium" });
@@ -18,7 +27,9 @@ type TransportProps = {
   summary: Summary;
   runners: Show["runners"];
   speed: number;
-  onSpeedChange: () => void;
+  /** From slow to fast. */
+  speeds: number[];
+  onSpeedChange: (speed: number) => void;
   onToggle: () => void;
   onSeek: (cursor: number) => void;
 };
@@ -30,12 +41,14 @@ export function Transport({
   summary: { cursor, isPlaying },
   runners,
   speed,
+  speeds,
   onSpeedChange,
   onToggle,
   onSeek,
 }: TransportProps) {
   const commit = commits[cursor - 1] as Commit | undefined;
   const runner = commit && runners.get(commit.author.id);
+  const speedIndex = speeds.indexOf(speed);
   const step = (change: number) => onSeek(cursor + change);
 
   return (
@@ -76,7 +89,7 @@ export function Transport({
         )}
       </div>
 
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-5 gap-y-2 sm:grid-cols-[auto_1fr_auto]">
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-2 gap-y-2 sm:gap-x-5 sm:grid-cols-[auto_1fr_auto]">
         <div className="col-start-2 row-start-2 flex items-center sm:col-start-1 sm:row-start-1">
           <button
             type="button"
@@ -118,15 +131,34 @@ export function Transport({
           cursor={cursor}
           onSeek={onSeek}
         />
-        <button
-          type="button"
-          aria-label={`Speed: ${speed}×`}
-          title="Change speed"
-          onClick={onSpeedChange}
-          className="col-start-1 row-start-2 h-10 w-12 text-left text-lg font-semibold text-(--pale) transition-colors hover:text-white sm:col-start-3 sm:row-start-1 sm:self-start sm:text-right"
-        >
-          {speed}×
-        </button>
+        <div className="col-start-1 row-start-2 -ml-1.5 flex items-center sm:col-start-3 sm:row-start-1 sm:-mr-1.5 sm:ml-0 sm:self-start sm:justify-self-end">
+          <button
+            type="button"
+            aria-label="Slower"
+            title="Slower"
+            disabled={speedIndex === 0}
+            onClick={() => onSpeedChange(speeds[speedIndex - 1])}
+            className={SPEED_BUTTON}
+          >
+            <ChevronLeft aria-hidden="true" />
+          </button>
+          <output
+            aria-label="Speed"
+            className="w-12 text-center font-semibold text-(--pale) tabular-nums"
+          >
+            {speed}×
+          </output>
+          <button
+            type="button"
+            aria-label="Faster"
+            title="Faster"
+            disabled={speedIndex === speeds.length - 1}
+            onClick={() => onSpeedChange(speeds[speedIndex + 1])}
+            className={SPEED_BUTTON}
+          >
+            <ChevronRight aria-hidden="true" />
+          </button>
+        </div>
         <p className="col-start-3 row-start-2 text-right text-xs text-(--muted) tabular-nums sm:row-start-1 sm:self-end sm:text-sm">
           <span className="font-semibold text-white">{cursor}</span> of{" "}
           {commits.length}

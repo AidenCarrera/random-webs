@@ -43,6 +43,10 @@ export class File {
   /** Who touched it last, and in which commit. */
   author: Author | null = null;
   touched = 0;
+  /** Lines of code. */
+  lines = 0;
+  /** How many commits touched it. */
+  edits = 0;
 
   readonly position: Vector2;
   readonly velocity = new Vector2();
@@ -67,6 +71,8 @@ export class File {
     return getFileType(this.name);
   }
 }
+
+export type TopFile = { path: string; count: number };
 
 /** Where files start, clear of the icon in the middle. */
 const FOLDER_CORE = 11;
@@ -166,6 +172,8 @@ export class Tree {
   folders: Folder[] = [this.root];
   files: File[] = [];
   readonly typeCounts = FILE_TYPES.map(() => 0);
+  /** Lines of code by file type. */
+  readonly lineCounts = FILE_TYPES.map(() => 0);
   /** How many files each author was the last to touch, by id. */
   readonly authorCounts = new Map<string, number>();
   fileCount = 0;
@@ -237,6 +245,7 @@ export class Tree {
     file.folder.files.push(file);
     this.fileCount++;
     this.typeCounts[file.type]++;
+    this.lineCounts[file.type] += file.lines;
     const grown: Folder[] = [];
     for (let up: Folder | null = file.folder; up; up = up.parent) {
       up.count++;
@@ -262,6 +271,7 @@ export class Tree {
     files.pop();
     this.fileCount--;
     this.typeCounts[file.type]--;
+    this.lineCounts[file.type] -= file.lines;
     for (let up: Folder | null = file.folder; up; up = up.parent) up.count--;
   }
 
@@ -273,13 +283,38 @@ export class Tree {
     file.author = author;
   }
 
+  private edit(file: File, { kind, lines = 0 }: Change) {
+    const before = file.lines;
+    // Two branches can add the same file.
+    file.lines = Math.max(0, (kind === "added" ? 0 : before) + lines);
+    file.edits++;
+    this.lineCounts[file.type] += file.lines - before;
+  }
+
+  /** The living file with the most lines or edits, if any has some. */
+  findTop(by: "lines" | "edits"): TopFile | null {
+    let top: TopFile | null = null;
+    for (const file of this.files) {
+      if (file.isAlive && file[by] > (top?.count ?? 0)) {
+        top = { path: file.path, count: file[by] };
+      }
+    }
+    return top;
+  }
+
   apply(change: Change, commit: number, author: Author): File {
     const file =
       change.kind === "moved"
         ? this.rename(change.from, change.path)
         : this.getFile(change.path);
-    if (change.kind === "removed") this.remove(file);
-    else this.add(file);
+    if (change.kind === "removed") {
+      this.remove(file);
+      file.lines = 0;
+      file.edits = 0;
+    } else {
+      this.add(file);
+      this.edit(file, change);
+    }
     file.touched = commit;
     if (file.isAlive) this.setAuthor(file, author);
     return file;
@@ -343,6 +378,8 @@ export class Tree {
     for (const file of this.files) {
       file.isAlive = false;
       file.author = null;
+      file.lines = 0;
+      file.edits = 0;
     }
     this.authorCounts.clear();
     for (const folder of this.folders) {
@@ -350,6 +387,7 @@ export class Tree {
       folder.count = 0;
     }
     this.typeCounts.fill(0);
+    this.lineCounts.fill(0);
     this.fileCount = 0;
   }
 

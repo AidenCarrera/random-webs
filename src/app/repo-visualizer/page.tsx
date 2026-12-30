@@ -30,8 +30,9 @@ export default function RepoVisualizer() {
   const openDialog = () => dialogRef.current?.showModal();
 
   return (
+    // The home badge lines up with the name of the repository below it.
     <main
-      className={`${monaSans.className} relative h-dvh touch-manipulation [--alarm:#ff9aa8] [--bright:#f4f7ff] [--muted:#93a2c2] [--night:#0a1020] [--pale:#cfdcff] overflow-hidden bg-radial-[at_50%_45%] from-[#131c33] to-[#04060b] text-(--bright) select-none`}
+      className={`${monaSans.className} relative h-dvh touch-manipulation [--alarm:#ff9aa8] [--bright:#f4f7ff] [--muted:#93a2c2] [--night:#0a1020] [--pale:#cfdcff] overflow-hidden bg-radial-[at_50%_45%] from-[#131c33] to-[#04060b] text-(--bright) select-none [&~[data-home-badge]]:left-[max(1rem,env(safe-area-inset-left))]! sm:[&~[data-home-badge]]:left-[max(1.75rem,env(safe-area-inset-left))]!`}
       onClick={blurAfterClick}
       onDragOver={(event) => event.preventDefault()}
       onDrop={(event) => {
@@ -61,7 +62,7 @@ export default function RepoVisualizer() {
       {!loading && loaded && error && (
         <div
           role="alert"
-          className="absolute inset-x-4 top-24 mx-auto flex w-fit max-w-md items-center gap-3 rounded-2xl bg-(--night)/90 py-2 pr-2 pl-5 text-sm text-(--alarm) backdrop-blur-md"
+          className="absolute inset-x-4 top-32 mx-auto flex w-fit max-w-md items-center gap-3 rounded-2xl bg-(--night)/90 py-2 pr-2 pl-5 text-sm text-(--alarm) backdrop-blur-md"
         >
           {error}
           <button
