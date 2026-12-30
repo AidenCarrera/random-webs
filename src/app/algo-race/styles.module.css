@@ -11,7 +11,8 @@
   gap: 1rem;
   height: 100dvh;
   min-height: 31rem;
-  padding: 1rem var(--side) 1.125rem;
+  /* Moves below the home link when the sides are too narrow for it. */
+  padding: clamp(1rem, (10rem - var(--side)) * 99, 2.5rem) var(--side) 1.125rem;
   background: #f0f2f5;
   color: var(--ink);
 }
@@ -243,8 +244,6 @@
 .tracks {
   display: grid;
   gap: 0.25rem;
-  /* Beside the home link. */
-  margin-left: max(0rem, 10rem - var(--side));
   padding: 0.375rem 1.125rem 0.375rem 0;
   background: var(--checkers) right top / 0.75rem 0.75rem repeat-y;
 }
@@ -370,10 +369,6 @@
     top: 2.25rem;
     left: 0.5rem;
     font-size: 0.75rem;
-  }
-
-  .tracks {
-    margin-left: 0;
   }
 }
 

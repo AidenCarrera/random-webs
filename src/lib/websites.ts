@@ -52,8 +52,6 @@ export const WEBSITES: WebsiteEntry[] = [
     category: "simulations",
     blurb: "Algorithms race to the finish.",
     colors: ["#ffffff", "#498bf6", "#22be8c", "#f5a61e", "#f54c6a"],
-    homeLink: "bottom-left",
-    homeLinkMobile: "top-left",
     metadata: {
       title: "Algo Race - Sorting Algorithm Visualizer",
       description:
