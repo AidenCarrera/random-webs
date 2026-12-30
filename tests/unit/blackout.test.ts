@@ -139,6 +139,13 @@ describe("the thing in the dark", () => {
   });
 
   it("walks around the walls and exhibits, wherever someone hides", () => {
+    // It can brush past a corner, but there has to be room right next to it.
+    const isInside = ({ x, y }: { x: number; y: number }) =>
+      isBlocked(x, y) &&
+      [0, 1, 2, 3, 4, 5, 6, 7].every((turn) => {
+        const angle = (turn * Math.PI) / 4;
+        return isBlocked(x + Math.cos(angle) * 0.2, y + Math.sin(angle) * 0.2);
+      });
     for (const { x, y } of [...BEACONS, EXIT, { x: 9.6, y: 18.6 }]) {
       const stalker = new Stalker({ x, y });
       const gaze: { eye: Vec3; forward: Vec3 } = {
@@ -149,12 +156,10 @@ describe("the thing in the dark", () => {
       let seconds = 0;
       while (seconds < 90 && stalker.step(1 / 60, gaze) !== "caught") {
         seconds += 1 / 60;
-        const { position } = stalker;
-        if (isBlocked(position.x, position.y)) stepsInside++;
+        if (isInside(stalker.position)) stepsInside++;
       }
       expect(seconds).toBeLessThan(90);
-      // It can brush past a corner.
-      expect(stepsInside / (seconds * 60)).toBeLessThan(0.02);
+      expect(stepsInside).toBe(0);
     }
   });
 
