@@ -1,4 +1,7 @@
+import { useState } from "react";
+
 import { FILE_TYPES } from "../lib/file-types";
+import type { History } from "../lib/history";
 import { AGE_GRADIENT, PAINTS, type PaintBy } from "../lib/paint";
 import { SHAPES, type Shape } from "../lib/physics";
 import type { Runner } from "../lib/runner";
@@ -7,11 +10,13 @@ import type { Look } from "../lib/viewer";
 import { Face } from "./face";
 import { ShapeIcon } from "./shape-icon";
 import { SHEET } from "./sheet";
+import { Statistics } from "./statistics";
 
 const MAX_ROWS = 9;
 const CHOICE =
   "cursor-pointer text-(--muted) transition-colors hover:text-white has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-white/70";
 const ICON_CHOICE = `${CHOICE} flex flex-col items-center gap-1.5 text-xs font-medium capitalize`;
+const TAB = `${CHOICE} border-b-2 border-transparent pb-1 has-checked:border-[#8fb2ff]`;
 const PAINT_NAMES: Record<PaintBy, string> = {
   type: "Type",
   age: "Age",
@@ -60,6 +65,7 @@ function getRows(
 
 type ViewPanelProps = {
   id: string;
+  history: History;
   summary: Summary;
   runners: Show["runners"];
   shape: Shape;
@@ -72,6 +78,7 @@ type ViewPanelProps = {
 /** Always open on big screens, and a popover on small ones. */
 export function ViewPanel({
   id,
+  history,
   summary,
   runners,
   shape,
@@ -81,6 +88,7 @@ export function ViewPanel({
   onFollow,
 }: ViewPanelProps) {
   const { by, spotlight, areNamesShown } = look;
+  const [areStatsShown, setAreStatsShown] = useState(false);
   const rows = by === "age" ? [] : getRows(by, summary, runners, spotlight);
   const shownRows = rows.filter(
     ({ id: rowId }, index) => index < MAX_ROWS || rowId === spotlight,
@@ -92,7 +100,7 @@ export function ViewPanel({
       id={id}
       popover="auto"
       aria-label="View"
-      className={`${SHEET} pointer-events-auto overflow-y-auto overscroll-contain lg:static lg:block lg:w-52 lg:self-center lg:overflow-visible lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none`}
+      className={`${SHEET} pointer-events-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain lg:static lg:-mx-2 lg:my-auto lg:max-h-full lg:min-h-[min(29rem,100%)] lg:w-56 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-2 lg:block lg:backdrop-blur-none`}
     >
       <fieldset className="flex justify-between lg:justify-start lg:gap-5">
         <legend className="sr-only">Shape</legend>
@@ -127,25 +135,41 @@ export function ViewPanel({
       </fieldset>
 
       <fieldset className="mt-7 flex gap-4 text-sm font-semibold lg:text-[0.8rem]">
-        <legend className="sr-only">Color by</legend>
+        <legend className="sr-only">Details</legend>
         {PAINTS.map((name) => (
-          <label
-            key={name}
-            className={`${CHOICE} border-b-2 border-transparent pb-1 has-checked:border-[#8fb2ff]`}
-          >
+          <label key={name} className={TAB}>
             <input
               type="radio"
-              name="paint"
-              checked={by === name}
-              onChange={() => onLookChange({ by: name, spotlight: null })}
+              name="details"
+              checked={!areStatsShown && by === name}
+              onChange={() => {
+                setAreStatsShown(false);
+                onLookChange({ by: name, spotlight: null });
+              }}
               className="sr-only"
             />
             {PAINT_NAMES[name]}
           </label>
         ))}
+        <label className={TAB}>
+          <input
+            type="radio"
+            name="details"
+            checked={areStatsShown}
+            onChange={() => {
+              setAreStatsShown(true);
+              // The languages in there have the same colors.
+              onLookChange({ by: "type", spotlight: null });
+            }}
+            className="sr-only"
+          />
+          Stats
+        </label>
       </fieldset>
 
-      {by === "age" ? (
+      {areStatsShown ? (
+        <Statistics history={history} summary={summary} />
+      ) : by === "age" ? (
         <div className="mt-4 text-xs text-(--muted)">
           <div
             className="h-1.5 rounded-full"

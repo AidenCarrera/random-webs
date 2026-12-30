@@ -484,7 +484,6 @@ export const WEBSITES: WebsiteEntry[] = [
     category: "utilities",
     blurb: "Watch a repository grow.",
     colors: ["#5f88de", "#1f3a78"],
-    homeLink: "top-right",
     metadata: {
       title: "Repo Visualizer - GitHub History Visualizer",
       description:

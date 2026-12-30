@@ -2,7 +2,8 @@ import type { Size } from "./camera-rig";
 import { CHANGE_COLORS } from "./effects";
 import type { History } from "./history";
 import { getPulse, type Pulse } from "./pulse";
-import type { Show, Summary } from "./show";
+import type { Show } from "./show";
+import { formatLines } from "./statistics";
 
 const TEXT = "#f4f7ff";
 const QUIET = "#93a2c2";
@@ -15,12 +16,15 @@ const formatMonth = (date: string) =>
 const count = (amount: number, one: string, many: string) =>
   `${amount.toLocaleString("en")} ${amount === 1 ? one : many}`;
 
-const describe = ({ files, people }: Summary, commits: number) =>
-  [
-    count(commits, "commit", "commits"),
+const describe = ({ history, summary }: Show) => {
+  const { cursor, files, people, lines } = summary;
+  return [
+    count(cursor, "commit", "commits"),
+    `${formatLines(lines, history)} lines of code`,
     count(files, "file", "files"),
     count(people, "person", "people"),
   ].join("  ·  ");
+};
 
 /** The largest size, up to `size`, that fits `text` into `width`. */
 function fitText(
@@ -67,7 +71,7 @@ export class Titles {
     const first = formatMonth(commits[0].date);
     const last = formatMonth(commits[Math.max(0, cursor - 1)].date);
     const span = first === last ? first : `${first} – ${last}`;
-    const facts = describe(show.summary, cursor);
+    const facts = describe(show);
     context.fillStyle = QUIET;
     if (isWide) {
       context.textAlign = "right";

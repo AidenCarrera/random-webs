@@ -8,17 +8,21 @@ import {
 
 import type { History } from "../lib/history";
 import type { Summary } from "../lib/show";
+import { formatLines } from "../lib/statistics";
 
 const TOOL =
   "grid size-10 place-items-center rounded-full text-(--pale) transition-colors hover:bg-white/8 hover:text-white [&_svg]:size-5";
 const NOTE =
   "underline decoration-white/20 underline-offset-4 transition-colors hover:text-white";
 
-const count = (amount: number, one: string, many: string) => (
+const count = (
+  amount: number,
+  one: string,
+  many: string,
+  text = amount.toLocaleString("en"),
+) => (
   <span>
-    <b className="font-semibold text-(--bright)">
-      {amount.toLocaleString("en")}
-    </b>{" "}
+    <b className="font-semibold text-(--bright)">{text}</b>{" "}
     {amount === 1 ? one : many}
   </span>
 );
@@ -35,20 +39,22 @@ type TopBarProps = {
 
 /** Whose tree this is, and what to do with it. */
 export function TopBar({
-  history: { name, url, isSampled },
-  summary: { files, folders, people },
+  history,
+  summary: { files, folders, people, lines },
   viewPanelId,
   sharePanelId,
   onOpenRepository,
   onWholeTree,
   onFullscreen,
 }: TopBarProps) {
+  const { name, url, isSampled } = history;
   const slash = name.indexOf("/") + 1;
 
   return (
     // On a phone held sideways, the tree gets the space between.
-    <header className="flex items-start gap-2 pr-9 sm:pr-36 [@media(max-height:30rem)]:-mb-20 [@media(max-height:30rem)]:h-17">
-      <div className="min-w-0">
+    <header className="flex items-start gap-2 [@media(max-height:30rem)]:-mb-20 [@media(max-height:30rem)]:h-17">
+      {/* The home badge goes above. */}
+      <div className="min-w-0 pt-7 sm:pt-5">
         <h1 className="text-xl leading-tight font-bold tracking-tight font-stretch-expanded sm:text-3xl">
           <button
             type="button"
@@ -72,6 +78,12 @@ export function TopBar({
           aria-label="Statistics"
           className="mt-1 flex flex-wrap gap-x-3 text-xs text-(--muted) tabular-nums sm:mt-2 sm:text-sm"
         >
+          {count(
+            lines,
+            "line of code",
+            "lines of code",
+            formatLines(lines, history),
+          )}
           {count(files, "file", "files")}
           {count(folders, "folder", "folders")}
           {count(people, "person", "people")}
@@ -90,7 +102,7 @@ export function TopBar({
         )}
       </div>
 
-      <div className="ml-auto flex sm:-mt-2.5">
+      <div className="-mt-2.5 -mr-2.5 ml-auto flex">
         <button
           type="button"
           aria-label="View"

@@ -1,3 +1,4 @@
+import { isCode } from "./file-types";
 import { limitFiles, type Change, type Commit } from "./history";
 
 /** What to run for a log that `parseGitLog` can read. */
@@ -62,20 +63,23 @@ function parseCommit(section: string): Commit | null {
     } else if (line.startsWith("    ")) {
       commit.message ||= line.trim();
     } else if (stat) {
-      lines.added += Number(stat[1]) || 0;
-      lines.removed += Number(stat[2]) || 0;
+      const added = Number(stat[1]) || 0;
+      const removed = Number(stat[2]) || 0;
+      lines.added += added;
+      lines.removed += removed;
       const rename = parseRename(stat[3]);
       const path = rename?.to ?? unquote(stat[3]);
-      changes.set(
+      changes.set(path, {
         path,
-        rename
-          ? { kind: "moved", path, from: rename.from }
-          : { kind: "modified", path },
-      );
+        ...(isCode(path) && { lines: added - removed }),
+        ...(rename
+          ? { kind: "moved", from: rename.from }
+          : { kind: "modified" }),
+      });
     } else if (mode) {
       const path = unquote(mode[2]);
       const kind = mode[1] === "create" ? "added" : "removed";
-      changes.set(path, { kind, path });
+      changes.set(path, { ...changes.get(path), kind, path });
     }
   }
 

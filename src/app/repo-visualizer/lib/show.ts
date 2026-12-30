@@ -3,7 +3,7 @@ import type { Change, Commit, History } from "./history";
 import { Physics, type Shape } from "./physics";
 import { Runner } from "./runner";
 import { Schedule } from "./schedule";
-import { Tree } from "./tree";
+import { Tree, type TopFile } from "./tree";
 
 const MAX_STEP = 1 / 30;
 /** Even a tiny commit takes this long to act out. */
@@ -30,6 +30,11 @@ export type Summary = {
   /** Files by type, and by the id of whoever touched them last. */
   typeCounts: number[];
   authorCounts: ReadonlyMap<string, number>;
+  /** Lines of code, in total and by file type. */
+  lines: number;
+  lineCounts: number[];
+  longest: TopFile | null;
+  mostEdited: TopFile | null;
 };
 
 /** Moves first, to make way. Then neighbors in a row, to save running. */
@@ -108,6 +113,10 @@ export class Show {
       people: this.runners.size,
       typeCounts: [...this.tree.typeCounts],
       authorCounts: new Map(this.tree.authorCounts),
+      lines: this.tree.lineCounts.reduce((total, lines) => total + lines, 0),
+      lineCounts: [...this.tree.lineCounts],
+      longest: this.tree.findTop("lines"),
+      mostEdited: this.tree.findTop("edits"),
     };
   }
 

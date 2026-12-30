@@ -40,7 +40,11 @@ test.describe("Repo Visualizer", () => {
     await button(page, "Pause").click();
     await timeline(page).fill("4");
     await expect(page.getByText("Add part 3", { exact: true })).toBeVisible();
-    await expect(page.getByLabel("Statistics")).toContainText("4 files");
+    const statistics = page.getByLabel("Statistics", { exact: true });
+    await expect(statistics).toContainText("4 files");
+    const panel = page.getByRole("complementary", { name: "View" });
+    await panel.getByText("Stats", { exact: true }).click();
+    await expect(panel).toContainText("+40");
 
     await button(page, "Next commit").click();
     await expect(timeline(page)).toHaveValue("5");

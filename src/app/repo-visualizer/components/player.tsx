@@ -26,7 +26,7 @@ import { Transport } from "./transport";
 import { TreeCanvas } from "./tree-canvas";
 import { ViewPanel } from "./view-panel";
 
-const SPEEDS = [1, 2, 4, 8, 0.5];
+const SPEEDS = [0.05, 0.1, 0.25, 0.5, 1, 2, 4, 8];
 const KEY_ZOOM = 1.3;
 
 /** Starts right away, or shows the finished tree to those who prefer calm. */
@@ -92,8 +92,7 @@ export function Player({ history, onOpenRepository }: PlayerProps) {
     else show.play();
   };
 
-  const changeSpeed = () => {
-    const next = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length];
+  const changeSpeed = (next: number) => {
     show.setSpeed(next);
     setSpeed(next);
   };
@@ -146,7 +145,7 @@ export function Player({ history, onOpenRepository }: PlayerProps) {
     // The timeline only needs the arrows. Everything else is free to use.
     const isSlider =
       target instanceof HTMLInputElement && target.type === "range";
-    if (isTypingTarget(target) && !isSlider) return;
+    if (isTypingTarget(target) && !isSlider && key !== "Escape") return;
 
     if (key === "ArrowRight" && !isSlider) show.seek(summary.cursor + 1);
     else if (key === "ArrowLeft" && !isSlider) show.seek(summary.cursor - 1);
@@ -196,6 +195,7 @@ export function Player({ history, onOpenRepository }: PlayerProps) {
         <div className="flex min-h-0 flex-1">
           <ViewPanel
             id="view-panel"
+            history={history}
             summary={summary}
             runners={show.runners}
             shape={shape}
@@ -241,6 +241,7 @@ export function Player({ history, onOpenRepository }: PlayerProps) {
           summary={summary}
           runners={show.runners}
           speed={speed}
+          speeds={SPEEDS}
           onSpeedChange={changeSpeed}
           onToggle={toggle}
           onSeek={(cursor) => show.seek(cursor)}
