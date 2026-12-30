@@ -6025,3 +6025,2306 @@ Date: 2026-12-26T02:21:48-06:00
  delete mode 100644 src/app/send-to-void/utils/particles.ts
  delete mode 100644 src/app/send-to-void/utils/shred-motion.ts
  create mode 100644 tests/send-to-void.interactions.smoke.spec.ts
+
+commit 8c316b8
+Author: Aiden Carrera
+Date: 2026-12-26T02:29:26-06:00
+
+    Overhaul Click Speed Test with a survival mode
+
+93	0	public/fonts/licenses/rubik.txt
+-	-	public/fonts/rubik-variable-latin.woff2
+131	0	src/app/click-speed-test/components/arena.tsx
+0	80	src/app/click-speed-test/components/click-arena.tsx
+84	0	src/app/click-speed-test/components/click-button.tsx
+0	65	src/app/click-speed-test/components/click-speed-test.tsx
+0	51	src/app/click-speed-test/components/duration-picker.tsx
+0	68	src/app/click-speed-test/components/milestones-panel.tsx
+66	0	src/app/click-speed-test/components/milestones.tsx
+44	0	src/app/click-speed-test/components/mode-picker.tsx
+43	57	src/app/click-speed-test/components/pace-chart.tsx
+0	19	src/app/click-speed-test/components/panel-title.tsx
+16	0	src/app/click-speed-test/components/panel.tsx
+45	0	src/app/click-speed-test/components/recent-runs.tsx
+0	137	src/app/click-speed-test/components/scoreboard.tsx
+0	61	src/app/click-speed-test/components/session-history.tsx
+0	60	src/app/click-speed-test/constants.ts
+0	226	src/app/click-speed-test/hooks/use-click-speed-test.ts
+12	0	src/app/click-speed-test/hooks/use-progress.ts
+66	0	src/app/click-speed-test/hooks/use-run.ts
+39	0	src/app/click-speed-test/lib/modes.ts
+0	88	src/app/click-speed-test/lib/progress-storage.ts
+92	0	src/app/click-speed-test/lib/progress.ts
+65	0	src/app/click-speed-test/lib/run.ts
+67	3	src/app/click-speed-test/page.tsx
+291	0	src/app/click-speed-test/styles.module.css
+0	40	src/app/click-speed-test/types.ts
+0	62	src/app/click-speed-test/utils.ts
+2	2	src/lib/websites.ts
+83	0	tests/click-speed-test.interactions.smoke.spec.ts
+93	0	tests/unit/click-speed-test.test.ts
+ create mode 100644 public/fonts/licenses/rubik.txt
+ create mode 100644 public/fonts/rubik-variable-latin.woff2
+ create mode 100644 src/app/click-speed-test/components/arena.tsx
+ delete mode 100644 src/app/click-speed-test/components/click-arena.tsx
+ create mode 100644 src/app/click-speed-test/components/click-button.tsx
+ delete mode 100644 src/app/click-speed-test/components/click-speed-test.tsx
+ delete mode 100644 src/app/click-speed-test/components/duration-picker.tsx
+ delete mode 100644 src/app/click-speed-test/components/milestones-panel.tsx
+ create mode 100644 src/app/click-speed-test/components/milestones.tsx
+ create mode 100644 src/app/click-speed-test/components/mode-picker.tsx
+ delete mode 100644 src/app/click-speed-test/components/panel-title.tsx
+ create mode 100644 src/app/click-speed-test/components/panel.tsx
+ create mode 100644 src/app/click-speed-test/components/recent-runs.tsx
+ delete mode 100644 src/app/click-speed-test/components/scoreboard.tsx
+ delete mode 100644 src/app/click-speed-test/components/session-history.tsx
+ delete mode 100644 src/app/click-speed-test/constants.ts
+ delete mode 100644 src/app/click-speed-test/hooks/use-click-speed-test.ts
+ create mode 100644 src/app/click-speed-test/hooks/use-progress.ts
+ create mode 100644 src/app/click-speed-test/hooks/use-run.ts
+ create mode 100644 src/app/click-speed-test/lib/modes.ts
+ delete mode 100644 src/app/click-speed-test/lib/progress-storage.ts
+ create mode 100644 src/app/click-speed-test/lib/progress.ts
+ create mode 100644 src/app/click-speed-test/lib/run.ts
+ create mode 100644 src/app/click-speed-test/styles.module.css
+ delete mode 100644 src/app/click-speed-test/types.ts
+ delete mode 100644 src/app/click-speed-test/utils.ts
+ create mode 100644 tests/click-speed-test.interactions.smoke.spec.ts
+ create mode 100644 tests/unit/click-speed-test.test.ts
+
+commit c46c4be
+Author: Aiden Carrera
+Date: 2026-12-26T02:39:45-06:00
+
+    Overhaul Pixel Art with animation and tracing
+
+93	0	public/fonts/licenses/pixelify-sans.txt
+-	-	public/fonts/pixelify-sans-variable-latin.woff2
+178	0	src/app/pixel-art/components/animation-panel.tsx
+0	57	src/app/pixel-art/components/canvas-actions.tsx
+44	38	src/app/pixel-art/components/palette-panel.tsx
+142	0	src/app/pixel-art/components/paper-settings.tsx
+0	125	src/app/pixel-art/components/pixel-art-studio.tsx
+176	71	src/app/pixel-art/components/pixel-canvas.tsx
+2	3	src/app/pixel-art/components/pixel-logo.tsx
+23	0	src/app/pixel-art/components/sprite.tsx
+0	61	src/app/pixel-art/components/studio-header.tsx
+0	34	src/app/pixel-art/components/tool-button.tsx
+79	83	src/app/pixel-art/components/tool-panel.tsx
+0	46	src/app/pixel-art/constants.ts
+6	0	src/app/pixel-art/hooks/use-drawing.ts
+0	30	src/app/pixel-art/hooks/use-history-shortcuts.ts
+0	159	src/app/pixel-art/hooks/use-pixel-drawing.ts
+0	31	src/app/pixel-art/hooks/use-pixel-export.ts
+0	121	src/app/pixel-art/hooks/use-pixel-grid.ts
+30	0	src/app/pixel-art/hooks/use-shortcuts.ts
+117	0	src/app/pixel-art/lib/drawing.ts
+92	0	src/app/pixel-art/lib/grid.ts
+18	0	src/app/pixel-art/lib/palettes.ts
+35	0	src/app/pixel-art/lib/papers.ts
+80	0	src/app/pixel-art/lib/picture.ts
+0	32	src/app/pixel-art/lib/pixel-export.ts
+0	118	src/app/pixel-art/lib/pixel-grid.ts
+16	0	src/app/pixel-art/lib/tools.ts
+197	3	src/app/pixel-art/page.tsx
+641	128	src/app/pixel-art/styles.module.css
+0	9	src/app/pixel-art/types.ts
+3	2	src/lib/websites.ts
+1	1	tests/export-preview.smoke.spec.ts
+245	0	tests/pixel-art.interactions.smoke.spec.ts
+88	0	tests/unit/pixel-art.test.ts
+ create mode 100644 public/fonts/licenses/pixelify-sans.txt
+ create mode 100644 public/fonts/pixelify-sans-variable-latin.woff2
+ create mode 100644 src/app/pixel-art/components/animation-panel.tsx
+ delete mode 100644 src/app/pixel-art/components/canvas-actions.tsx
+ create mode 100644 src/app/pixel-art/components/paper-settings.tsx
+ delete mode 100644 src/app/pixel-art/components/pixel-art-studio.tsx
+ create mode 100644 src/app/pixel-art/components/sprite.tsx
+ delete mode 100644 src/app/pixel-art/components/studio-header.tsx
+ delete mode 100644 src/app/pixel-art/components/tool-button.tsx
+ delete mode 100644 src/app/pixel-art/constants.ts
+ create mode 100644 src/app/pixel-art/hooks/use-drawing.ts
+ delete mode 100644 src/app/pixel-art/hooks/use-history-shortcuts.ts
+ delete mode 100644 src/app/pixel-art/hooks/use-pixel-drawing.ts
+ delete mode 100644 src/app/pixel-art/hooks/use-pixel-export.ts
+ delete mode 100644 src/app/pixel-art/hooks/use-pixel-grid.ts
+ create mode 100644 src/app/pixel-art/hooks/use-shortcuts.ts
+ create mode 100644 src/app/pixel-art/lib/drawing.ts
+ create mode 100644 src/app/pixel-art/lib/grid.ts
+ create mode 100644 src/app/pixel-art/lib/palettes.ts
+ create mode 100644 src/app/pixel-art/lib/papers.ts
+ create mode 100644 src/app/pixel-art/lib/picture.ts
+ delete mode 100644 src/app/pixel-art/lib/pixel-export.ts
+ delete mode 100644 src/app/pixel-art/lib/pixel-grid.ts
+ create mode 100644 src/app/pixel-art/lib/tools.ts
+ delete mode 100644 src/app/pixel-art/types.ts
+ create mode 100644 tests/pixel-art.interactions.smoke.spec.ts
+ create mode 100644 tests/unit/pixel-art.test.ts
+
+commit 0bedb51
+Author: Aiden Carrera
+Date: 2026-12-26T02:51:34-06:00
+
+    Overhaul Solar System with real orbits and a flyable camera
+
+-	-	public/fonts/jost-variable-latin.woff2
+93	0	public/fonts/licenses/jost.txt
+-	-	public/solar-system/2k_ceres_fictional.jpg
+-	-	public/solar-system/2k_earth_clouds.jpg
+-	-	public/solar-system/2k_earth_daymap.jpg
+-	-	public/solar-system/2k_earth_nightmap.jpg
+-	-	public/solar-system/2k_eris_fictional.jpg
+-	-	public/solar-system/2k_haumea_fictional.jpg
+-	-	public/solar-system/2k_jupiter.jpg
+-	-	public/solar-system/2k_makemake_fictional.jpg
+-	-	public/solar-system/2k_mars.jpg
+-	-	public/solar-system/2k_mercury.jpg
+-	-	public/solar-system/2k_moon.jpg
+-	-	public/solar-system/2k_neptune.jpg
+-	-	public/solar-system/2k_saturn.jpg
+-	-	public/solar-system/2k_saturn_ring_alpha.png
+-	-	public/solar-system/2k_stars.jpg
+-	-	public/solar-system/2k_stars_milky_way.jpg
+-	-	public/solar-system/2k_sun.jpg
+-	-	public/solar-system/2k_uranus.jpg
+-	-	public/solar-system/2k_venus_atmosphere.jpg
+-	-	public/solar-system/2k_venus_surface.jpg
+21	0	public/solar-system/CREDITS.txt
+-	-	public/solar-system/earth-clouds.webp
+-	-	public/solar-system/earth-lights.webp
+-	-	public/solar-system/earth.webp
+-	-	public/solar-system/jupiter.webp
+-	-	public/solar-system/mars.webp
+-	-	public/solar-system/mercury.webp
+-	-	public/solar-system/milky-way-small.webp
+-	-	public/solar-system/milky-way.webp
+-	-	public/solar-system/moon.webp
+-	-	public/solar-system/neptune.webp
+-	-	public/solar-system/saturn-rings.png
+-	-	public/solar-system/saturn.webp
+-	-	public/solar-system/stars.bin
+-	-	public/solar-system/uranus.webp
+-	-	public/solar-system/venus.webp
+0	733	src/app/solar-system/ThreeSolarSystem.tsx
+0	567	src/app/solar-system/components/ControlPanel.tsx
+0	55	src/app/solar-system/components/PageChrome.tsx
+0	318	src/app/solar-system/components/PlanetEditorPanel.tsx
+0	153	src/app/solar-system/components/SolarSystemCreator.tsx
+0	260	src/app/solar-system/components/SolarSystemViewport.tsx
+0	58	src/app/solar-system/components/TimelineControls.tsx
+141	0	src/app/solar-system/components/headline.tsx
+41	0	src/app/solar-system/components/marble.tsx
+53	0	src/app/solar-system/components/panel.tsx
+257	0	src/app/solar-system/components/planet-editor.tsx
+72	0	src/app/solar-system/components/rail.tsx
+57	0	src/app/solar-system/components/slider.tsx
+278	0	src/app/solar-system/components/space.tsx
+16	0	src/app/solar-system/components/star-ball.tsx
+65	0	src/app/solar-system/components/star-editor.tsx
+43	0	src/app/solar-system/components/system-menu.tsx
+91	0	src/app/solar-system/components/time-controls.tsx
+164	0	src/app/solar-system/components/tools.tsx
+0	185	src/app/solar-system/constants.ts
+19	0	src/app/solar-system/hooks/use-centered.ts
+41	0	src/app/solar-system/hooks/use-music.ts
+34	0	src/app/solar-system/hooks/use-settings.ts
+51	0	src/app/solar-system/hooks/use-system.ts
+0	44	src/app/solar-system/hooks/useAmbientAudio.ts
+0	73	src/app/solar-system/hooks/useDomOrbitAnimation.ts
+0	170	src/app/solar-system/hooks/usePlanetEditor.ts
+0	608	src/app/solar-system/hooks/useSolarSystemExport.ts
+0	42	src/app/solar-system/hooks/useSolarSystemViewport.ts
+5	6	src/app/solar-system/layout.tsx
+209	0	src/app/solar-system/lib/camera-rig.ts
+138	0	src/app/solar-system/lib/comets.ts
+51	0	src/app/solar-system/lib/format.ts
+93	0	src/app/solar-system/lib/link.ts
+163	0	src/app/solar-system/lib/looks.ts
+105	0	src/app/solar-system/lib/music.ts
+106	0	src/app/solar-system/lib/orbit.ts
+79	0	src/app/solar-system/lib/portraits.ts
+275	0	src/app/solar-system/lib/presets.ts
+141	0	src/app/solar-system/lib/scenery.ts
+103	0	src/app/solar-system/lib/shaders/chunks.ts
+257	0	src/app/solar-system/lib/shaders/planet.ts
+168	0	src/app/solar-system/lib/shaders/scenery.ts
+139	0	src/app/solar-system/lib/shaders/star.ts
+57	0	src/app/solar-system/lib/shots.ts
+107	0	src/app/solar-system/lib/sky.ts
+99	0	src/app/solar-system/lib/sparks.ts
+456	0	src/app/solar-system/lib/stage.ts
+103	0	src/app/solar-system/lib/star.ts
+52	0	src/app/solar-system/lib/stars.ts
+52	0	src/app/solar-system/lib/store.ts
+120	0	src/app/solar-system/lib/surfaces.ts
+90	0	src/app/solar-system/lib/system.ts
+370	0	src/app/solar-system/lib/world.ts
+397	5	src/app/solar-system/page.tsx
+80	23	src/app/solar-system/styles.module.css
+0	40	src/app/solar-system/types.ts
+0	122	src/app/solar-system/utils.ts
+2	3	src/lib/websites.ts
+1	1	tests/export-preview.smoke.spec.ts
+79	43	tests/solar-system.interactions.smoke.spec.ts
+189	0	tests/unit/solar-system.test.ts
+ create mode 100644 public/fonts/jost-variable-latin.woff2
+ create mode 100644 public/fonts/licenses/jost.txt
+ delete mode 100644 public/solar-system/2k_ceres_fictional.jpg
+ delete mode 100644 public/solar-system/2k_earth_clouds.jpg
+ delete mode 100644 public/solar-system/2k_earth_daymap.jpg
+ delete mode 100644 public/solar-system/2k_earth_nightmap.jpg
+ delete mode 100644 public/solar-system/2k_eris_fictional.jpg
+ delete mode 100644 public/solar-system/2k_haumea_fictional.jpg
+ delete mode 100644 public/solar-system/2k_jupiter.jpg
+ delete mode 100644 public/solar-system/2k_makemake_fictional.jpg
+ delete mode 100644 public/solar-system/2k_mars.jpg
+ delete mode 100644 public/solar-system/2k_mercury.jpg
+ delete mode 100644 public/solar-system/2k_moon.jpg
+ delete mode 100644 public/solar-system/2k_neptune.jpg
+ delete mode 100644 public/solar-system/2k_saturn.jpg
+ delete mode 100644 public/solar-system/2k_saturn_ring_alpha.png
+ delete mode 100644 public/solar-system/2k_stars.jpg
+ delete mode 100644 public/solar-system/2k_stars_milky_way.jpg
+ delete mode 100644 public/solar-system/2k_sun.jpg
+ delete mode 100644 public/solar-system/2k_uranus.jpg
+ delete mode 100644 public/solar-system/2k_venus_atmosphere.jpg
+ delete mode 100644 public/solar-system/2k_venus_surface.jpg
+ create mode 100644 public/solar-system/CREDITS.txt
+ create mode 100644 public/solar-system/earth-clouds.webp
+ create mode 100644 public/solar-system/earth-lights.webp
+ create mode 100644 public/solar-system/earth.webp
+ create mode 100644 public/solar-system/jupiter.webp
+ create mode 100644 public/solar-system/mars.webp
+ create mode 100644 public/solar-system/mercury.webp
+ create mode 100644 public/solar-system/milky-way-small.webp
+ create mode 100644 public/solar-system/milky-way.webp
+ create mode 100644 public/solar-system/moon.webp
+ create mode 100644 public/solar-system/neptune.webp
+ create mode 100644 public/solar-system/saturn-rings.png
+ create mode 100644 public/solar-system/saturn.webp
+ create mode 100644 public/solar-system/stars.bin
+ create mode 100644 public/solar-system/uranus.webp
+ create mode 100644 public/solar-system/venus.webp
+ delete mode 100644 src/app/solar-system/ThreeSolarSystem.tsx
+ delete mode 100644 src/app/solar-system/components/ControlPanel.tsx
+ delete mode 100644 src/app/solar-system/components/PageChrome.tsx
+ delete mode 100644 src/app/solar-system/components/PlanetEditorPanel.tsx
+ delete mode 100644 src/app/solar-system/components/SolarSystemCreator.tsx
+ delete mode 100644 src/app/solar-system/components/SolarSystemViewport.tsx
+ delete mode 100644 src/app/solar-system/components/TimelineControls.tsx
+ create mode 100644 src/app/solar-system/components/headline.tsx
+ create mode 100644 src/app/solar-system/components/marble.tsx
+ create mode 100644 src/app/solar-system/components/panel.tsx
+ create mode 100644 src/app/solar-system/components/planet-editor.tsx
+ create mode 100644 src/app/solar-system/components/rail.tsx
+ create mode 100644 src/app/solar-system/components/slider.tsx
+ create mode 100644 src/app/solar-system/components/space.tsx
+ create mode 100644 src/app/solar-system/components/star-ball.tsx
+ create mode 100644 src/app/solar-system/components/star-editor.tsx
+ create mode 100644 src/app/solar-system/components/system-menu.tsx
+ create mode 100644 src/app/solar-system/components/time-controls.tsx
+ create mode 100644 src/app/solar-system/components/tools.tsx
+ delete mode 100644 src/app/solar-system/constants.ts
+ create mode 100644 src/app/solar-system/hooks/use-centered.ts
+ create mode 100644 src/app/solar-system/hooks/use-music.ts
+ create mode 100644 src/app/solar-system/hooks/use-settings.ts
+ create mode 100644 src/app/solar-system/hooks/use-system.ts
+ delete mode 100644 src/app/solar-system/hooks/useAmbientAudio.ts
+ delete mode 100644 src/app/solar-system/hooks/useDomOrbitAnimation.ts
+ delete mode 100644 src/app/solar-system/hooks/usePlanetEditor.ts
+ delete mode 100644 src/app/solar-system/hooks/useSolarSystemExport.ts
+ delete mode 100644 src/app/solar-system/hooks/useSolarSystemViewport.ts
+ create mode 100644 src/app/solar-system/lib/camera-rig.ts
+ create mode 100644 src/app/solar-system/lib/comets.ts
+ create mode 100644 src/app/solar-system/lib/format.ts
+ create mode 100644 src/app/solar-system/lib/link.ts
+ create mode 100644 src/app/solar-system/lib/looks.ts
+ create mode 100644 src/app/solar-system/lib/music.ts
+ create mode 100644 src/app/solar-system/lib/orbit.ts
+ create mode 100644 src/app/solar-system/lib/portraits.ts
+ create mode 100644 src/app/solar-system/lib/presets.ts
+ create mode 100644 src/app/solar-system/lib/scenery.ts
+ create mode 100644 src/app/solar-system/lib/shaders/chunks.ts
+ create mode 100644 src/app/solar-system/lib/shaders/planet.ts
+ create mode 100644 src/app/solar-system/lib/shaders/scenery.ts
+ create mode 100644 src/app/solar-system/lib/shaders/star.ts
+ create mode 100644 src/app/solar-system/lib/shots.ts
+ create mode 100644 src/app/solar-system/lib/sky.ts
+ create mode 100644 src/app/solar-system/lib/sparks.ts
+ create mode 100644 src/app/solar-system/lib/stage.ts
+ create mode 100644 src/app/solar-system/lib/star.ts
+ create mode 100644 src/app/solar-system/lib/stars.ts
+ create mode 100644 src/app/solar-system/lib/store.ts
+ create mode 100644 src/app/solar-system/lib/surfaces.ts
+ create mode 100644 src/app/solar-system/lib/system.ts
+ create mode 100644 src/app/solar-system/lib/world.ts
+ delete mode 100644 src/app/solar-system/types.ts
+ delete mode 100644 src/app/solar-system/utils.ts
+ create mode 100644 tests/unit/solar-system.test.ts
+
+commit aedcd4b
+Author: Aiden Carrera
+Date: 2026-12-26T03:03:05-06:00
+
+    Overhaul Algo Race with winner picks and starting orders
+
+-	-	public/fonts/barlow-condensed-600-normal-latin.woff2
+-	-	public/fonts/barlow-condensed-700-italic-latin.woff2
+93	0	public/fonts/licenses/barlow-condensed.txt
+0	59	src/app/algo-race/components/algo-race.tsx
+70	0	src/app/algo-race/components/lane.tsx
+0	166	src/app/algo-race/components/race-header.tsx
+0	176	src/app/algo-race/components/race-results.tsx
+54	0	src/app/algo-race/components/setup.tsx
+0	83	src/app/algo-race/components/sort-visualizer.tsx
+0	40	src/app/algo-race/config.ts
+0	204	src/app/algo-race/hooks/use-algo-race.ts
+32	0	src/app/algo-race/hooks/use-prepared-race.ts
+0	102	src/app/algo-race/hooks/use-race-preparation.ts
+0	41	src/app/algo-race/hooks/use-sort-canvases.ts
+28	26	src/app/algo-race/lib/algorithms.ts
+38	55	src/app/algo-race/lib/benchmark.ts
+0	59	src/app/algo-race/lib/draw-bars.ts
+19	0	src/app/algo-race/lib/format.ts
+0	52	src/app/algo-race/lib/frames.ts
+56	0	src/app/algo-race/lib/orders.ts
+40	0	src/app/algo-race/lib/painter.ts
+0	89	src/app/algo-race/lib/prepare-race.ts
+8	0	src/app/algo-race/lib/race-worker.ts
+71	0	src/app/algo-race/lib/race.ts
+74	115	src/app/algo-race/lib/sorts.ts
+283	4	src/app/algo-race/page.tsx
+402	0	src/app/algo-race/styles.module.css
+0	42	src/app/algo-race/types.ts
+0	7	src/app/algo-race/utils/dataset.ts
+0	6	src/app/algo-race/utils/format.ts
+2	2	src/lib/websites.ts
+56	192	tests/algo-race.interactions.smoke.spec.ts
+47	29	tests/unit/sorting.test.ts
+ create mode 100644 public/fonts/barlow-condensed-600-normal-latin.woff2
+ create mode 100644 public/fonts/barlow-condensed-700-italic-latin.woff2
+ create mode 100644 public/fonts/licenses/barlow-condensed.txt
+ delete mode 100644 src/app/algo-race/components/algo-race.tsx
+ create mode 100644 src/app/algo-race/components/lane.tsx
+ delete mode 100644 src/app/algo-race/components/race-header.tsx
+ delete mode 100644 src/app/algo-race/components/race-results.tsx
+ create mode 100644 src/app/algo-race/components/setup.tsx
+ delete mode 100644 src/app/algo-race/components/sort-visualizer.tsx
+ delete mode 100644 src/app/algo-race/config.ts
+ delete mode 100644 src/app/algo-race/hooks/use-algo-race.ts
+ create mode 100644 src/app/algo-race/hooks/use-prepared-race.ts
+ delete mode 100644 src/app/algo-race/hooks/use-race-preparation.ts
+ delete mode 100644 src/app/algo-race/hooks/use-sort-canvases.ts
+ delete mode 100644 src/app/algo-race/lib/draw-bars.ts
+ create mode 100644 src/app/algo-race/lib/format.ts
+ delete mode 100644 src/app/algo-race/lib/frames.ts
+ create mode 100644 src/app/algo-race/lib/orders.ts
+ create mode 100644 src/app/algo-race/lib/painter.ts
+ delete mode 100644 src/app/algo-race/lib/prepare-race.ts
+ create mode 100644 src/app/algo-race/lib/race-worker.ts
+ create mode 100644 src/app/algo-race/lib/race.ts
+ create mode 100644 src/app/algo-race/styles.module.css
+ delete mode 100644 src/app/algo-race/types.ts
+ delete mode 100644 src/app/algo-race/utils/dataset.ts
+ delete mode 100644 src/app/algo-race/utils/format.ts
+
+commit 5b0e7c4
+Author: Aiden Carrera
+Date: 2026-12-26T03:15:41-06:00
+
+    Overhaul Polyrhythm Visualizer with shapes and silent beats
+
+0	54	src/app/polyrhythm-visualizer/components/ambient-backdrop.tsx
+0	37	src/app/polyrhythm-visualizer/components/panel.tsx
+0	63	src/app/polyrhythm-visualizer/components/polyrhythm-visualizer.tsx
+0	70	src/app/polyrhythm-visualizer/components/rhythm-panel.tsx
+51	0	src/app/polyrhythm-visualizer/components/shapes.tsx
+0	30	src/app/polyrhythm-visualizer/components/shortcut-hints.tsx
+137	0	src/app/polyrhythm-visualizer/components/stage.tsx
+0	70	src/app/polyrhythm-visualizer/components/tempo-panel.tsx
+61	0	src/app/polyrhythm-visualizer/components/tempo.tsx
+0	80	src/app/polyrhythm-visualizer/components/transport-header.tsx
+36	0	src/app/polyrhythm-visualizer/components/view-icon.tsx
+0	36	src/app/polyrhythm-visualizer/components/view-mode-tabs.tsx
+0	93	src/app/polyrhythm-visualizer/components/visualizer-stage.tsx
+0	123	src/app/polyrhythm-visualizer/components/visualizers/bloom-visualizer.tsx
+0	111	src/app/polyrhythm-visualizer/components/visualizers/circular-visualizer.tsx
+0	195	src/app/polyrhythm-visualizer/components/visualizers/orbit-3d-visualizer.tsx
+0	74	src/app/polyrhythm-visualizer/components/visualizers/timeline-visualizer.tsx
+0	33	src/app/polyrhythm-visualizer/constants.ts
+0	15	src/app/polyrhythm-visualizer/hooks/use-latest.ts
+0	328	src/app/polyrhythm-visualizer/hooks/use-polyrhythm-transport.ts
+20	0	src/app/polyrhythm-visualizer/hooks/use-tap-tempo.ts
+0	115	src/app/polyrhythm-visualizer/lib/click-engine.ts
+159	0	src/app/polyrhythm-visualizer/lib/metronome.ts
+260	0	src/app/polyrhythm-visualizer/lib/painter.ts
+53	0	src/app/polyrhythm-visualizer/lib/rhythms.ts
+84	0	src/app/polyrhythm-visualizer/lib/sounds.ts
+0	13	src/app/polyrhythm-visualizer/lib/three-cleanup.ts
+99	0	src/app/polyrhythm-visualizer/lib/views.ts
+216	3	src/app/polyrhythm-visualizer/page.tsx
+0	32	src/app/polyrhythm-visualizer/rhythms.ts
+496	118	src/app/polyrhythm-visualizer/styles.module.css
+0	19	src/app/polyrhythm-visualizer/types.ts
+0	20	src/app/polyrhythm-visualizer/utils.ts
+4	3	src/lib/websites.ts
+100	0	tests/polyrhythm-visualizer.interactions.smoke.spec.ts
+70	0	tests/unit/polyrhythm-visualizer.test.ts
+ delete mode 100644 src/app/polyrhythm-visualizer/components/ambient-backdrop.tsx
+ delete mode 100644 src/app/polyrhythm-visualizer/components/panel.tsx
+ delete mode 100644 src/app/polyrhythm-visualizer/components/polyrhythm-visualizer.tsx
+ delete mode 100644 src/app/polyrhythm-visualizer/components/rhythm-panel.tsx
+ create mode 100644 src/app/polyrhythm-visualizer/components/shapes.tsx
+ delete mode 100644 src/app/polyrhythm-visualizer/components/shortcut-hints.tsx
+ create mode 100644 src/app/polyrhythm-visualizer/components/stage.tsx
+ delete mode 100644 src/app/polyrhythm-visualizer/components/tempo-panel.tsx
+ create mode 100644 src/app/polyrhythm-visualizer/components/tempo.tsx
+ delete mode 100644 src/app/polyrhythm-visualizer/components/transport-header.tsx
+ create mode 100644 src/app/polyrhythm-visualizer/components/view-icon.tsx
+ delete mode 100644 src/app/polyrhythm-visualizer/components/view-mode-tabs.tsx
+ delete mode 100644 src/app/polyrhythm-visualizer/components/visualizer-stage.tsx
+ delete mode 100644 src/app/polyrhythm-visualizer/components/visualizers/bloom-visualizer.tsx
+ delete mode 100644 src/app/polyrhythm-visualizer/components/visualizers/circular-visualizer.tsx
+ delete mode 100644 src/app/polyrhythm-visualizer/components/visualizers/orbit-3d-visualizer.tsx
+ delete mode 100644 src/app/polyrhythm-visualizer/components/visualizers/timeline-visualizer.tsx
+ delete mode 100644 src/app/polyrhythm-visualizer/constants.ts
+ delete mode 100644 src/app/polyrhythm-visualizer/hooks/use-latest.ts
+ delete mode 100644 src/app/polyrhythm-visualizer/hooks/use-polyrhythm-transport.ts
+ create mode 100644 src/app/polyrhythm-visualizer/hooks/use-tap-tempo.ts
+ delete mode 100644 src/app/polyrhythm-visualizer/lib/click-engine.ts
+ create mode 100644 src/app/polyrhythm-visualizer/lib/metronome.ts
+ create mode 100644 src/app/polyrhythm-visualizer/lib/painter.ts
+ create mode 100644 src/app/polyrhythm-visualizer/lib/rhythms.ts
+ create mode 100644 src/app/polyrhythm-visualizer/lib/sounds.ts
+ delete mode 100644 src/app/polyrhythm-visualizer/lib/three-cleanup.ts
+ create mode 100644 src/app/polyrhythm-visualizer/lib/views.ts
+ delete mode 100644 src/app/polyrhythm-visualizer/rhythms.ts
+ delete mode 100644 src/app/polyrhythm-visualizer/types.ts
+ delete mode 100644 src/app/polyrhythm-visualizer/utils.ts
+ create mode 100644 tests/polyrhythm-visualizer.interactions.smoke.spec.ts
+ create mode 100644 tests/unit/polyrhythm-visualizer.test.ts
+
+commit e145346
+Author: Aiden Carrera
+Date: 2026-12-26T03:35:59-06:00
+
+    Overhaul Lava Lamp with three lamps and wax that melts together
+
+170	0	src/app/lava-lamp/components/dock.tsx
+151	0	src/app/lava-lamp/components/lamp-canvas.tsx
+0	151	src/app/lava-lamp/components/lamp-controls.tsx
+0	125	src/app/lava-lamp/components/lava-lamp.tsx
+0	51	src/app/lava-lamp/data/presets.ts
+26	31	src/app/lava-lamp/hooks/use-fullscreen.ts
+0	109	src/app/lava-lamp/hooks/use-lamp-pointer.ts
+0	119	src/app/lava-lamp/hooks/use-lava-simulation.ts
+0	156	src/app/lava-lamp/lib/blob-physics.ts
+48	0	src/app/lava-lamp/lib/colors.ts
+0	215	src/app/lava-lamp/lib/lamp-drawing.ts
+252	0	src/app/lava-lamp/lib/lamp.ts
+0	141	src/app/lava-lamp/lib/renderer.ts
+57	0	src/app/lava-lamp/lib/settings.ts
+199	0	src/app/lava-lamp/lib/shader.ts
+92	0	src/app/lava-lamp/lib/shapes.ts
+160	0	src/app/lava-lamp/lib/wax.ts
+101	3	src/app/lava-lamp/page.tsx
+266	68	src/app/lava-lamp/styles.module.css
+0	50	src/app/lava-lamp/types.ts
+0	134	src/app/lava-lamp/utils/color.ts
+0	52	src/app/lava-lamp/utils/geometry.ts
+0	10	src/app/lava-lamp/utils/math.ts
+2	2	src/lib/websites.ts
+35	0	tests/lava-lamp.interactions.smoke.spec.ts
+91	0	tests/unit/lava-lamp.test.ts
+ create mode 100644 src/app/lava-lamp/components/dock.tsx
+ create mode 100644 src/app/lava-lamp/components/lamp-canvas.tsx
+ delete mode 100644 src/app/lava-lamp/components/lamp-controls.tsx
+ delete mode 100644 src/app/lava-lamp/components/lava-lamp.tsx
+ delete mode 100644 src/app/lava-lamp/data/presets.ts
+ delete mode 100644 src/app/lava-lamp/hooks/use-lamp-pointer.ts
+ delete mode 100644 src/app/lava-lamp/hooks/use-lava-simulation.ts
+ delete mode 100644 src/app/lava-lamp/lib/blob-physics.ts
+ create mode 100644 src/app/lava-lamp/lib/colors.ts
+ delete mode 100644 src/app/lava-lamp/lib/lamp-drawing.ts
+ create mode 100644 src/app/lava-lamp/lib/lamp.ts
+ delete mode 100644 src/app/lava-lamp/lib/renderer.ts
+ create mode 100644 src/app/lava-lamp/lib/settings.ts
+ create mode 100644 src/app/lava-lamp/lib/shader.ts
+ create mode 100644 src/app/lava-lamp/lib/shapes.ts
+ create mode 100644 src/app/lava-lamp/lib/wax.ts
+ delete mode 100644 src/app/lava-lamp/types.ts
+ delete mode 100644 src/app/lava-lamp/utils/color.ts
+ delete mode 100644 src/app/lava-lamp/utils/geometry.ts
+ delete mode 100644 src/app/lava-lamp/utils/math.ts
+ create mode 100644 tests/lava-lamp.interactions.smoke.spec.ts
+ create mode 100644 tests/unit/lava-lamp.test.ts
+
+commit edb9014
+Author: Aiden Carrera
+Date: 2026-12-26T03:56:13-06:00
+
+    Overhaul Repo Visualizer with whole histories and films
+
+4	8	.env.example
+5	4	README.md
+93	0	public/fonts/licenses/mona-sans.txt
+-	-	public/fonts/mona-sans-variable-latin.woff2
+3615	934	public/repo-visualizer/demo-git-log.txt
+2	3	scripts/generate-demo-git-log.ts
+89	0	src/app/api/repo-visualizer/[owner]/[name]/route.ts
+0	89	src/app/repo-visualizer/components/CommitOverlay.tsx
+0	865	src/app/repo-visualizer/components/GraphCanvas.tsx
+0	54	src/app/repo-visualizer/components/Header.tsx
+0	161	src/app/repo-visualizer/components/Legend.tsx
+0	236	src/app/repo-visualizer/components/RepoLoader.tsx
+0	55	src/app/repo-visualizer/components/RepositoryLoadingState.tsx
+0	204	src/app/repo-visualizer/components/Toolbar.tsx
+34	0	src/app/repo-visualizer/components/face.tsx
+76	0	src/app/repo-visualizer/components/film-dialog.tsx
+29	0	src/app/repo-visualizer/components/hint.tsx
+116	0	src/app/repo-visualizer/components/loading-screen.tsx
+300	0	src/app/repo-visualizer/components/player.tsx
+169	0	src/app/repo-visualizer/components/repository-dialog.tsx
+40	0	src/app/repo-visualizer/components/shape-icon.tsx
+87	0	src/app/repo-visualizer/components/share-panel.tsx
+3	0	src/app/repo-visualizer/components/sheet.ts
+63	0	src/app/repo-visualizer/components/timeline.tsx
+132	0	src/app/repo-visualizer/components/top-bar.tsx
+137	0	src/app/repo-visualizer/components/transport.tsx
+176	0	src/app/repo-visualizer/components/tree-canvas.tsx
+207	0	src/app/repo-visualizer/components/view-panel.tsx
+0	34	src/app/repo-visualizer/constants.ts
+141	0	src/app/repo-visualizer/hooks/use-repository.ts
+0	274	src/app/repo-visualizer/hooks/useGithubLoader.ts
+0	619	src/app/repo-visualizer/hooks/useGraphEngine.ts
+225	0	src/app/repo-visualizer/lib/batches.ts
+156	0	src/app/repo-visualizer/lib/camera-rig.ts
+84	0	src/app/repo-visualizer/lib/effects.ts
+46	0	src/app/repo-visualizer/lib/file-types.ts
+54	0	src/app/repo-visualizer/lib/film.ts
+7	0	src/app/repo-visualizer/lib/frame.ts
+99	0	src/app/repo-visualizer/lib/git-log.ts
+311	0	src/app/repo-visualizer/lib/github.ts
+65	0	src/app/repo-visualizer/lib/history.ts
+396	0	src/app/repo-visualizer/lib/overlay.ts
+124	0	src/app/repo-visualizer/lib/paint.ts
+151	0	src/app/repo-visualizer/lib/physics.ts
+32	0	src/app/repo-visualizer/lib/pulse.ts
+124	0	src/app/repo-visualizer/lib/runner.ts
+56	0	src/app/repo-visualizer/lib/schedule.ts
+162	0	src/app/repo-visualizer/lib/shaders.ts
+303	0	src/app/repo-visualizer/lib/show.ts
+286	0	src/app/repo-visualizer/lib/stage.ts
+121	0	src/app/repo-visualizer/lib/titles.ts
+379	0	src/app/repo-visualizer/lib/tree.ts
+253	0	src/app/repo-visualizer/lib/viewer.ts
+54	0	src/app/repo-visualizer/lib/wire.ts
+70	502	src/app/repo-visualizer/page.tsx
+0	153	src/app/repo-visualizer/types.ts
+0	353	src/app/repo-visualizer/utils/common.ts
+0	107	src/app/repo-visualizer/utils/github.ts
+0	232	src/app/repo-visualizer/utils/graph.ts
+0	58	src/app/repo-visualizer/utils/playback.ts
+3	3	src/lib/websites.ts
+229	121	tests/repo-visualizer.interactions.smoke.spec.ts
+555	0	tests/unit/repo-visualizer.test.ts
+ create mode 100644 public/fonts/licenses/mona-sans.txt
+ create mode 100644 public/fonts/mona-sans-variable-latin.woff2
+ create mode 100644 src/app/api/repo-visualizer/[owner]/[name]/route.ts
+ delete mode 100644 src/app/repo-visualizer/components/CommitOverlay.tsx
+ delete mode 100644 src/app/repo-visualizer/components/GraphCanvas.tsx
+ delete mode 100644 src/app/repo-visualizer/components/Header.tsx
+ delete mode 100644 src/app/repo-visualizer/components/Legend.tsx
+ delete mode 100644 src/app/repo-visualizer/components/RepoLoader.tsx
+ delete mode 100644 src/app/repo-visualizer/components/RepositoryLoadingState.tsx
+ delete mode 100644 src/app/repo-visualizer/components/Toolbar.tsx
+ create mode 100644 src/app/repo-visualizer/components/face.tsx
+ create mode 100644 src/app/repo-visualizer/components/film-dialog.tsx
+ create mode 100644 src/app/repo-visualizer/components/hint.tsx
+ create mode 100644 src/app/repo-visualizer/components/loading-screen.tsx
+ create mode 100644 src/app/repo-visualizer/components/player.tsx
+ create mode 100644 src/app/repo-visualizer/components/repository-dialog.tsx
+ create mode 100644 src/app/repo-visualizer/components/shape-icon.tsx
+ create mode 100644 src/app/repo-visualizer/components/share-panel.tsx
+ create mode 100644 src/app/repo-visualizer/components/sheet.ts
+ create mode 100644 src/app/repo-visualizer/components/timeline.tsx
+ create mode 100644 src/app/repo-visualizer/components/top-bar.tsx
+ create mode 100644 src/app/repo-visualizer/components/transport.tsx
+ create mode 100644 src/app/repo-visualizer/components/tree-canvas.tsx
+ create mode 100644 src/app/repo-visualizer/components/view-panel.tsx
+ delete mode 100644 src/app/repo-visualizer/constants.ts
+ create mode 100644 src/app/repo-visualizer/hooks/use-repository.ts
+ delete mode 100644 src/app/repo-visualizer/hooks/useGithubLoader.ts
+ delete mode 100644 src/app/repo-visualizer/hooks/useGraphEngine.ts
+ create mode 100644 src/app/repo-visualizer/lib/batches.ts
+ create mode 100644 src/app/repo-visualizer/lib/camera-rig.ts
+ create mode 100644 src/app/repo-visualizer/lib/effects.ts
+ create mode 100644 src/app/repo-visualizer/lib/file-types.ts
+ create mode 100644 src/app/repo-visualizer/lib/film.ts
+ create mode 100644 src/app/repo-visualizer/lib/frame.ts
+ create mode 100644 src/app/repo-visualizer/lib/git-log.ts
+ create mode 100644 src/app/repo-visualizer/lib/github.ts
+ create mode 100644 src/app/repo-visualizer/lib/history.ts
+ create mode 100644 src/app/repo-visualizer/lib/overlay.ts
+ create mode 100644 src/app/repo-visualizer/lib/paint.ts
+ create mode 100644 src/app/repo-visualizer/lib/physics.ts
+ create mode 100644 src/app/repo-visualizer/lib/pulse.ts
+ create mode 100644 src/app/repo-visualizer/lib/runner.ts
+ create mode 100644 src/app/repo-visualizer/lib/schedule.ts
+ create mode 100644 src/app/repo-visualizer/lib/shaders.ts
+ create mode 100644 src/app/repo-visualizer/lib/show.ts
+ create mode 100644 src/app/repo-visualizer/lib/stage.ts
+ create mode 100644 src/app/repo-visualizer/lib/titles.ts
+ create mode 100644 src/app/repo-visualizer/lib/tree.ts
+ create mode 100644 src/app/repo-visualizer/lib/viewer.ts
+ create mode 100644 src/app/repo-visualizer/lib/wire.ts
+ delete mode 100644 src/app/repo-visualizer/types.ts
+ delete mode 100644 src/app/repo-visualizer/utils/common.ts
+ delete mode 100644 src/app/repo-visualizer/utils/github.ts
+ delete mode 100644 src/app/repo-visualizer/utils/graph.ts
+ delete mode 100644 src/app/repo-visualizer/utils/playback.ts
+ create mode 100644 tests/unit/repo-visualizer.test.ts
+
+commit b3ce0a4
+Author: Aiden Carrera
+Date: 2026-12-26T04:04:40-06:00
+
+    Overhaul Fractal Explorer with endless zooming and dives
+
+0	74	src/app/fractal-explorer/components/AudioPrompt.tsx
+0	59	src/app/fractal-explorer/components/CoordinatesOverlay.tsx
+0	52	src/app/fractal-explorer/components/FractalCanvas.tsx
+0	36	src/app/fractal-explorer/components/FractalExplorerPage.tsx
+0	504	src/app/fractal-explorer/components/SettingsPanel.tsx
+50	0	src/app/fractal-explorer/components/depth-gauge.tsx
+56	0	src/app/fractal-explorer/components/dock.tsx
+251	0	src/app/fractal-explorer/components/fractal-canvas.tsx
+114	0	src/app/fractal-explorer/components/lens.tsx
+49	0	src/app/fractal-explorer/components/places.tsx
+67	0	src/app/fractal-explorer/components/settings-panel.tsx
+24	0	src/app/fractal-explorer/components/slider.tsx
+0	197	src/app/fractal-explorer/constants.ts
+42	0	src/app/fractal-explorer/hooks/use-renderer.ts
+12	0	src/app/fractal-explorer/hooks/use-settings.ts
+47	0	src/app/fractal-explorer/hooks/use-sound.ts
+0	264	src/app/fractal-explorer/hooks/useFractalAudio.ts
+0	748	src/app/fractal-explorer/hooks/useFractalExplorer.ts
+0	490	src/app/fractal-explorer/hooks/useFractalRenderer.ts
+231	0	src/app/fractal-explorer/lib/camera.ts
+35	0	src/app/fractal-explorer/lib/fixed.ts
+23	0	src/app/fractal-explorer/lib/landmarks.ts
+32	0	src/app/fractal-explorer/lib/location.ts
+126	0	src/app/fractal-explorer/lib/orbit.ts
+16	0	src/app/fractal-explorer/lib/palettes.ts
+255	0	src/app/fractal-explorer/lib/renderer.ts
+33	0	src/app/fractal-explorer/lib/scale.ts
+61	0	src/app/fractal-explorer/lib/settings.ts
+85	0	src/app/fractal-explorer/lib/shader.ts
+177	0	src/app/fractal-explorer/lib/sound.ts
+94	0	src/app/fractal-explorer/lib/view.ts
+327	5	src/app/fractal-explorer/page.tsx
+562	39	src/app/fractal-explorer/styles.module.css
+0	38	src/app/fractal-explorer/types.ts
+0	122	src/app/fractal-explorer/utils/color.ts
+0	319	src/app/fractal-explorer/utils/webgl.ts
+1	1	src/lib/websites.ts
+49	86	tests/fractal-explorer.interactions.smoke.spec.ts
+244	0	tests/unit/fractal-explorer.test.ts
+ delete mode 100644 src/app/fractal-explorer/components/AudioPrompt.tsx
+ delete mode 100644 src/app/fractal-explorer/components/CoordinatesOverlay.tsx
+ delete mode 100644 src/app/fractal-explorer/components/FractalCanvas.tsx
+ delete mode 100644 src/app/fractal-explorer/components/FractalExplorerPage.tsx
+ delete mode 100644 src/app/fractal-explorer/components/SettingsPanel.tsx
+ create mode 100644 src/app/fractal-explorer/components/depth-gauge.tsx
+ create mode 100644 src/app/fractal-explorer/components/dock.tsx
+ create mode 100644 src/app/fractal-explorer/components/fractal-canvas.tsx
+ create mode 100644 src/app/fractal-explorer/components/lens.tsx
+ create mode 100644 src/app/fractal-explorer/components/places.tsx
+ create mode 100644 src/app/fractal-explorer/components/settings-panel.tsx
+ create mode 100644 src/app/fractal-explorer/components/slider.tsx
+ delete mode 100644 src/app/fractal-explorer/constants.ts
+ create mode 100644 src/app/fractal-explorer/hooks/use-renderer.ts
+ create mode 100644 src/app/fractal-explorer/hooks/use-settings.ts
+ create mode 100644 src/app/fractal-explorer/hooks/use-sound.ts
+ delete mode 100644 src/app/fractal-explorer/hooks/useFractalAudio.ts
+ delete mode 100644 src/app/fractal-explorer/hooks/useFractalExplorer.ts
+ delete mode 100644 src/app/fractal-explorer/hooks/useFractalRenderer.ts
+ create mode 100644 src/app/fractal-explorer/lib/camera.ts
+ create mode 100644 src/app/fractal-explorer/lib/fixed.ts
+ create mode 100644 src/app/fractal-explorer/lib/landmarks.ts
+ create mode 100644 src/app/fractal-explorer/lib/location.ts
+ create mode 100644 src/app/fractal-explorer/lib/orbit.ts
+ create mode 100644 src/app/fractal-explorer/lib/palettes.ts
+ create mode 100644 src/app/fractal-explorer/lib/renderer.ts
+ create mode 100644 src/app/fractal-explorer/lib/scale.ts
+ create mode 100644 src/app/fractal-explorer/lib/settings.ts
+ create mode 100644 src/app/fractal-explorer/lib/shader.ts
+ create mode 100644 src/app/fractal-explorer/lib/sound.ts
+ create mode 100644 src/app/fractal-explorer/lib/view.ts
+ delete mode 100644 src/app/fractal-explorer/types.ts
+ delete mode 100644 src/app/fractal-explorer/utils/color.ts
+ delete mode 100644 src/app/fractal-explorer/utils/webgl.ts
+ create mode 100644 tests/unit/fractal-explorer.test.ts
+
+commit 1440770
+Author: Aiden Carrera
+Date: 2026-12-26T04:13:07-06:00
+
+    Overhaul Falling Sand with creatures, weather, and a notebook
+
+0	314	src/app/falling-sand/FallingSandCanvas.tsx
+0	57	src/app/falling-sand/components/ElementsPanel.tsx
+0	32	src/app/falling-sand/components/SettingToggle.tsx
+0	97	src/app/falling-sand/components/SettingsPanel.tsx
+0	66	src/app/falling-sand/components/StatisticsPanel.tsx
+0	148	src/app/falling-sand/components/Toolbox.tsx
+0	204	src/app/falling-sand/components/WorldPanel.tsx
+34	0	src/app/falling-sand/components/notebook.tsx
+79	0	src/app/falling-sand/components/shelf.tsx
+101	0	src/app/falling-sand/components/swatch.tsx
+108	0	src/app/falling-sand/components/top-bar.tsx
+212	0	src/app/falling-sand/components/world-canvas.tsx
+0	6	src/app/falling-sand/constants.ts
+0	51	src/app/falling-sand/data/material-icons.ts
+0	193	src/app/falling-sand/data/materials.ts
+0	213	src/app/falling-sand/engine.ts
+44	0	src/app/falling-sand/hooks/use-notebook.ts
+0	36	src/app/falling-sand/hooks/useCanvasHint.ts
+0	15	src/app/falling-sand/hooks/useIsMobileViewport.ts
+0	25	src/app/falling-sand/hooks/useKeyboardControls.ts
+0	9	src/app/falling-sand/hooks/useLatestRef.ts
+0	49	src/app/falling-sand/hooks/useSnapshotExport.ts
+0	23	src/app/falling-sand/hooks/useToast.ts
+0	59	src/app/falling-sand/hooks/useWorldStorage.ts
+79	0	src/app/falling-sand/lib/discoveries.ts
+0	249	src/app/falling-sand/lib/engine-config.ts
+229	0	src/app/falling-sand/lib/materials.ts
+0	45	src/app/falling-sand/lib/materials/frozen.ts
+0	69	src/app/falling-sand/lib/materials/gases.ts
+0	201	src/app/falling-sand/lib/materials/growth.ts
+0	150	src/app/falling-sand/lib/materials/heat.ts
+0	62	src/app/falling-sand/lib/materials/liquids.ts
+0	49	src/app/falling-sand/lib/materials/powders.ts
+62	88	src/app/falling-sand/lib/movement.ts
+115	0	src/app/falling-sand/lib/painter.ts
+73	101	src/app/falling-sand/lib/reactions.ts
+103	0	src/app/falling-sand/lib/rules/creatures.ts
+102	0	src/app/falling-sand/lib/rules/earth.ts
+123	0	src/app/falling-sand/lib/rules/growth.ts
+130	0	src/app/falling-sand/lib/rules/heat.ts
+71	0	src/app/falling-sand/lib/rules/weather.ts
+74	0	src/app/falling-sand/lib/saves.ts
+174	0	src/app/falling-sand/lib/scenes.ts
+0	68	src/app/falling-sand/lib/serialization.ts
+85	0	src/app/falling-sand/lib/shelf.ts
+70	0	src/app/falling-sand/lib/step.ts
+147	0	src/app/falling-sand/lib/tools.ts
+0	96	src/app/falling-sand/lib/world-edit.ts
+152	140	src/app/falling-sand/lib/world.ts
+170	141	src/app/falling-sand/page.tsx
+316	879	src/app/falling-sand/styles.module.css
+0	77	src/app/falling-sand/types.ts
+0	45	src/app/falling-sand/utils/createSnapshot.ts
+2	3	src/lib/websites.ts
+76	350	tests/falling-sand.interactions.smoke.spec.ts
+333	115	tests/unit/falling-sand.test.ts
+ delete mode 100644 src/app/falling-sand/FallingSandCanvas.tsx
+ delete mode 100644 src/app/falling-sand/components/ElementsPanel.tsx
+ delete mode 100644 src/app/falling-sand/components/SettingToggle.tsx
+ delete mode 100644 src/app/falling-sand/components/SettingsPanel.tsx
+ delete mode 100644 src/app/falling-sand/components/StatisticsPanel.tsx
+ delete mode 100644 src/app/falling-sand/components/Toolbox.tsx
+ delete mode 100644 src/app/falling-sand/components/WorldPanel.tsx
+ create mode 100644 src/app/falling-sand/components/notebook.tsx
+ create mode 100644 src/app/falling-sand/components/shelf.tsx
+ create mode 100644 src/app/falling-sand/components/swatch.tsx
+ create mode 100644 src/app/falling-sand/components/top-bar.tsx
+ create mode 100644 src/app/falling-sand/components/world-canvas.tsx
+ delete mode 100644 src/app/falling-sand/constants.ts
+ delete mode 100644 src/app/falling-sand/data/material-icons.ts
+ delete mode 100644 src/app/falling-sand/data/materials.ts
+ delete mode 100644 src/app/falling-sand/engine.ts
+ create mode 100644 src/app/falling-sand/hooks/use-notebook.ts
+ delete mode 100644 src/app/falling-sand/hooks/useCanvasHint.ts
+ delete mode 100644 src/app/falling-sand/hooks/useIsMobileViewport.ts
+ delete mode 100644 src/app/falling-sand/hooks/useKeyboardControls.ts
+ delete mode 100644 src/app/falling-sand/hooks/useLatestRef.ts
+ delete mode 100644 src/app/falling-sand/hooks/useSnapshotExport.ts
+ delete mode 100644 src/app/falling-sand/hooks/useToast.ts
+ delete mode 100644 src/app/falling-sand/hooks/useWorldStorage.ts
+ create mode 100644 src/app/falling-sand/lib/discoveries.ts
+ delete mode 100644 src/app/falling-sand/lib/engine-config.ts
+ create mode 100644 src/app/falling-sand/lib/materials.ts
+ delete mode 100644 src/app/falling-sand/lib/materials/frozen.ts
+ delete mode 100644 src/app/falling-sand/lib/materials/gases.ts
+ delete mode 100644 src/app/falling-sand/lib/materials/growth.ts
+ delete mode 100644 src/app/falling-sand/lib/materials/heat.ts
+ delete mode 100644 src/app/falling-sand/lib/materials/liquids.ts
+ delete mode 100644 src/app/falling-sand/lib/materials/powders.ts
+ create mode 100644 src/app/falling-sand/lib/painter.ts
+ create mode 100644 src/app/falling-sand/lib/rules/creatures.ts
+ create mode 100644 src/app/falling-sand/lib/rules/earth.ts
+ create mode 100644 src/app/falling-sand/lib/rules/growth.ts
+ create mode 100644 src/app/falling-sand/lib/rules/heat.ts
+ create mode 100644 src/app/falling-sand/lib/rules/weather.ts
+ create mode 100644 src/app/falling-sand/lib/saves.ts
+ create mode 100644 src/app/falling-sand/lib/scenes.ts
+ delete mode 100644 src/app/falling-sand/lib/serialization.ts
+ create mode 100644 src/app/falling-sand/lib/shelf.ts
+ create mode 100644 src/app/falling-sand/lib/step.ts
+ create mode 100644 src/app/falling-sand/lib/tools.ts
+ delete mode 100644 src/app/falling-sand/lib/world-edit.ts
+ delete mode 100644 src/app/falling-sand/types.ts
+ delete mode 100644 src/app/falling-sand/utils/createSnapshot.ts
+
+commit 54cda94
+Author: Aiden Carrera
+Date: 2026-12-26T04:20:14-06:00
+
+    Overhaul Boids Simulator with walls and a hawk
+
+0	222	src/app/boids-simulator/BoidsCanvas.tsx
+0	138	src/app/boids-simulator/components/ControlPanel.tsx
+0	30	src/app/boids-simulator/components/MetricsOverlay.tsx
+0	46	src/app/boids-simulator/components/PanelToggles.tsx
+0	60	src/app/boids-simulator/components/ParameterSliders.tsx
+0	68	src/app/boids-simulator/components/PresetPicker.tsx
+0	58	src/app/boids-simulator/components/SimulationActions.tsx
+0	24	src/app/boids-simulator/components/ToggleSwitch.tsx
+197	0	src/app/boids-simulator/components/flock-canvas.tsx
+172	0	src/app/boids-simulator/components/panel.tsx
+44	0	src/app/boids-simulator/components/slider.tsx
+50	0	src/app/boids-simulator/components/toolbar.tsx
+0	9	src/app/boids-simulator/constants.ts
+0	86	src/app/boids-simulator/data/parameters.ts
+0	45	src/app/boids-simulator/data/presets.ts
+18	0	src/app/boids-simulator/hooks/use-media-query.ts
+0	102	src/app/boids-simulator/hooks/useFlockSettings.ts
+0	15	src/app/boids-simulator/hooks/useIsMobileViewport.ts
+0	19	src/app/boids-simulator/hooks/useKeyboardControls.ts
+0	10	src/app/boids-simulator/hooks/useLatestRef.ts
+0	110	src/app/boids-simulator/hooks/usePersistentState.ts
+0	106	src/app/boids-simulator/hooks/usePointerControls.ts
+0	36	src/app/boids-simulator/hooks/useSnapshotExport.ts
+0	130	src/app/boids-simulator/lib/canvas-renderer.ts
+342	400	src/app/boids-simulator/lib/flock.ts
+0	15	src/app/boids-simulator/lib/geometry.ts
+67	0	src/app/boids-simulator/lib/grid.ts
+277	0	src/app/boids-simulator/lib/painter.ts
+0	75	src/app/boids-simulator/lib/palette.ts
+0	82	src/app/boids-simulator/lib/preferences.ts
+0	13	src/app/boids-simulator/lib/renderer.ts
+110	0	src/app/boids-simulator/lib/rules.ts
+79	0	src/app/boids-simulator/lib/settings.ts
+163	0	src/app/boids-simulator/lib/shaders.ts
+0	81	src/app/boids-simulator/lib/spatial-grid.ts
+0	83	src/app/boids-simulator/lib/steering.ts
+145	0	src/app/boids-simulator/lib/walls.ts
+0	692	src/app/boids-simulator/lib/webgl-renderer.ts
+138	117	src/app/boids-simulator/page.tsx
+316	498	src/app/boids-simulator/styles.module.css
+0	72	src/app/boids-simulator/types.ts
+2	2	src/lib/websites.ts
+71	180	tests/boids-simulator.interactions.smoke.spec.ts
+194	0	tests/unit/boids-simulator.test.ts
+ delete mode 100644 src/app/boids-simulator/BoidsCanvas.tsx
+ delete mode 100644 src/app/boids-simulator/components/ControlPanel.tsx
+ delete mode 100644 src/app/boids-simulator/components/MetricsOverlay.tsx
+ delete mode 100644 src/app/boids-simulator/components/PanelToggles.tsx
+ delete mode 100644 src/app/boids-simulator/components/ParameterSliders.tsx
+ delete mode 100644 src/app/boids-simulator/components/PresetPicker.tsx
+ delete mode 100644 src/app/boids-simulator/components/SimulationActions.tsx
+ delete mode 100644 src/app/boids-simulator/components/ToggleSwitch.tsx
+ create mode 100644 src/app/boids-simulator/components/flock-canvas.tsx
+ create mode 100644 src/app/boids-simulator/components/panel.tsx
+ create mode 100644 src/app/boids-simulator/components/slider.tsx
+ create mode 100644 src/app/boids-simulator/components/toolbar.tsx
+ delete mode 100644 src/app/boids-simulator/constants.ts
+ delete mode 100644 src/app/boids-simulator/data/parameters.ts
+ delete mode 100644 src/app/boids-simulator/data/presets.ts
+ create mode 100644 src/app/boids-simulator/hooks/use-media-query.ts
+ delete mode 100644 src/app/boids-simulator/hooks/useFlockSettings.ts
+ delete mode 100644 src/app/boids-simulator/hooks/useIsMobileViewport.ts
+ delete mode 100644 src/app/boids-simulator/hooks/useKeyboardControls.ts
+ delete mode 100644 src/app/boids-simulator/hooks/useLatestRef.ts
+ delete mode 100644 src/app/boids-simulator/hooks/usePersistentState.ts
+ delete mode 100644 src/app/boids-simulator/hooks/usePointerControls.ts
+ delete mode 100644 src/app/boids-simulator/hooks/useSnapshotExport.ts
+ delete mode 100644 src/app/boids-simulator/lib/canvas-renderer.ts
+ delete mode 100644 src/app/boids-simulator/lib/geometry.ts
+ create mode 100644 src/app/boids-simulator/lib/grid.ts
+ create mode 100644 src/app/boids-simulator/lib/painter.ts
+ delete mode 100644 src/app/boids-simulator/lib/palette.ts
+ delete mode 100644 src/app/boids-simulator/lib/preferences.ts
+ delete mode 100644 src/app/boids-simulator/lib/renderer.ts
+ create mode 100644 src/app/boids-simulator/lib/rules.ts
+ create mode 100644 src/app/boids-simulator/lib/settings.ts
+ create mode 100644 src/app/boids-simulator/lib/shaders.ts
+ delete mode 100644 src/app/boids-simulator/lib/spatial-grid.ts
+ delete mode 100644 src/app/boids-simulator/lib/steering.ts
+ create mode 100644 src/app/boids-simulator/lib/walls.ts
+ delete mode 100644 src/app/boids-simulator/lib/webgl-renderer.ts
+ delete mode 100644 src/app/boids-simulator/types.ts
+ create mode 100644 tests/unit/boids-simulator.test.ts
+
+commit 6366da1
+Author: Aiden Carrera
+Date: 2026-12-26T04:28:45-06:00
+
+    Overhaul Maze Generator with five shapes and colored paths
+
+-	-	public/fonts/m-plus-rounded-500-latin.woff2
+-	-	public/fonts/m-plus-rounded-800-latin.woff2
+195	0	src/app/maze-generator/components/board.tsx
+72	0	src/app/maze-generator/components/color-picker.tsx
+130	0	src/app/maze-generator/components/make-section.tsx
+39	0	src/app/maze-generator/components/path-slider.tsx
+92	0	src/app/maze-generator/components/printout.tsx
+57	0	src/app/maze-generator/components/shape-icon.tsx
+69	0	src/app/maze-generator/components/solve-section.tsx
+67	0	src/app/maze-generator/hooks/use-arrows.ts
+86	0	src/app/maze-generator/lib/colors.ts
+0	283	src/app/maze-generator/lib/draw.ts
+195	0	src/app/maze-generator/lib/labyrinth.ts
+71	403	src/app/maze-generator/lib/maze.ts
+151	0	src/app/maze-generator/lib/methods.ts
+281	0	src/app/maze-generator/lib/painter.ts
+128	0	src/app/maze-generator/lib/plans.ts
+102	0	src/app/maze-generator/lib/solvers.ts
+58	0	src/app/maze-generator/lib/walker.ts
+208	573	src/app/maze-generator/page.tsx
+331	388	src/app/maze-generator/styles.module.css
+5	3	src/lib/websites.ts
+136	19	tests/maze-generator.interactions.smoke.spec.ts
+160	108	tests/unit/maze.test.ts
+ create mode 100644 src/app/maze-generator/components/board.tsx
+ create mode 100644 src/app/maze-generator/components/color-picker.tsx
+ create mode 100644 src/app/maze-generator/components/make-section.tsx
+ create mode 100644 src/app/maze-generator/components/path-slider.tsx
+ create mode 100644 src/app/maze-generator/components/printout.tsx
+ create mode 100644 src/app/maze-generator/components/shape-icon.tsx
+ create mode 100644 src/app/maze-generator/components/solve-section.tsx
+ create mode 100644 src/app/maze-generator/hooks/use-arrows.ts
+ create mode 100644 src/app/maze-generator/lib/colors.ts
+ delete mode 100644 src/app/maze-generator/lib/draw.ts
+ create mode 100644 src/app/maze-generator/lib/labyrinth.ts
+ create mode 100644 src/app/maze-generator/lib/methods.ts
+ create mode 100644 src/app/maze-generator/lib/painter.ts
+ create mode 100644 src/app/maze-generator/lib/plans.ts
+ create mode 100644 src/app/maze-generator/lib/solvers.ts
+ create mode 100644 src/app/maze-generator/lib/walker.ts
+
+commit cc000ea
+Author: Aiden Carrera
+Date: 2026-12-26T04:39:03-06:00
+
+    Overhaul Style Pet with a 3D handheld and four games
+
+0	48	src/app/style-pet/components/console.tsx
+0	199	src/app/style-pet/components/controls.tsx
+0	382	src/app/style-pet/components/pet.tsx
+0	289	src/app/style-pet/components/screen.tsx
+0	166	src/app/style-pet/data/options.ts
+0	591	src/app/style-pet/hooks/use-pet.ts
+0	80	src/app/style-pet/lib/audio.ts
+20	0	src/app/style-pet/lib/buttons.ts
+57	0	src/app/style-pet/lib/catch.ts
+499	0	src/app/style-pet/lib/console.ts
+73	0	src/app/style-pet/lib/font.ts
+399	0	src/app/style-pet/lib/games/digger.ts
+17	0	src/app/style-pet/lib/games/game.ts
+92	0	src/app/style-pet/lib/games/index.ts
+429	0	src/app/style-pet/lib/games/pinball.ts
+224	0	src/app/style-pet/lib/games/tower.ts
+611	0	src/app/style-pet/lib/handheld/handheld.ts
+175	0	src/app/style-pet/lib/handheld/materials.ts
+555	0	src/app/style-pet/lib/handheld/model.ts
+37	0	src/app/style-pet/lib/handheld/spring.ts
+49	0	src/app/style-pet/lib/hints.ts
+164	0	src/app/style-pet/lib/lcd.ts
+72	0	src/app/style-pet/lib/pet-picture.ts
+494	0	src/app/style-pet/lib/pet-screen.ts
+46	0	src/app/style-pet/lib/pet-store.ts
+240	0	src/app/style-pet/lib/pet.ts
+44	0	src/app/style-pet/lib/rows.ts
+28	0	src/app/style-pet/lib/screen.ts
+292	0	src/app/style-pet/lib/sprites.ts
+155	0	src/app/style-pet/lib/synth.ts
+418	0	src/app/style-pet/lib/wardrobe.ts
+188	3	src/app/style-pet/page.tsx
+64	0	src/app/style-pet/styles.module.css
+0	69	src/app/style-pet/types.ts
+0	91	src/app/style-pet/utils/progress.ts
+4	4	src/lib/websites.ts
+75	0	tests/style-pet.interactions.smoke.spec.ts
+321	0	tests/unit/style-pet.test.ts
+ delete mode 100644 src/app/style-pet/components/console.tsx
+ delete mode 100644 src/app/style-pet/components/controls.tsx
+ delete mode 100644 src/app/style-pet/components/pet.tsx
+ delete mode 100644 src/app/style-pet/components/screen.tsx
+ delete mode 100644 src/app/style-pet/data/options.ts
+ delete mode 100644 src/app/style-pet/hooks/use-pet.ts
+ delete mode 100644 src/app/style-pet/lib/audio.ts
+ create mode 100644 src/app/style-pet/lib/buttons.ts
+ create mode 100644 src/app/style-pet/lib/catch.ts
+ create mode 100644 src/app/style-pet/lib/console.ts
+ create mode 100644 src/app/style-pet/lib/font.ts
+ create mode 100644 src/app/style-pet/lib/games/digger.ts
+ create mode 100644 src/app/style-pet/lib/games/game.ts
+ create mode 100644 src/app/style-pet/lib/games/index.ts
+ create mode 100644 src/app/style-pet/lib/games/pinball.ts
+ create mode 100644 src/app/style-pet/lib/games/tower.ts
+ create mode 100644 src/app/style-pet/lib/handheld/handheld.ts
+ create mode 100644 src/app/style-pet/lib/handheld/materials.ts
+ create mode 100644 src/app/style-pet/lib/handheld/model.ts
+ create mode 100644 src/app/style-pet/lib/handheld/spring.ts
+ create mode 100644 src/app/style-pet/lib/hints.ts
+ create mode 100644 src/app/style-pet/lib/lcd.ts
+ create mode 100644 src/app/style-pet/lib/pet-picture.ts
+ create mode 100644 src/app/style-pet/lib/pet-screen.ts
+ create mode 100644 src/app/style-pet/lib/pet-store.ts
+ create mode 100644 src/app/style-pet/lib/pet.ts
+ create mode 100644 src/app/style-pet/lib/rows.ts
+ create mode 100644 src/app/style-pet/lib/screen.ts
+ create mode 100644 src/app/style-pet/lib/sprites.ts
+ create mode 100644 src/app/style-pet/lib/synth.ts
+ create mode 100644 src/app/style-pet/lib/wardrobe.ts
+ create mode 100644 src/app/style-pet/styles.module.css
+ delete mode 100644 src/app/style-pet/types.ts
+ delete mode 100644 src/app/style-pet/utils/progress.ts
+ create mode 100644 tests/style-pet.interactions.smoke.spec.ts
+ create mode 100644 tests/unit/style-pet.test.ts
+
+commit b5db824
+Author: Aiden Carrera
+Date: 2026-12-26T13:02:41-06:00
+
+    Overhaul 2048 by letting the computer play
+
+157	0	src/app/2048/lib/eyes.ts
+68	101	src/app/2048/lib/game.ts
+41	0	src/app/2048/lib/looks.ts
+1081	0	src/app/2048/lib/scene.ts
+82	0	src/app/2048/lib/sound.ts
+54	48	src/app/2048/lib/store.ts
+80	0	src/app/2048/lib/think.ts
+349	216	src/app/2048/page.tsx
+232	248	src/app/2048/styles.module.css
+4	4	src/lib/websites.ts
+82	30	tests/2048.interactions.smoke.spec.ts
+114	92	tests/unit/2048.test.ts
+ create mode 100644 src/app/2048/lib/eyes.ts
+ create mode 100644 src/app/2048/lib/looks.ts
+ create mode 100644 src/app/2048/lib/scene.ts
+ create mode 100644 src/app/2048/lib/sound.ts
+ create mode 100644 src/app/2048/lib/think.ts
+
+commit 88a18ca
+Author: Aiden Carrera
+Date: 2026-12-26T13:54:23-06:00
+
+    Overhaul Typing Racer with a 3D drive through a rainy city
+
+1	0	README.md
+1	0	package.json
+5	0	public/typing-racer/CREDITS.txt
+-	-	public/typing-racer/cyberpunk.mp3
+-	-	public/typing-racer/signs.webp
+597	0	scripts/typing-racer-signs/index.html
+45	0	scripts/typing-racer-signs/render.ts
+0	85	src/app/typing-racer/components/active-state.tsx
+11	38	src/app/typing-racer/components/car.tsx
+73	0	src/app/typing-racer/components/city.tsx
+0	31	src/app/typing-racer/components/countdown-panel.tsx
+0	23	src/app/typing-racer/components/header.tsx
+0	59	src/app/typing-racer/components/input-panel.tsx
+48	0	src/app/typing-racer/components/logo.tsx
+0	61	src/app/typing-racer/components/main.tsx
+76	71	src/app/typing-racer/components/menu.tsx
+0	40	src/app/typing-racer/components/passage-text.tsx
+0	117	src/app/typing-racer/components/racetrack.tsx
+52	102	src/app/typing-racer/components/results.tsx
+0	71	src/app/typing-racer/components/stats-panel.tsx
+55	0	src/app/typing-racer/components/text-panel.tsx
+45	0	src/app/typing-racer/components/track.tsx
+0	10	src/app/typing-racer/data/passages.ts
+0	52	src/app/typing-racer/data/race-config.ts
+0	32	src/app/typing-racer/hooks/use-high-score.ts
+57	0	src/app/typing-racer/hooks/use-music.ts
+84	168	src/app/typing-racer/hooks/use-race.ts
+18	0	src/app/typing-racer/lib/beep.ts
+31	0	src/app/typing-racer/lib/best.ts
+172	0	src/app/typing-racer/lib/city/buildings.ts
+440	0	src/app/typing-racer/lib/city/car.ts
+192	0	src/app/typing-racer/lib/city/road.ts
+108	0	src/app/typing-racer/lib/city/shared.ts
+209	0	src/app/typing-racer/lib/city/signs.ts
+61	0	src/app/typing-racer/lib/city/sky.ts
+303	0	src/app/typing-racer/lib/city/stage.ts
+134	0	src/app/typing-racer/lib/city/weather.ts
+26	0	src/app/typing-racer/lib/passages.ts
+68	0	src/app/typing-racer/lib/race.ts
+164	4	src/app/typing-racer/page.tsx
+591	162	src/app/typing-racer/styles.module.css
+0	26	src/app/typing-racer/types.ts
+0	41	src/app/typing-racer/utils/audio.ts
+0	104	src/app/typing-racer/utils/race.ts
+3	3	src/lib/websites.ts
+78	0	tests/typing-racer.interactions.smoke.spec.ts
+87	0	tests/unit/typing-racer.test.ts
+ create mode 100644 public/typing-racer/CREDITS.txt
+ create mode 100644 public/typing-racer/cyberpunk.mp3
+ create mode 100644 public/typing-racer/signs.webp
+ create mode 100644 scripts/typing-racer-signs/index.html
+ create mode 100644 scripts/typing-racer-signs/render.ts
+ delete mode 100644 src/app/typing-racer/components/active-state.tsx
+ create mode 100644 src/app/typing-racer/components/city.tsx
+ delete mode 100644 src/app/typing-racer/components/countdown-panel.tsx
+ delete mode 100644 src/app/typing-racer/components/header.tsx
+ delete mode 100644 src/app/typing-racer/components/input-panel.tsx
+ create mode 100644 src/app/typing-racer/components/logo.tsx
+ delete mode 100644 src/app/typing-racer/components/main.tsx
+ delete mode 100644 src/app/typing-racer/components/passage-text.tsx
+ delete mode 100644 src/app/typing-racer/components/racetrack.tsx
+ delete mode 100644 src/app/typing-racer/components/stats-panel.tsx
+ create mode 100644 src/app/typing-racer/components/text-panel.tsx
+ create mode 100644 src/app/typing-racer/components/track.tsx
+ delete mode 100644 src/app/typing-racer/data/passages.ts
+ delete mode 100644 src/app/typing-racer/data/race-config.ts
+ delete mode 100644 src/app/typing-racer/hooks/use-high-score.ts
+ create mode 100644 src/app/typing-racer/hooks/use-music.ts
+ create mode 100644 src/app/typing-racer/lib/beep.ts
+ create mode 100644 src/app/typing-racer/lib/best.ts
+ create mode 100644 src/app/typing-racer/lib/city/buildings.ts
+ create mode 100644 src/app/typing-racer/lib/city/car.ts
+ create mode 100644 src/app/typing-racer/lib/city/road.ts
+ create mode 100644 src/app/typing-racer/lib/city/shared.ts
+ create mode 100644 src/app/typing-racer/lib/city/signs.ts
+ create mode 100644 src/app/typing-racer/lib/city/sky.ts
+ create mode 100644 src/app/typing-racer/lib/city/stage.ts
+ create mode 100644 src/app/typing-racer/lib/city/weather.ts
+ create mode 100644 src/app/typing-racer/lib/passages.ts
+ create mode 100644 src/app/typing-racer/lib/race.ts
+ delete mode 100644 src/app/typing-racer/types.ts
+ delete mode 100644 src/app/typing-racer/utils/audio.ts
+ delete mode 100644 src/app/typing-racer/utils/race.ts
+ create mode 100644 tests/typing-racer.interactions.smoke.spec.ts
+ create mode 100644 tests/unit/typing-racer.test.ts
+
+commit 377e129
+Author: Aiden Carrera
+Date: 2026-12-26T14:22:30-06:00
+
+    Add Currency Creator with engraved banknotes to inspect
+
+23	0	public/currency-creator/CREDITS.txt
+-	-	public/currency-creator/cat.webp
+-	-	public/currency-creator/cow.webp
+-	-	public/currency-creator/duck.webp
+-	-	public/currency-creator/fox.webp
+-	-	public/currency-creator/owl.webp
+-	-	public/fonts/chonburi-400-latin.woff2
+-	-	public/fonts/diplomata-400-latin.woff2
+93	0	public/fonts/licenses/chonburi.txt
+93	0	public/fonts/licenses/diplomata.txt
+28	0	src/app/currency-creator/components/blank.tsx
+195	0	src/app/currency-creator/components/note-canvas.tsx
+80	0	src/app/currency-creator/components/pattern-sliders.tsx
+105	0	src/app/currency-creator/components/photo-frame.tsx
+47	0	src/app/currency-creator/hooks/use-face-map.ts
+68	0	src/app/currency-creator/hooks/use-note.ts
+8	0	src/app/currency-creator/layout.tsx
+356	0	src/app/currency-creator/lib/artwork.ts
+110	0	src/app/currency-creator/lib/face.ts
+47	0	src/app/currency-creator/lib/guilloche.ts
+56	0	src/app/currency-creator/lib/inks.ts
+365	0	src/app/currency-creator/lib/note-scene.ts
+154	0	src/app/currency-creator/lib/note.ts
+186	0	src/app/currency-creator/lib/shaders.ts
+15	0	src/app/currency-creator/lib/spring.ts
+267	0	src/app/currency-creator/page.tsx
+330	0	src/app/currency-creator/styles.module.css
+13	0	src/lib/websites.ts
+118	0	tests/currency-creator.interactions.smoke.spec.ts
+104	0	tests/unit/currency-creator.test.ts
+ create mode 100644 public/currency-creator/CREDITS.txt
+ create mode 100644 public/currency-creator/cat.webp
+ create mode 100644 public/currency-creator/cow.webp
+ create mode 100644 public/currency-creator/duck.webp
+ create mode 100644 public/currency-creator/fox.webp
+ create mode 100644 public/currency-creator/owl.webp
+ create mode 100644 public/fonts/chonburi-400-latin.woff2
+ create mode 100644 public/fonts/diplomata-400-latin.woff2
+ create mode 100644 public/fonts/licenses/chonburi.txt
+ create mode 100644 public/fonts/licenses/diplomata.txt
+ create mode 100644 src/app/currency-creator/components/blank.tsx
+ create mode 100644 src/app/currency-creator/components/note-canvas.tsx
+ create mode 100644 src/app/currency-creator/components/pattern-sliders.tsx
+ create mode 100644 src/app/currency-creator/components/photo-frame.tsx
+ create mode 100644 src/app/currency-creator/hooks/use-face-map.ts
+ create mode 100644 src/app/currency-creator/hooks/use-note.ts
+ create mode 100644 src/app/currency-creator/layout.tsx
+ create mode 100644 src/app/currency-creator/lib/artwork.ts
+ create mode 100644 src/app/currency-creator/lib/face.ts
+ create mode 100644 src/app/currency-creator/lib/guilloche.ts
+ create mode 100644 src/app/currency-creator/lib/inks.ts
+ create mode 100644 src/app/currency-creator/lib/note-scene.ts
+ create mode 100644 src/app/currency-creator/lib/note.ts
+ create mode 100644 src/app/currency-creator/lib/shaders.ts
+ create mode 100644 src/app/currency-creator/lib/spring.ts
+ create mode 100644 src/app/currency-creator/page.tsx
+ create mode 100644 src/app/currency-creator/styles.module.css
+ create mode 100644 tests/currency-creator.interactions.smoke.spec.ts
+ create mode 100644 tests/unit/currency-creator.test.ts
+
+commit ab1dec7
+Author: Aiden Carrera
+Date: 2026-12-26T14:25:35-06:00
+
+    Update README testing and command sections
+
+4	2	README.md
+
+commit 7d42351
+Author: Aiden Carrera
+Date: 2026-12-26T22:40:24-06:00
+
+    Overhaul Beat Maker with a full beat studio
+
+-	-	public/beat-maker/808/808.wav
+-	-	public/beat-maker/808/clap.wav
+-	-	public/beat-maker/808/cowbell.wav
+-	-	public/beat-maker/808/cy7500.wav
+-	-	public/beat-maker/808/hi-hat.wav
+-	-	public/beat-maker/808/kick.wav
+-	-	public/beat-maker/808/open-hat.wav
+-	-	public/beat-maker/808/perc.wav
+-	-	public/beat-maker/808/ride.wav
+-	-	public/beat-maker/808/snare.wav
+-	-	public/beat-maker/EDM/808.wav
+-	-	public/beat-maker/EDM/clap.wav
+-	-	public/beat-maker/EDM/cowbell.wav
+-	-	public/beat-maker/EDM/hi-hat.wav
+-	-	public/beat-maker/EDM/kick.wav
+-	-	public/beat-maker/EDM/open-hat.wav
+-	-	public/beat-maker/EDM/perc.wav
+-	-	public/beat-maker/EDM/ride.wav
+-	-	public/beat-maker/EDM/snare.wav
+-	-	public/beat-maker/House/808.wav
+-	-	public/beat-maker/House/clap.wav
+-	-	public/beat-maker/House/cowbell.wav
+-	-	public/beat-maker/House/hi-hat.wav
+-	-	public/beat-maker/House/kick.wav
+-	-	public/beat-maker/House/open-hat.wav
+-	-	public/beat-maker/House/perc.wav
+-	-	public/beat-maker/House/ride.wav
+-	-	public/beat-maker/House/snare.wav
+131	0	public/beat-maker/LICENSES.md
+-	-	public/beat-maker/Trap/808.wav
+-	-	public/beat-maker/Trap/clap.wav
+-	-	public/beat-maker/Trap/cowbell.wav
+-	-	public/beat-maker/Trap/hi-hat.wav
+-	-	public/beat-maker/Trap/kick.wav
+-	-	public/beat-maker/Trap/open-hat.wav
+-	-	public/beat-maker/Trap/perc.wav
+-	-	public/beat-maker/Trap/ride.wav
+-	-	public/beat-maker/Trap/snare.wav
+-	-	public/beat-maker/bass-808-blown.flac
+-	-	public/beat-maker/bass-808-clean.flac
+-	-	public/beat-maker/bass-808-short.flac
+-	-	public/beat-maker/bass-808-warm.flac
+-	-	public/beat-maker/bass-acid.flac
+-	-	public/beat-maker/bass-flatwound.flac
+-	-	public/beat-maker/bass-fm-house.flac
+-	-	public/beat-maker/bass-log-drum.flac
+-	-	public/beat-maker/bass-pluck.flac
+-	-	public/beat-maker/bass-reese.flac
+-	-	public/beat-maker/bass-upright.flac
+-	-	public/beat-maker/clap-808.flac
+-	-	public/beat-maker/clap-909.flac
+-	-	public/beat-maker/clap-back-room.flac
+-	-	public/beat-maker/clap-bare-hands.flac
+-	-	public/beat-maker/clap-finger-snap.flac
+-	-	public/beat-maker/clap-wide-trap.flac
+-	-	public/beat-maker/cymbal-909-ride.flac
+-	-	public/beat-maker/cymbal-bright-crash.flac
+-	-	public/beat-maker/cymbal-electric-crash.flac
+-	-	public/beat-maker/cymbal-noise-crash.flac
+-	-	public/beat-maker/cymbal-paper-splash.flac
+-	-	public/beat-maker/cymbal-ride-bell.flac
+-	-	public/beat-maker/cymbal-ride-tip.flac
+-	-	public/beat-maker/fx-downlifter.flac
+-	-	public/beat-maker/fx-impact.flac
+-	-	public/beat-maker/fx-laser.flac
+-	-	public/beat-maker/fx-porch-rain.flac
+-	-	public/beat-maker/fx-power-down.flac
+-	-	public/beat-maker/fx-record-scratch.flac
+-	-	public/beat-maker/fx-reverse-crash.flac
+-	-	public/beat-maker/fx-riser.flac
+-	-	public/beat-maker/fx-vinyl-crackle.flac
+-	-	public/beat-maker/fx-vox-chop.flac
+-	-	public/beat-maker/hat-808-closed.flac
+-	-	public/beat-maker/hat-808-open.flac
+-	-	public/beat-maker/hat-909-closed.flac
+-	-	public/beat-maker/hat-909-open.flac
+-	-	public/beat-maker/hat-crushed-tin.flac
+-	-	public/beat-maker/hat-dusty.flac
+-	-	public/beat-maker/hat-half-open.flac
+-	-	public/beat-maker/hat-loose-sizzle.flac
+-	-	public/beat-maker/hat-needle.flac
+-	-	public/beat-maker/hat-open-wash.flac
+-	-	public/beat-maker/hat-sizzle.flac
+-	-	public/beat-maker/hat-tight-tick.flac
+-	-	public/beat-maker/hat-trap-crisp.flac
+-	-	public/beat-maker/keys-breath-flute.flac
+-	-	public/beat-maker/keys-chamber-strings.flac
+-	-	public/beat-maker/keys-choir-ah.flac
+-	-	public/beat-maker/keys-choir.flac
+-	-	public/beat-maker/keys-dark-strings.flac
+-	-	public/beat-maker/keys-electric-piano.flac
+-	-	public/beat-maker/keys-felt-upright.flac
+-	-	public/beat-maker/keys-flatwound-guitar.flac
+-	-	public/beat-maker/keys-glass-pluck.flac
+-	-	public/beat-maker/keys-house-organ.flac
+-	-	public/beat-maker/keys-lofi-piano.flac
+-	-	public/beat-maker/keys-music-box.flac
+-	-	public/beat-maker/keys-muted-trumpet.flac
+-	-	public/beat-maker/keys-soft-vibes.flac
+-	-	public/beat-maker/keys-square-lead.flac
+-	-	public/beat-maker/keys-strings.flac
+-	-	public/beat-maker/keys-supersaw.flac
+-	-	public/beat-maker/keys-thumb-piano.flac
+-	-	public/beat-maker/keys-toy-chime.flac
+-	-	public/beat-maker/keys-trap-bell.flac
+-	-	public/beat-maker/keys-warm-pad.flac
+-	-	public/beat-maker/keys-wood-marimba.flac
+-	-	public/beat-maker/kick-808-boom.flac
+-	-	public/beat-maker/kick-808-punch.flac
+-	-	public/beat-maker/kick-909-thump.flac
+-	-	public/beat-maker/kick-box-knock.flac
+-	-	public/beat-maker/kick-deep-house.flac
+-	-	public/beat-maker/kick-drill-tight.flac
+-	-	public/beat-maker/kick-dusty-crate.flac
+-	-	public/beat-maker/kick-felt-thump.flac
+-	-	public/beat-maker/kick-loading-dock.flac
+-	-	public/beat-maker/kick-memphis.flac
+-	-	public/beat-maker/kick-tight-oak.flac
+-	-	public/beat-maker/kick-trap-punch.flac
+-	-	public/beat-maker/kick-warehouse.flac
+-	-	public/beat-maker/perc-808-clave.flac
+-	-	public/beat-maker/perc-808-cowbell.flac
+-	-	public/beat-maker/perc-808-rim.flac
+-	-	public/beat-maker/perc-body-slap.flac
+-	-	public/beat-maker/perc-bongo-pop.flac
+-	-	public/beat-maker/perc-cash-drawer.flac
+-	-	public/beat-maker/perc-clave.flac
+-	-	public/beat-maker/perc-conga-high.flac
+-	-	public/beat-maker/perc-conga-low.flac
+-	-	public/beat-maker/perc-cowbell.flac
+-	-	public/beat-maker/perc-droplet.flac
+-	-	public/beat-maker/perc-glass-ping.flac
+-	-	public/beat-maker/perc-high-conga.flac
+-	-	public/beat-maker/perc-low-tom.flac
+-	-	public/beat-maker/perc-metal-hit.flac
+-	-	public/beat-maker/perc-shaker-push.flac
+-	-	public/beat-maker/perc-tambourine.flac
+-	-	public/beat-maker/perc-tom-high.flac
+-	-	public/beat-maker/perc-tom-low.flac
+-	-	public/beat-maker/perc-triangle.flac
+-	-	public/beat-maker/perc-woodblock.flac
+-	-	public/beat-maker/perc-zap.flac
+-	-	public/beat-maker/snare-808.flac
+-	-	public/beat-maker/snare-909.flac
+-	-	public/beat-maker/snare-brush-tap.flac
+-	-	public/beat-maker/snare-crisp-maple.flac
+-	-	public/beat-maker/snare-drill.flac
+-	-	public/beat-maker/snare-electro.flac
+-	-	public/beat-maker/snare-fat-parlor.flac
+-	-	public/beat-maker/snare-garage.flac
+-	-	public/beat-maker/snare-gravel-crunch.flac
+-	-	public/beat-maker/snare-piccolo-snap.flac
+-	-	public/beat-maker/snare-side-stick.flac
+-	-	public/beat-maker/snare-trap.flac
+0	50	src/app/api/beat-maker/kits/route.ts
+0	343	src/app/beat-maker/components/bass-piano-roll.tsx
+0	102	src/app/beat-maker/components/beat-maker-studio.tsx
+126	0	src/app/beat-maker/components/bench.module.css
+158	0	src/app/beat-maker/components/bench.tsx
+265	0	src/app/beat-maker/components/browser.module.css
+249	0	src/app/beat-maker/components/browser.tsx
+60	0	src/app/beat-maker/components/clip-preview.tsx
+82	0	src/app/beat-maker/components/export-dialog.module.css
+150	0	src/app/beat-maker/components/export-dialog.tsx
+52	0	src/app/beat-maker/components/fader.module.css
+54	0	src/app/beat-maker/components/fader.tsx
+0	73	src/app/beat-maker/components/instrument-icon.tsx
+93	0	src/app/beat-maker/components/jam.module.css
+82	0	src/app/beat-maker/components/jam.tsx
+62	0	src/app/beat-maker/components/knob.module.css
+91	0	src/app/beat-maker/components/knob.tsx
+85	0	src/app/beat-maker/components/menu.module.css
+0	166	src/app/beat-maker/components/mixer-channel-strip.tsx
+150	0	src/app/beat-maker/components/mixer.module.css
+131	122	src/app/beat-maker/components/mixer.tsx
+125	0	src/app/beat-maker/components/note-lane.tsx
+241	0	src/app/beat-maker/components/notes.module.css
+256	0	src/app/beat-maker/components/notes.tsx
+212	0	src/app/beat-maker/components/pads.module.css
+208	0	src/app/beat-maker/components/pads.tsx
+56	0	src/app/beat-maker/components/playhead.tsx
+132	0	src/app/beat-maker/components/rack-bar.module.css
+315	0	src/app/beat-maker/components/rack-bar.tsx
+289	0	src/app/beat-maker/components/rack.module.css
+91	0	src/app/beat-maker/components/rack.tsx
+0	204	src/app/beat-maker/components/sequencer-grid.tsx
+107	0	src/app/beat-maker/components/song.module.css
+81	0	src/app/beat-maker/components/song.tsx
+213	0	src/app/beat-maker/components/sound-panel.module.css
+254	0	src/app/beat-maker/components/sound-panel.tsx
+209	0	src/app/beat-maker/components/start-screen.module.css
+145	0	src/app/beat-maker/components/start-screen.tsx
+82	0	src/app/beat-maker/components/step-pads.tsx
+137	0	src/app/beat-maker/components/steps.module.css
+75	0	src/app/beat-maker/components/steps.tsx
+0	238	src/app/beat-maker/components/studio-toolbar.tsx
+127	0	src/app/beat-maker/components/studio.module.css
+113	0	src/app/beat-maker/components/studio.tsx
+55	0	src/app/beat-maker/components/tempo.tsx
+103	0	src/app/beat-maker/components/track-header.tsx
+121	0	src/app/beat-maker/components/track-menu.tsx
+303	0	src/app/beat-maker/components/transport.module.css
+223	0	src/app/beat-maker/components/transport.tsx
+0	71	src/app/beat-maker/components/vertical-fader.tsx
+126	0	src/app/beat-maker/components/waveform.tsx
+90	0	src/app/beat-maker/components/workspace.tsx
+0	155	src/app/beat-maker/constants.ts
+30	0	src/app/beat-maker/engine/[file]/route.ts
+143	0	src/app/beat-maker/engine/channel.ts
+34	0	src/app/beat-maker/engine/delay-line.ts
+46	0	src/app/beat-maker/engine/echo.ts
+319	0	src/app/beat-maker/engine/engine.ts
+36	0	src/app/beat-maker/engine/filter.ts
+49	0	src/app/beat-maker/engine/master.ts
+211	0	src/app/beat-maker/engine/punch.ts
+89	0	src/app/beat-maker/engine/reverb.ts
+154	0	src/app/beat-maker/engine/sequencer.ts
+42	0	src/app/beat-maker/engine/timing.ts
+187	0	src/app/beat-maker/engine/voice.ts
+42	0	src/app/beat-maker/engine/worklet.ts
+45	0	src/app/beat-maker/hooks/use-autosave.ts
+0	504	src/app/beat-maker/hooks/use-beat-maker-controller.ts
+74	0	src/app/beat-maker/hooks/use-drag-value.ts
+56	0	src/app/beat-maker/hooks/use-drop.ts
+16	0	src/app/beat-maker/hooks/use-frame.ts
+98	0	src/app/beat-maker/hooks/use-history.ts
+34	0	src/app/beat-maker/hooks/use-levels.ts
+100	0	src/app/beat-maker/hooks/use-library.ts
+17	0	src/app/beat-maker/hooks/use-media-query.ts
+56	0	src/app/beat-maker/hooks/use-microphone.ts
+242	0	src/app/beat-maker/hooks/use-note-gesture.ts
+76	0	src/app/beat-maker/hooks/use-recorder.ts
+12	0	src/app/beat-maker/hooks/use-report.ts
+91	0	src/app/beat-maker/hooks/use-section-drag.ts
+32	0	src/app/beat-maker/hooks/use-shortcuts.ts
+187	0	src/app/beat-maker/hooks/use-step-gesture.ts
+23	0	src/app/beat-maker/hooks/use-struck-notes.ts
+215	0	src/app/beat-maker/hooks/use-studio.tsx
+0	573	src/app/beat-maker/lib/audio-engine.ts
+10	0	src/app/beat-maker/lib/audio-session.ts
+93	0	src/app/beat-maker/lib/beat.ts
+119	0	src/app/beat-maker/lib/built-in-sounds.ts
+49	0	src/app/beat-maker/lib/chops.ts
+15	0	src/app/beat-maker/lib/colors.ts
+217	0	src/app/beat-maker/lib/dice.ts
+265	0	src/app/beat-maker/lib/edits.ts
+43	0	src/app/beat-maker/lib/notation.ts
+227	0	src/app/beat-maker/lib/player.ts
+50	0	src/app/beat-maker/lib/render.ts
+61	0	src/app/beat-maker/lib/scales.ts
+43	0	src/app/beat-maker/lib/sounds.ts
+843	0	src/app/beat-maker/lib/starters.ts
+67	0	src/app/beat-maker/lib/store.ts
+66	0	src/app/beat-maker/lib/tracks.ts
+94	0	src/app/beat-maker/lib/uploads.ts
+39	0	src/app/beat-maker/lib/wav.ts
+12	4	src/app/beat-maker/page.tsx
+0	134	src/app/beat-maker/presets.ts
+0	171	src/app/beat-maker/studio.module.css
+0	24	src/app/beat-maker/types.ts
+4	4	src/lib/websites.ts
+279	0	tests/beat-maker.interactions.smoke.spec.ts
+549	0	tests/unit/beat-maker.test.ts
+ delete mode 100644 public/beat-maker/808/808.wav
+ delete mode 100644 public/beat-maker/808/clap.wav
+ delete mode 100644 public/beat-maker/808/cowbell.wav
+ delete mode 100644 public/beat-maker/808/cy7500.wav
+ delete mode 100644 public/beat-maker/808/hi-hat.wav
+ delete mode 100644 public/beat-maker/808/kick.wav
+ delete mode 100644 public/beat-maker/808/open-hat.wav
+ delete mode 100644 public/beat-maker/808/perc.wav
+ delete mode 100644 public/beat-maker/808/ride.wav
+ delete mode 100644 public/beat-maker/808/snare.wav
+ delete mode 100644 public/beat-maker/EDM/808.wav
+ delete mode 100644 public/beat-maker/EDM/clap.wav
+ delete mode 100644 public/beat-maker/EDM/cowbell.wav
+ delete mode 100644 public/beat-maker/EDM/hi-hat.wav
+ delete mode 100644 public/beat-maker/EDM/kick.wav
+ delete mode 100644 public/beat-maker/EDM/open-hat.wav
+ delete mode 100644 public/beat-maker/EDM/perc.wav
+ delete mode 100644 public/beat-maker/EDM/ride.wav
+ delete mode 100644 public/beat-maker/EDM/snare.wav
+ delete mode 100644 public/beat-maker/House/808.wav
+ delete mode 100644 public/beat-maker/House/clap.wav
+ delete mode 100644 public/beat-maker/House/cowbell.wav
+ delete mode 100644 public/beat-maker/House/hi-hat.wav
+ delete mode 100644 public/beat-maker/House/kick.wav
+ delete mode 100644 public/beat-maker/House/open-hat.wav
+ delete mode 100644 public/beat-maker/House/perc.wav
+ delete mode 100644 public/beat-maker/House/ride.wav
+ delete mode 100644 public/beat-maker/House/snare.wav
+ create mode 100644 public/beat-maker/LICENSES.md
+ delete mode 100644 public/beat-maker/Trap/808.wav
+ delete mode 100644 public/beat-maker/Trap/clap.wav
+ delete mode 100644 public/beat-maker/Trap/cowbell.wav
+ delete mode 100644 public/beat-maker/Trap/hi-hat.wav
+ delete mode 100644 public/beat-maker/Trap/kick.wav
+ delete mode 100644 public/beat-maker/Trap/open-hat.wav
+ delete mode 100644 public/beat-maker/Trap/perc.wav
+ delete mode 100644 public/beat-maker/Trap/ride.wav
+ delete mode 100644 public/beat-maker/Trap/snare.wav
+ create mode 100644 public/beat-maker/bass-808-blown.flac
+ create mode 100644 public/beat-maker/bass-808-clean.flac
+ create mode 100644 public/beat-maker/bass-808-short.flac
+ create mode 100644 public/beat-maker/bass-808-warm.flac
+ create mode 100644 public/beat-maker/bass-acid.flac
+ create mode 100644 public/beat-maker/bass-flatwound.flac
+ create mode 100644 public/beat-maker/bass-fm-house.flac
+ create mode 100644 public/beat-maker/bass-log-drum.flac
+ create mode 100644 public/beat-maker/bass-pluck.flac
+ create mode 100644 public/beat-maker/bass-reese.flac
+ create mode 100644 public/beat-maker/bass-upright.flac
+ create mode 100644 public/beat-maker/clap-808.flac
+ create mode 100644 public/beat-maker/clap-909.flac
+ create mode 100644 public/beat-maker/clap-back-room.flac
+ create mode 100644 public/beat-maker/clap-bare-hands.flac
+ create mode 100644 public/beat-maker/clap-finger-snap.flac
+ create mode 100644 public/beat-maker/clap-wide-trap.flac
+ create mode 100644 public/beat-maker/cymbal-909-ride.flac
+ create mode 100644 public/beat-maker/cymbal-bright-crash.flac
+ create mode 100644 public/beat-maker/cymbal-electric-crash.flac
+ create mode 100644 public/beat-maker/cymbal-noise-crash.flac
+ create mode 100644 public/beat-maker/cymbal-paper-splash.flac
+ create mode 100644 public/beat-maker/cymbal-ride-bell.flac
+ create mode 100644 public/beat-maker/cymbal-ride-tip.flac
+ create mode 100644 public/beat-maker/fx-downlifter.flac
+ create mode 100644 public/beat-maker/fx-impact.flac
+ create mode 100644 public/beat-maker/fx-laser.flac
+ create mode 100644 public/beat-maker/fx-porch-rain.flac
+ create mode 100644 public/beat-maker/fx-power-down.flac
+ create mode 100644 public/beat-maker/fx-record-scratch.flac
+ create mode 100644 public/beat-maker/fx-reverse-crash.flac
+ create mode 100644 public/beat-maker/fx-riser.flac
+ create mode 100644 public/beat-maker/fx-vinyl-crackle.flac
+ create mode 100644 public/beat-maker/fx-vox-chop.flac
+ create mode 100644 public/beat-maker/hat-808-closed.flac
+ create mode 100644 public/beat-maker/hat-808-open.flac
+ create mode 100644 public/beat-maker/hat-909-closed.flac
+ create mode 100644 public/beat-maker/hat-909-open.flac
+ create mode 100644 public/beat-maker/hat-crushed-tin.flac
+ create mode 100644 public/beat-maker/hat-dusty.flac
+ create mode 100644 public/beat-maker/hat-half-open.flac
+ create mode 100644 public/beat-maker/hat-loose-sizzle.flac
+ create mode 100644 public/beat-maker/hat-needle.flac
+ create mode 100644 public/beat-maker/hat-open-wash.flac
+ create mode 100644 public/beat-maker/hat-sizzle.flac
+ create mode 100644 public/beat-maker/hat-tight-tick.flac
+ create mode 100644 public/beat-maker/hat-trap-crisp.flac
+ create mode 100644 public/beat-maker/keys-breath-flute.flac
+ create mode 100644 public/beat-maker/keys-chamber-strings.flac
+ create mode 100644 public/beat-maker/keys-choir-ah.flac
+ create mode 100644 public/beat-maker/keys-choir.flac
+ create mode 100644 public/beat-maker/keys-dark-strings.flac
+ create mode 100644 public/beat-maker/keys-electric-piano.flac
+ create mode 100644 public/beat-maker/keys-felt-upright.flac
+ create mode 100644 public/beat-maker/keys-flatwound-guitar.flac
+ create mode 100644 public/beat-maker/keys-glass-pluck.flac
+ create mode 100644 public/beat-maker/keys-house-organ.flac
+ create mode 100644 public/beat-maker/keys-lofi-piano.flac
+ create mode 100644 public/beat-maker/keys-music-box.flac
+ create mode 100644 public/beat-maker/keys-muted-trumpet.flac
+ create mode 100644 public/beat-maker/keys-soft-vibes.flac
+ create mode 100644 public/beat-maker/keys-square-lead.flac
+ create mode 100644 public/beat-maker/keys-strings.flac
+ create mode 100644 public/beat-maker/keys-supersaw.flac
+ create mode 100644 public/beat-maker/keys-thumb-piano.flac
+ create mode 100644 public/beat-maker/keys-toy-chime.flac
+ create mode 100644 public/beat-maker/keys-trap-bell.flac
+ create mode 100644 public/beat-maker/keys-warm-pad.flac
+ create mode 100644 public/beat-maker/keys-wood-marimba.flac
+ create mode 100644 public/beat-maker/kick-808-boom.flac
+ create mode 100644 public/beat-maker/kick-808-punch.flac
+ create mode 100644 public/beat-maker/kick-909-thump.flac
+ create mode 100644 public/beat-maker/kick-box-knock.flac
+ create mode 100644 public/beat-maker/kick-deep-house.flac
+ create mode 100644 public/beat-maker/kick-drill-tight.flac
+ create mode 100644 public/beat-maker/kick-dusty-crate.flac
+ create mode 100644 public/beat-maker/kick-felt-thump.flac
+ create mode 100644 public/beat-maker/kick-loading-dock.flac
+ create mode 100644 public/beat-maker/kick-memphis.flac
+ create mode 100644 public/beat-maker/kick-tight-oak.flac
+ create mode 100644 public/beat-maker/kick-trap-punch.flac
+ create mode 100644 public/beat-maker/kick-warehouse.flac
+ create mode 100644 public/beat-maker/perc-808-clave.flac
+ create mode 100644 public/beat-maker/perc-808-cowbell.flac
+ create mode 100644 public/beat-maker/perc-808-rim.flac
+ create mode 100644 public/beat-maker/perc-body-slap.flac
+ create mode 100644 public/beat-maker/perc-bongo-pop.flac
+ create mode 100644 public/beat-maker/perc-cash-drawer.flac
+ create mode 100644 public/beat-maker/perc-clave.flac
+ create mode 100644 public/beat-maker/perc-conga-high.flac
+ create mode 100644 public/beat-maker/perc-conga-low.flac
+ create mode 100644 public/beat-maker/perc-cowbell.flac
+ create mode 100644 public/beat-maker/perc-droplet.flac
+ create mode 100644 public/beat-maker/perc-glass-ping.flac
+ create mode 100644 public/beat-maker/perc-high-conga.flac
+ create mode 100644 public/beat-maker/perc-low-tom.flac
+ create mode 100644 public/beat-maker/perc-metal-hit.flac
+ create mode 100644 public/beat-maker/perc-shaker-push.flac
+ create mode 100644 public/beat-maker/perc-tambourine.flac
+ create mode 100644 public/beat-maker/perc-tom-high.flac
+ create mode 100644 public/beat-maker/perc-tom-low.flac
+ create mode 100644 public/beat-maker/perc-triangle.flac
+ create mode 100644 public/beat-maker/perc-woodblock.flac
+ create mode 100644 public/beat-maker/perc-zap.flac
+ create mode 100644 public/beat-maker/snare-808.flac
+ create mode 100644 public/beat-maker/snare-909.flac
+ create mode 100644 public/beat-maker/snare-brush-tap.flac
+ create mode 100644 public/beat-maker/snare-crisp-maple.flac
+ create mode 100644 public/beat-maker/snare-drill.flac
+ create mode 100644 public/beat-maker/snare-electro.flac
+ create mode 100644 public/beat-maker/snare-fat-parlor.flac
+ create mode 100644 public/beat-maker/snare-garage.flac
+ create mode 100644 public/beat-maker/snare-gravel-crunch.flac
+ create mode 100644 public/beat-maker/snare-piccolo-snap.flac
+ create mode 100644 public/beat-maker/snare-side-stick.flac
+ create mode 100644 public/beat-maker/snare-trap.flac
+ delete mode 100644 src/app/api/beat-maker/kits/route.ts
+ delete mode 100644 src/app/beat-maker/components/bass-piano-roll.tsx
+ delete mode 100644 src/app/beat-maker/components/beat-maker-studio.tsx
+ create mode 100644 src/app/beat-maker/components/bench.module.css
+ create mode 100644 src/app/beat-maker/components/bench.tsx
+ create mode 100644 src/app/beat-maker/components/browser.module.css
+ create mode 100644 src/app/beat-maker/components/browser.tsx
+ create mode 100644 src/app/beat-maker/components/clip-preview.tsx
+ create mode 100644 src/app/beat-maker/components/export-dialog.module.css
+ create mode 100644 src/app/beat-maker/components/export-dialog.tsx
+ create mode 100644 src/app/beat-maker/components/fader.module.css
+ create mode 100644 src/app/beat-maker/components/fader.tsx
+ delete mode 100644 src/app/beat-maker/components/instrument-icon.tsx
+ create mode 100644 src/app/beat-maker/components/jam.module.css
+ create mode 100644 src/app/beat-maker/components/jam.tsx
+ create mode 100644 src/app/beat-maker/components/knob.module.css
+ create mode 100644 src/app/beat-maker/components/knob.tsx
+ create mode 100644 src/app/beat-maker/components/menu.module.css
+ delete mode 100644 src/app/beat-maker/components/mixer-channel-strip.tsx
+ create mode 100644 src/app/beat-maker/components/mixer.module.css
+ create mode 100644 src/app/beat-maker/components/note-lane.tsx
+ create mode 100644 src/app/beat-maker/components/notes.module.css
+ create mode 100644 src/app/beat-maker/components/notes.tsx
+ create mode 100644 src/app/beat-maker/components/pads.module.css
+ create mode 100644 src/app/beat-maker/components/pads.tsx
+ create mode 100644 src/app/beat-maker/components/playhead.tsx
+ create mode 100644 src/app/beat-maker/components/rack-bar.module.css
+ create mode 100644 src/app/beat-maker/components/rack-bar.tsx
+ create mode 100644 src/app/beat-maker/components/rack.module.css
+ create mode 100644 src/app/beat-maker/components/rack.tsx
+ delete mode 100644 src/app/beat-maker/components/sequencer-grid.tsx
+ create mode 100644 src/app/beat-maker/components/song.module.css
+ create mode 100644 src/app/beat-maker/components/song.tsx
+ create mode 100644 src/app/beat-maker/components/sound-panel.module.css
+ create mode 100644 src/app/beat-maker/components/sound-panel.tsx
+ create mode 100644 src/app/beat-maker/components/start-screen.module.css
+ create mode 100644 src/app/beat-maker/components/start-screen.tsx
+ create mode 100644 src/app/beat-maker/components/step-pads.tsx
+ create mode 100644 src/app/beat-maker/components/steps.module.css
+ create mode 100644 src/app/beat-maker/components/steps.tsx
+ delete mode 100644 src/app/beat-maker/components/studio-toolbar.tsx
+ create mode 100644 src/app/beat-maker/components/studio.module.css
+ create mode 100644 src/app/beat-maker/components/studio.tsx
+ create mode 100644 src/app/beat-maker/components/tempo.tsx
+ create mode 100644 src/app/beat-maker/components/track-header.tsx
+ create mode 100644 src/app/beat-maker/components/track-menu.tsx
+ create mode 100644 src/app/beat-maker/components/transport.module.css
+ create mode 100644 src/app/beat-maker/components/transport.tsx
+ delete mode 100644 src/app/beat-maker/components/vertical-fader.tsx
+ create mode 100644 src/app/beat-maker/components/waveform.tsx
+ create mode 100644 src/app/beat-maker/components/workspace.tsx
+ delete mode 100644 src/app/beat-maker/constants.ts
+ create mode 100644 src/app/beat-maker/engine/[file]/route.ts
+ create mode 100644 src/app/beat-maker/engine/channel.ts
+ create mode 100644 src/app/beat-maker/engine/delay-line.ts
+ create mode 100644 src/app/beat-maker/engine/echo.ts
+ create mode 100644 src/app/beat-maker/engine/engine.ts
+ create mode 100644 src/app/beat-maker/engine/filter.ts
+ create mode 100644 src/app/beat-maker/engine/master.ts
+ create mode 100644 src/app/beat-maker/engine/punch.ts
+ create mode 100644 src/app/beat-maker/engine/reverb.ts
+ create mode 100644 src/app/beat-maker/engine/sequencer.ts
+ create mode 100644 src/app/beat-maker/engine/timing.ts
+ create mode 100644 src/app/beat-maker/engine/voice.ts
+ create mode 100644 src/app/beat-maker/engine/worklet.ts
+ create mode 100644 src/app/beat-maker/hooks/use-autosave.ts
+ delete mode 100644 src/app/beat-maker/hooks/use-beat-maker-controller.ts
+ create mode 100644 src/app/beat-maker/hooks/use-drag-value.ts
+ create mode 100644 src/app/beat-maker/hooks/use-drop.ts
+ create mode 100644 src/app/beat-maker/hooks/use-frame.ts
+ create mode 100644 src/app/beat-maker/hooks/use-history.ts
+ create mode 100644 src/app/beat-maker/hooks/use-levels.ts
+ create mode 100644 src/app/beat-maker/hooks/use-library.ts
+ create mode 100644 src/app/beat-maker/hooks/use-media-query.ts
+ create mode 100644 src/app/beat-maker/hooks/use-microphone.ts
+ create mode 100644 src/app/beat-maker/hooks/use-note-gesture.ts
+ create mode 100644 src/app/beat-maker/hooks/use-recorder.ts
+ create mode 100644 src/app/beat-maker/hooks/use-report.ts
+ create mode 100644 src/app/beat-maker/hooks/use-section-drag.ts
+ create mode 100644 src/app/beat-maker/hooks/use-shortcuts.ts
+ create mode 100644 src/app/beat-maker/hooks/use-step-gesture.ts
+ create mode 100644 src/app/beat-maker/hooks/use-struck-notes.ts
+ create mode 100644 src/app/beat-maker/hooks/use-studio.tsx
+ delete mode 100644 src/app/beat-maker/lib/audio-engine.ts
+ create mode 100644 src/app/beat-maker/lib/audio-session.ts
+ create mode 100644 src/app/beat-maker/lib/beat.ts
+ create mode 100644 src/app/beat-maker/lib/built-in-sounds.ts
+ create mode 100644 src/app/beat-maker/lib/chops.ts
+ create mode 100644 src/app/beat-maker/lib/colors.ts
+ create mode 100644 src/app/beat-maker/lib/dice.ts
+ create mode 100644 src/app/beat-maker/lib/edits.ts
+ create mode 100644 src/app/beat-maker/lib/notation.ts
+ create mode 100644 src/app/beat-maker/lib/player.ts
+ create mode 100644 src/app/beat-maker/lib/render.ts
+ create mode 100644 src/app/beat-maker/lib/scales.ts
+ create mode 100644 src/app/beat-maker/lib/sounds.ts
+ create mode 100644 src/app/beat-maker/lib/starters.ts
+ create mode 100644 src/app/beat-maker/lib/store.ts
+ create mode 100644 src/app/beat-maker/lib/tracks.ts
+ create mode 100644 src/app/beat-maker/lib/uploads.ts
+ create mode 100644 src/app/beat-maker/lib/wav.ts
+ delete mode 100644 src/app/beat-maker/presets.ts
+ delete mode 100644 src/app/beat-maker/studio.module.css
+ delete mode 100644 src/app/beat-maker/types.ts
+ create mode 100644 tests/beat-maker.interactions.smoke.spec.ts
+ create mode 100644 tests/unit/beat-maker.test.ts
+
+commit 339cd62
+Author: Aiden Carrera
+Date: 2026-12-26T23:48:04-06:00
+
+    Rebuild Olo Terminal around a shell that behaves like one
+
+74	26	src/app/olo-terminal/components/boot-screen.tsx
+126	0	src/app/olo-terminal/components/command-line.tsx
+73	0	src/app/olo-terminal/components/matrix-rain.tsx
+9	12	src/app/olo-terminal/components/olo-terminal.tsx
+0	13	src/app/olo-terminal/components/panic-screen.module.css
+36	17	src/app/olo-terminal/components/panic-screen.tsx
+110	0	src/app/olo-terminal/components/settings.tsx
+0	141	src/app/olo-terminal/components/terminal-header.tsx
+0	59	src/app/olo-terminal/components/terminal-input.tsx
+0	59	src/app/olo-terminal/components/terminal-output.tsx
+0	69	src/app/olo-terminal/components/terminal-window.module.css
+106	76	src/app/olo-terminal/components/terminal-window.tsx
+0	270	src/app/olo-terminal/constants.ts
+0	11	src/app/olo-terminal/hooks/use-auto-scroll.ts
+0	40	src/app/olo-terminal/hooks/use-boot-sequence.ts
+0	76	src/app/olo-terminal/hooks/use-matrix-rain.ts
+0	19	src/app/olo-terminal/hooks/use-session-uptime.ts
+0	545	src/app/olo-terminal/hooks/use-terminal-controller.ts
+5	0	src/app/olo-terminal/layout.tsx
+0	19	src/app/olo-terminal/lib/browser-info.ts
+16	0	src/app/olo-terminal/lib/browser.ts
+0	679	src/app/olo-terminal/lib/commands.ts
+35	0	src/app/olo-terminal/lib/commands/command.ts
+367	0	src/app/olo-terminal/lib/commands/files.ts
+69	0	src/app/olo-terminal/lib/commands/fun.ts
+69	0	src/app/olo-terminal/lib/commands/index.ts
+215	0	src/app/olo-terminal/lib/commands/system.ts
+37	0	src/app/olo-terminal/lib/completion.ts
+121	0	src/app/olo-terminal/lib/files.ts
+0	77	src/app/olo-terminal/lib/filesystem.ts
+100	0	src/app/olo-terminal/lib/parser.ts
+52	0	src/app/olo-terminal/lib/phrases.ts
+137	0	src/app/olo-terminal/lib/run.ts
+46	174	src/app/olo-terminal/lib/shell.ts
+68	0	src/app/olo-terminal/lib/themes.ts
+55	0	src/app/olo-terminal/styles.module.css
+0	77	src/app/olo-terminal/types.ts
+1	1	src/lib/websites.ts
+51	31	tests/olo-terminal.interactions.smoke.spec.ts
+216	0	tests/unit/olo-terminal.test.ts
+ create mode 100644 src/app/olo-terminal/components/command-line.tsx
+ create mode 100644 src/app/olo-terminal/components/matrix-rain.tsx
+ delete mode 100644 src/app/olo-terminal/components/panic-screen.module.css
+ create mode 100644 src/app/olo-terminal/components/settings.tsx
+ delete mode 100644 src/app/olo-terminal/components/terminal-header.tsx
+ delete mode 100644 src/app/olo-terminal/components/terminal-input.tsx
+ delete mode 100644 src/app/olo-terminal/components/terminal-output.tsx
+ delete mode 100644 src/app/olo-terminal/components/terminal-window.module.css
+ delete mode 100644 src/app/olo-terminal/constants.ts
+ delete mode 100644 src/app/olo-terminal/hooks/use-auto-scroll.ts
+ delete mode 100644 src/app/olo-terminal/hooks/use-boot-sequence.ts
+ delete mode 100644 src/app/olo-terminal/hooks/use-matrix-rain.ts
+ delete mode 100644 src/app/olo-terminal/hooks/use-session-uptime.ts
+ delete mode 100644 src/app/olo-terminal/hooks/use-terminal-controller.ts
+ delete mode 100644 src/app/olo-terminal/lib/browser-info.ts
+ create mode 100644 src/app/olo-terminal/lib/browser.ts
+ delete mode 100644 src/app/olo-terminal/lib/commands.ts
+ create mode 100644 src/app/olo-terminal/lib/commands/command.ts
+ create mode 100644 src/app/olo-terminal/lib/commands/files.ts
+ create mode 100644 src/app/olo-terminal/lib/commands/fun.ts
+ create mode 100644 src/app/olo-terminal/lib/commands/index.ts
+ create mode 100644 src/app/olo-terminal/lib/commands/system.ts
+ create mode 100644 src/app/olo-terminal/lib/completion.ts
+ create mode 100644 src/app/olo-terminal/lib/files.ts
+ delete mode 100644 src/app/olo-terminal/lib/filesystem.ts
+ create mode 100644 src/app/olo-terminal/lib/parser.ts
+ create mode 100644 src/app/olo-terminal/lib/phrases.ts
+ create mode 100644 src/app/olo-terminal/lib/run.ts
+ create mode 100644 src/app/olo-terminal/lib/themes.ts
+ create mode 100644 src/app/olo-terminal/styles.module.css
+ delete mode 100644 src/app/olo-terminal/types.ts
+ create mode 100644 tests/unit/olo-terminal.test.ts
+
+commit dcd0738
+Author: Aiden Carrera
+Date: 2026-12-27T01:17:22-06:00
+
+    Overhaul Zen Garden with a 3D garden and carved sand
+
+93	0	public/fonts/licenses/zen-antique-soft.txt
+93	0	public/fonts/licenses/zen-maru-gothic.txt
+-	-	public/fonts/zen-antique-soft-400-latin.woff2
+-	-	public/fonts/zen-maru-gothic-500-latin.woff2
+-	-	public/fonts/zen-maru-gothic-700-latin.woff2
+0	191	src/app/zen-garden/audio.ts
+0	192	src/app/zen-garden/canvas.ts
+0	129	src/app/zen-garden/components/GardenCanvas.tsx
+0	27	src/app/zen-garden/components/GardenExportPreview.tsx
+0	28	src/app/zen-garden/components/GardenTitle.tsx
+0	95	src/app/zen-garden/components/ImportDialog.tsx
+0	130	src/app/zen-garden/components/InteractionDock.tsx
+0	87	src/app/zen-garden/components/QuickToolbar.tsx
+0	306	src/app/zen-garden/components/SettingsPanel.tsx
+0	20	src/app/zen-garden/components/ToastNotification.tsx
+0	32	src/app/zen-garden/components/ZenGardenClient.tsx
+150	0	src/app/zen-garden/components/dock.tsx
+276	0	src/app/zen-garden/components/garden-canvas.tsx
+48	0	src/app/zen-garden/components/hour-arc.tsx
+15	0	src/app/zen-garden/components/icon-button.tsx
+16	0	src/app/zen-garden/components/rake-icon.tsx
+134	0	src/app/zen-garden/components/settings-panel.tsx
+68	0	src/app/zen-garden/components/shelf.tsx
+23	0	src/app/zen-garden/components/slider.tsx
+169	0	src/app/zen-garden/components/zen-garden.tsx
+0	82	src/app/zen-garden/constants.ts
+38	0	src/app/zen-garden/hooks/use-sound.ts
+0	102	src/app/zen-garden/hooks/useGardenCanvas.ts
+0	81	src/app/zen-garden/hooks/useGardenHistory.ts
+0	23	src/app/zen-garden/hooks/useTransientToast.ts
+0	52	src/app/zen-garden/hooks/useZenAudio.ts
+0	505	src/app/zen-garden/hooks/useZenGarden.ts
+70	0	src/app/zen-garden/lib/air.ts
+123	0	src/app/zen-garden/lib/camera-rig.ts
+94	0	src/app/zen-garden/lib/cursor.ts
+57	0	src/app/zen-garden/lib/garden.ts
+195	0	src/app/zen-garden/lib/gestures.ts
+188	0	src/app/zen-garden/lib/ground.ts
+96	0	src/app/zen-garden/lib/halo.ts
+67	0	src/app/zen-garden/lib/items.ts
+147	0	src/app/zen-garden/lib/look.ts
+266	0	src/app/zen-garden/lib/marks.ts
+104	0	src/app/zen-garden/lib/material.ts
+55	0	src/app/zen-garden/lib/mirror.ts
+425	0	src/app/zen-garden/lib/models/animals.ts
+208	0	src/app/zen-garden/lib/models/foliage.ts
+53	0	src/app/zen-garden/lib/models/index.ts
+553	0	src/app/zen-garden/lib/models/objects.ts
+355	0	src/app/zen-garden/lib/models/plants.ts
+231	0	src/app/zen-garden/lib/models/shapes.ts
+84	0	src/app/zen-garden/lib/models/stones.ts
+303	0	src/app/zen-garden/lib/models/trees.ts
+90	0	src/app/zen-garden/lib/portraits.ts
+112	0	src/app/zen-garden/lib/poses.ts
+54	0	src/app/zen-garden/lib/postcard.ts
+185	0	src/app/zen-garden/lib/presets.ts
+18	0	src/app/zen-garden/lib/random.ts
+163	0	src/app/zen-garden/lib/sand.ts
+277	0	src/app/zen-garden/lib/sound.ts
+336	0	src/app/zen-garden/lib/stage.ts
+179	0	src/app/zen-garden/lib/store.ts
+94	0	src/app/zen-garden/lib/textures.ts
+247	0	src/app/zen-garden/lib/things.ts
+38	0	src/app/zen-garden/lib/tools.ts
+215	0	src/app/zen-garden/lib/weather.ts
+24	4	src/app/zen-garden/page.tsx
+681	86	src/app/zen-garden/styles.module.css
+0	77	src/app/zen-garden/types.ts
+0	101	src/app/zen-garden/utils.ts
+3	2	src/lib/websites.ts
+1	1	tests/export-preview.smoke.spec.ts
+240	0	tests/unit/zen-garden.test.ts
+108	44	tests/zen-garden.interactions.smoke.spec.ts
+ create mode 100644 public/fonts/licenses/zen-antique-soft.txt
+ create mode 100644 public/fonts/licenses/zen-maru-gothic.txt
+ create mode 100644 public/fonts/zen-antique-soft-400-latin.woff2
+ create mode 100644 public/fonts/zen-maru-gothic-500-latin.woff2
+ create mode 100644 public/fonts/zen-maru-gothic-700-latin.woff2
+ delete mode 100644 src/app/zen-garden/audio.ts
+ delete mode 100644 src/app/zen-garden/canvas.ts
+ delete mode 100644 src/app/zen-garden/components/GardenCanvas.tsx
+ delete mode 100644 src/app/zen-garden/components/GardenExportPreview.tsx
+ delete mode 100644 src/app/zen-garden/components/GardenTitle.tsx
+ delete mode 100644 src/app/zen-garden/components/ImportDialog.tsx
+ delete mode 100644 src/app/zen-garden/components/InteractionDock.tsx
+ delete mode 100644 src/app/zen-garden/components/QuickToolbar.tsx
+ delete mode 100644 src/app/zen-garden/components/SettingsPanel.tsx
+ delete mode 100644 src/app/zen-garden/components/ToastNotification.tsx
+ delete mode 100644 src/app/zen-garden/components/ZenGardenClient.tsx
+ create mode 100644 src/app/zen-garden/components/dock.tsx
+ create mode 100644 src/app/zen-garden/components/garden-canvas.tsx
+ create mode 100644 src/app/zen-garden/components/hour-arc.tsx
+ create mode 100644 src/app/zen-garden/components/icon-button.tsx
+ create mode 100644 src/app/zen-garden/components/rake-icon.tsx
+ create mode 100644 src/app/zen-garden/components/settings-panel.tsx
+ create mode 100644 src/app/zen-garden/components/shelf.tsx
+ create mode 100644 src/app/zen-garden/components/slider.tsx
+ create mode 100644 src/app/zen-garden/components/zen-garden.tsx
+ delete mode 100644 src/app/zen-garden/constants.ts
+ create mode 100644 src/app/zen-garden/hooks/use-sound.ts
+ delete mode 100644 src/app/zen-garden/hooks/useGardenCanvas.ts
+ delete mode 100644 src/app/zen-garden/hooks/useGardenHistory.ts
+ delete mode 100644 src/app/zen-garden/hooks/useTransientToast.ts
+ delete mode 100644 src/app/zen-garden/hooks/useZenAudio.ts
+ delete mode 100644 src/app/zen-garden/hooks/useZenGarden.ts
+ create mode 100644 src/app/zen-garden/lib/air.ts
+ create mode 100644 src/app/zen-garden/lib/camera-rig.ts
+ create mode 100644 src/app/zen-garden/lib/cursor.ts
+ create mode 100644 src/app/zen-garden/lib/garden.ts
+ create mode 100644 src/app/zen-garden/lib/gestures.ts
+ create mode 100644 src/app/zen-garden/lib/ground.ts
+ create mode 100644 src/app/zen-garden/lib/halo.ts
+ create mode 100644 src/app/zen-garden/lib/items.ts
+ create mode 100644 src/app/zen-garden/lib/look.ts
+ create mode 100644 src/app/zen-garden/lib/marks.ts
+ create mode 100644 src/app/zen-garden/lib/material.ts
+ create mode 100644 src/app/zen-garden/lib/mirror.ts
+ create mode 100644 src/app/zen-garden/lib/models/animals.ts
+ create mode 100644 src/app/zen-garden/lib/models/foliage.ts
+ create mode 100644 src/app/zen-garden/lib/models/index.ts
+ create mode 100644 src/app/zen-garden/lib/models/objects.ts
+ create mode 100644 src/app/zen-garden/lib/models/plants.ts
+ create mode 100644 src/app/zen-garden/lib/models/shapes.ts
+ create mode 100644 src/app/zen-garden/lib/models/stones.ts
+ create mode 100644 src/app/zen-garden/lib/models/trees.ts
+ create mode 100644 src/app/zen-garden/lib/portraits.ts
+ create mode 100644 src/app/zen-garden/lib/poses.ts
+ create mode 100644 src/app/zen-garden/lib/postcard.ts
+ create mode 100644 src/app/zen-garden/lib/presets.ts
+ create mode 100644 src/app/zen-garden/lib/random.ts
+ create mode 100644 src/app/zen-garden/lib/sand.ts
+ create mode 100644 src/app/zen-garden/lib/sound.ts
+ create mode 100644 src/app/zen-garden/lib/stage.ts
+ create mode 100644 src/app/zen-garden/lib/store.ts
+ create mode 100644 src/app/zen-garden/lib/textures.ts
+ create mode 100644 src/app/zen-garden/lib/things.ts
+ create mode 100644 src/app/zen-garden/lib/tools.ts
+ create mode 100644 src/app/zen-garden/lib/weather.ts
+ delete mode 100644 src/app/zen-garden/types.ts
+ delete mode 100644 src/app/zen-garden/utils.ts
+ create mode 100644 tests/unit/zen-garden.test.ts
+
+commit 0d9ab09
+Author: Aiden Carrera
+Date: 2026-12-27T01:34:12-06:00
+
+    Redesign the home page and developer index around discovery
+
+3	3	README.md
+0	30	src/app/_home/accent.ts
+48	0	src/app/_home/discovery-lights.tsx
+58	0	src/app/_home/explore-button.module.css
+37	52	src/app/_home/explore-button.tsx
+30	114	src/app/_home/home-experience.tsx
+0	558	src/app/_home/home.module.css
+4	6	src/app/_home/not-found-page.tsx
+28	88	src/app/_home/scramble-text.tsx
+29	30	src/app/_home/site-index.tsx
+23	21	src/app/_home/use-random-website.ts
+43	53	src/app/_home/website-card.tsx
+0	95	src/app/dev/DeveloperGate.tsx
+0	68	src/app/dev/WebsiteIndex.tsx
+25	7	src/app/dev/page.tsx
+113	0	src/app/dev/password-gate.tsx
+140	0	src/app/dev/website-index.tsx
+26	14	src/app/page.tsx
+46	43	src/lib/websites.ts
+48	0	tests/dev.smoke.spec.ts
+35	4	tests/discovery.smoke.spec.ts
+6	6	tests/home-hydration.smoke.spec.ts
+13	7	tests/not-found.smoke.spec.ts
+ delete mode 100644 src/app/_home/accent.ts
+ create mode 100644 src/app/_home/discovery-lights.tsx
+ create mode 100644 src/app/_home/explore-button.module.css
+ delete mode 100644 src/app/_home/home.module.css
+ delete mode 100644 src/app/dev/DeveloperGate.tsx
+ delete mode 100644 src/app/dev/WebsiteIndex.tsx
+ create mode 100644 src/app/dev/password-gate.tsx
+ create mode 100644 src/app/dev/website-index.tsx
+ create mode 100644 tests/dev.smoke.spec.ts
+
+commit b8397e1
+Author: Aiden Carrera
+Date: 2026-12-27T03:08:29-06:00
+
+    Refine Olo Terminal's screen, colors, and settings
+
+1	1	src/app/olo-terminal/components/command-line.tsx
+2	2	src/app/olo-terminal/components/settings.tsx
+4	4	src/app/olo-terminal/components/terminal-window.tsx
+28	1	src/app/olo-terminal/styles.module.css
+
+commit ee0595c
+Author: Aiden Carrera
+Date: 2026-12-27T03:33:37-06:00
+
+    Add a randomize button to Boids Simulator
+
+7	0	src/app/boids-simulator/components/panel.tsx
+16	0	src/app/boids-simulator/lib/rules.ts
+4	4	src/app/boids-simulator/page.tsx
+1	0	src/app/boids-simulator/styles.module.css
+1	1	src/lib/websites.ts
+14	0	tests/unit/boids-simulator.test.ts
+
+commit 18a4ad6
+Author: Aiden Carrera
+Date: 2026-12-27T03:35:46-06:00
+
+    Add a turn tool and number keys to Zen Garden
+
+7	3	src/app/zen-garden/components/dock.tsx
+17	5	src/app/zen-garden/components/garden-canvas.tsx
+8	2	src/app/zen-garden/components/zen-garden.tsx
+22	1	src/app/zen-garden/lib/gestures.ts
+15	5	src/app/zen-garden/lib/poses.ts
+4	0	src/app/zen-garden/lib/tools.ts
+27	0	src/app/zen-garden/styles.module.css
+31	0	tests/unit/zen-garden.test.ts
+33	0	tests/zen-garden.interactions.smoke.spec.ts
+
+commit 48e92b0
+Author: Aiden Carrera
+Date: 2026-12-27T03:36:42-06:00
+
+    Give home page cards each website's main color
+
+3	3	src/app/_home/website-card.tsx
+33	33	src/lib/websites.ts
+
+commit 91c9da3
+Author: Aiden Carrera
+Date: 2026-12-27T03:53:57-06:00
+
+    Increase unit test timeout
+
+2	0	vitest.config.ts
+
+commit dce2e0e
+Author: Aiden Carrera
+Date: 2026-12-27T15:01:18-06:00
+
+    Fix canvas fonts on devices without Arial
+
+2	1	src/app/2048/page.tsx
+3	1	src/app/ascii-vision/lib/ascii-screen.ts
+4	3	src/app/currency-creator/components/note-canvas.tsx
+3	1	src/app/magic-8-ball/lib/magic-ball.ts
+8	0	src/lib/load-font.ts
+ create mode 100644 src/lib/load-font.ts
+
+commit 31d9867
+Author: Aiden Carrera
+Date: 2026-12-27T15:01:19-06:00
+
+    Trim tests and speed up pull request checks
+
+34	6	.github/workflows/ci.yml
+1	0	AGENTS.md
+4	2	README.md
+5	2	playwright.config.ts
+3	47	tests/2048.interactions.smoke.spec.ts
+0	31	tests/algo-race.interactions.smoke.spec.ts
+0	33	tests/beat-maker.interactions.smoke.spec.ts
+0	36	tests/boids-simulator.interactions.smoke.spec.ts
+0	13	tests/click-speed-test.interactions.smoke.spec.ts
+4	79	tests/conway-multiverse.interactions.smoke.spec.ts
+12	56	tests/currency-creator.interactions.smoke.spec.ts
+0	34	tests/emoji-rain.interactions.smoke.spec.ts
+17	81	tests/export-preview.smoke.spec.ts
+0	34	tests/falling-sand.interactions.smoke.spec.ts
+0	93	tests/fluid-simulation.interactions.smoke.spec.ts
+14	39	tests/fractal-explorer.interactions.smoke.spec.ts
+0	42	tests/gravity-box.interactions.smoke.spec.ts
+1	17	tests/home-hydration.smoke.spec.ts
+0	31	tests/hypno-spiral.interactions.smoke.spec.ts
+0	35	tests/lava-lamp.interactions.smoke.spec.ts
+0	92	tests/lofi-pixel-study.interactions.smoke.spec.ts
+3	13	tests/magic-8-ball.interactions.smoke.spec.ts
+14	144	tests/maze-generator.interactions.smoke.spec.ts
+8	18	tests/morse-code.interactions.smoke.spec.ts
+0	31	tests/olo-terminal.interactions.smoke.spec.ts
+0	40	tests/pad-synth.interactions.smoke.spec.ts
+0	110	tests/pixel-art.interactions.smoke.spec.ts
+0	27	tests/polyrhythm-visualizer.interactions.smoke.spec.ts
+0	109	tests/repo-visualizer.interactions.smoke.spec.ts
+3	0	tests/shatter.interactions.smoke.spec.ts
+22	93	tests/solar-system.interactions.smoke.spec.ts
+19	65	tests/style-pet.interactions.smoke.spec.ts
+0	42	tests/typing-racer.interactions.smoke.spec.ts
+1	10	tests/unit/boids-simulator.test.ts
+0	21	tests/unit/click-speed-test.test.ts
+0	28	tests/unit/emoji-rain.test.ts
+1	14	tests/unit/falling-sand.test.ts
+0	13	tests/unit/fluid-simulation.test.ts
+0	16	tests/unit/fractal-explorer.test.ts
+0	21	tests/unit/gravity-box.test.ts
+0	23	tests/unit/mindful-breathe.test.ts
+1	10	tests/unit/style-pet.test.ts
+3	0	tests/websites.smoke.spec.ts
+27	156	tests/zen-garden.interactions.smoke.spec.ts
+ delete mode 100644 tests/emoji-rain.interactions.smoke.spec.ts
+ delete mode 100644 tests/hypno-spiral.interactions.smoke.spec.ts
+ delete mode 100644 tests/lava-lamp.interactions.smoke.spec.ts
+ delete mode 100644 tests/unit/mindful-breathe.test.ts
+
+commit e4626ac
+Author: Aiden Carrera
+Date: 2026-12-28T15:47:25-06:00
+
+    Keep ASCII Vision's scrambled characters in the chosen color
+
+2	1	src/app/ascii-vision/lib/ascii-screen.ts
+
+commit 3abce56
+Author: Aiden Carrera
+Date: 2026-12-28T16:17:45-06:00
+
+    Give Maze Generator's Sunset scheme its own wall color
+
+1	1	src/app/maze-generator/lib/colors.ts
+
+commit f42157f
+Author: Aiden Carrera
+Date: 2026-12-30T01:19:01-06:00
+
+    Add recorded sounds and a scarier stalker to Blackout
+
+20	0	public/blackout/CREDITS.txt
+-	-	public/blackout/air.mp3
+-	-	public/blackout/beacon-found.mp3
+-	-	public/blackout/cave-1.mp3
+-	-	public/blackout/cave-10.mp3
+-	-	public/blackout/cave-11.mp3
+-	-	public/blackout/cave-12.mp3
+-	-	public/blackout/cave-2.mp3
+-	-	public/blackout/cave-3.mp3
+-	-	public/blackout/cave-4.mp3
+-	-	public/blackout/cave-5.mp3
+-	-	public/blackout/cave-6.mp3
+-	-	public/blackout/cave-7.mp3
+-	-	public/blackout/cave-8.mp3
+-	-	public/blackout/cave-9.mp3
+-	-	public/blackout/death.mp3
+-	-	public/blackout/debris.mp3
+-	-	public/blackout/drone.mp3
+-	-	public/blackout/exit-call.mp3
+-	-	public/blackout/exit-open.mp3
+-	-	public/blackout/finish.mp3
+-	-	public/blackout/harp-1.mp3
+-	-	public/blackout/harp-2.mp3
+-	-	public/blackout/harp-3.mp3
+-	-	public/blackout/heartbeat.mp3
+-	-	public/blackout/heavy-1.mp3
+-	-	public/blackout/heavy-2.mp3
+-	-	public/blackout/heavy-3.mp3
+-	-	public/blackout/heavy-4.mp3
+-	-	public/blackout/piano.mp3
+-	-	public/blackout/power-down.mp3
+-	-	public/blackout/run-1.mp3
+-	-	public/blackout/run-2.mp3
+-	-	public/blackout/run-3.mp3
+-	-	public/blackout/run-4.mp3
+-	-	public/blackout/run-5.mp3
+-	-	public/blackout/sighting-1.mp3
+-	-	public/blackout/sighting-2.mp3
+-	-	public/blackout/step-1.mp3
+-	-	public/blackout/step-2.mp3
+-	-	public/blackout/step-3.mp3
+-	-	public/blackout/step-4.mp3
+-	-	public/blackout/step-5.mp3
+16	4	src/app/blackout/components/scanner-view.tsx
+44	4	src/app/blackout/lib/cloud.ts
+36	22	src/app/blackout/lib/exhibits.ts
+110	0	src/app/blackout/lib/face.ts
+50	41	src/app/blackout/lib/museum.ts
+162	122	src/app/blackout/lib/sound.ts
+105	26	src/app/blackout/lib/stalker.ts
+176	57	src/app/blackout/lib/survey.ts
+7	0	src/app/blackout/lib/viewer.ts
+6	0	src/app/blackout/page.tsx
+26	3	src/app/blackout/styles.module.css
+0	2	src/lib/websites.ts
+24	7	tests/unit/blackout.test.ts
+ create mode 100644 public/blackout/CREDITS.txt
+ create mode 100644 public/blackout/air.mp3
+ create mode 100644 public/blackout/beacon-found.mp3
+ create mode 100644 public/blackout/cave-1.mp3
+ create mode 100644 public/blackout/cave-10.mp3
+ create mode 100644 public/blackout/cave-11.mp3
+ create mode 100644 public/blackout/cave-12.mp3
+ create mode 100644 public/blackout/cave-2.mp3
+ create mode 100644 public/blackout/cave-3.mp3
+ create mode 100644 public/blackout/cave-4.mp3
+ create mode 100644 public/blackout/cave-5.mp3
+ create mode 100644 public/blackout/cave-6.mp3
+ create mode 100644 public/blackout/cave-7.mp3
+ create mode 100644 public/blackout/cave-8.mp3
+ create mode 100644 public/blackout/cave-9.mp3
+ create mode 100644 public/blackout/death.mp3
+ create mode 100644 public/blackout/debris.mp3
+ create mode 100644 public/blackout/drone.mp3
+ create mode 100644 public/blackout/exit-call.mp3
+ create mode 100644 public/blackout/exit-open.mp3
+ create mode 100644 public/blackout/finish.mp3
+ create mode 100644 public/blackout/harp-1.mp3
+ create mode 100644 public/blackout/harp-2.mp3
+ create mode 100644 public/blackout/harp-3.mp3
+ create mode 100644 public/blackout/heartbeat.mp3
+ create mode 100644 public/blackout/heavy-1.mp3
+ create mode 100644 public/blackout/heavy-2.mp3
+ create mode 100644 public/blackout/heavy-3.mp3
+ create mode 100644 public/blackout/heavy-4.mp3
+ create mode 100644 public/blackout/piano.mp3
+ create mode 100644 public/blackout/power-down.mp3
+ create mode 100644 public/blackout/run-1.mp3
+ create mode 100644 public/blackout/run-2.mp3
+ create mode 100644 public/blackout/run-3.mp3
+ create mode 100644 public/blackout/run-4.mp3
+ create mode 100644 public/blackout/run-5.mp3
+ create mode 100644 public/blackout/sighting-1.mp3
+ create mode 100644 public/blackout/sighting-2.mp3
+ create mode 100644 public/blackout/step-1.mp3
+ create mode 100644 public/blackout/step-2.mp3
+ create mode 100644 public/blackout/step-3.mp3
+ create mode 100644 public/blackout/step-4.mp3
+ create mode 100644 public/blackout/step-5.mp3
+ create mode 100644 src/app/blackout/lib/face.ts
